@@ -3,5 +3,23 @@
   "start_date": "2026-04-01",
   "current_game_date": "2026-04-01",
   "status": "ready",
-  "note": "2026年度の開始日をゲーム内開始日に設定。初回GM preflightで始業式・春季休業・授業開始日を確定する。"
+  "initial_period": [
+    {
+      "start": "2026-04-01",
+      "end": "2026-04-05",
+      "type": "spring_break",
+      "description": "春季休業。寮生活は継続し、生徒は校内・周辺で自由時間を過ごせる。通常授業なし。"
+    },
+    {
+      "date": "2026-04-06",
+      "type": "opening_ceremony",
+      "description": "始業式・新年度オリエンテーション。"
+    },
+    {
+      "date": "2026-04-07",
+      "type": "classes_begin",
+      "description": "通常授業開始。"
+    }
+  ],
+  "note": "初週の予定はGM初期設定。以降の年間行事・祝日・試験日程は必要に応じてGMが追加する。"
 }
