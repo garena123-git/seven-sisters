@@ -46,7 +46,7 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/
-          cp -R characters dormitory gm school system dist/
+          cp -R characters dormitory gm school records system dist/
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
