@@ -20,7 +20,7 @@ if(rooms){const residents=rooms.rooms.flatMap(r=>r.residents);check(residents.le
 const matrix=docs.get("relationships/relationship_matrix.json");
 if(matrix){check(Array.isArray(matrix.directional_relationships),"関係性はdirectional_relationships配列で管理してください。");check(Array.isArray(matrix.dimensions)&&matrix.dimensions.length===6,"関係性の6次元定義がありません。");}
 const state=docs.get("system/world_state.json"),rotation=docs.get("system/rotation_schedule.json");
-if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===8,"1日8ターンの設定が一致しません。");check(state.date_advances_only_after_commit===true,"コミット後のみ日付を進める設定が必要です。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
+if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===8,"1日8ターンの設定が一致しません。");check(state.date_advances_after_commit_or_skip===true,"成功コミットまたはスキップ確定後のみ日付を進める設定が必要です。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
 if(rotation){
  check(rotation.constraints.fixed_owner_and_character_order===true,"固定担当順の制約がありません。");
  check(rotation.constraints.one_game_day_per_slot===true,"1slot=1ゲーム日設定がありません。");

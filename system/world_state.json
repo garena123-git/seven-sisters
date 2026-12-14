@@ -8,7 +8,6 @@
   "game_days_per_real_day": 8,
   "next_slot_index": 0,
   "last_committed_turn_id": null,
-  "date_advances_only_after_commit": true,
   "date_advances_after_commit_or_skip": true,
   "date_model": "Each slot resolves one game day. A successful commit or an explicitly committed skip advances exactly one game date; real_date identifies the processing batch."
 }
