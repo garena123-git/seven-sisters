@@ -1,0 +1,22 @@
+{
+  "default_routine": {
+    "wake": "06:30-07:00",
+    "breakfast": "07:00-07:45",
+    "school_start": "08:15",
+    "classes": "08:30-15:30",
+    "dinner": "18:00-19:00",
+    "free_time": "19:00-21:30",
+    "lights_out": "23:00"
+  },
+  "facilities": [
+    "ラウンジ",
+    "共用キッチン",
+    "ランドリー",
+    "学習室",
+    "浴室",
+    "中庭",
+    "来客スペース"
+  ],
+  "routine_is_flexible": true,
+  "exceptions_managed_by": "GM"
+}

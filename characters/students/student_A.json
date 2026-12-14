@@ -1,0 +1,22 @@
+{
+  "character_id": "student_A",
+  "owner_ai": "ChatGPT",
+  "name_ja": "桜庭 乃々花",
+  "name_en": "Sakuraba Nonoka",
+  "role": "student",
+  "age": 16,
+  "grade": 2,
+  "height_cm": 158,
+  "visual_identity": {
+    "natural_hair_color": "桜花ピンク",
+    "hairstyle": "肩甲骨あたりまでの柔らかなセミロング、毛先は軽く内巻き",
+    "eye_color": "ブラウン",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "明るく社交的で面倒見がよく、クラスをつなぐ。自分の悩みを隠しがちで、必要とされなくなることを恐れる。",
+  "interests": "お菓子作り、カフェ、かわいい雑貨、写真",
+  "romance_profile": "人に自然と気を配る。自分の気持ちに気づくのは遅く、本気になると照れる。",
+  "speech_style": "明るく親しみやすく、表情豊か。",
+  "profile_version": "1.0-draft"
+}

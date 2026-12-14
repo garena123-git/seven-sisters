@@ -1,0 +1,22 @@
+{
+  "character_id": "student_D",
+  "owner_ai": "Muse",
+  "name_ja": "久遠 すみれ",
+  "name_en": "Kuon Sumire",
+  "role": "student",
+  "age": 17,
+  "grade": 2,
+  "height_cm": 165,
+  "visual_identity": {
+    "natural_hair_color": "ディープバイオレット",
+    "hairstyle": "長い髪、ときどき低い位置で結ぶ",
+    "eye_color": "ディープバイオレット",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "真面目で責任感が強く、努力家。学級委員として信頼される。人に頼るのが苦手で、かわいい文具や甘いものが好き。",
+  "interests": "手帳、文房具、紅茶、焼き菓子",
+  "romance_profile": "恋愛経験は少なく、恋をすると誠実で不器用になる。",
+  "speech_style": "丁寧で論理的。親しくなると柔らかい。",
+  "profile_version": "1.0-draft"
+}

@@ -1,0 +1,9 @@
+{
+  "status": "not_started",
+  "current_game_date": null,
+  "next_slot_index": 0,
+  "current_turn_id": null,
+  "last_committed_turn_id": null,
+  "gm_notes": [],
+  "pending_corrections": []
+}

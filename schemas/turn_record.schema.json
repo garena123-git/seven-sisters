@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS Turn Record",
+  "type": "object",
+  "required": [
+    "turn_id",
+    "game_date",
+    "slot_index",
+    "character_id",
+    "owner_ai",
+    "status"
+  ],
+  "properties": {
+    "turn_id": {
+      "type": "string"
+    },
+    "game_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "slot_index": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7
+    },
+    "character_id": {
+      "type": "string"
+    },
+    "owner_ai": {
+      "enum": [
+        "ChatGPT",
+        "Muse",
+        "Grok"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "validated",
+        "committed",
+        "failed"
+      ]
+    },
+    "commit_sha": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "started_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "committed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

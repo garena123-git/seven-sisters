@@ -1,0 +1,79 @@
+{
+  "facilities": [
+    {
+      "id": "classroom_2A",
+      "name": "2年A組教室",
+      "type": "classroom"
+    },
+    {
+      "id": "staff_room",
+      "name": "職員室",
+      "type": "staff"
+    },
+    {
+      "id": "library",
+      "name": "図書室",
+      "type": "study"
+    },
+    {
+      "id": "music_room",
+      "name": "音楽室",
+      "type": "arts"
+    },
+    {
+      "id": "gymnasium",
+      "name": "体育館",
+      "type": "sports"
+    },
+    {
+      "id": "infirmary",
+      "name": "保健室",
+      "type": "medical"
+    },
+    {
+      "id": "courtyard",
+      "name": "中庭",
+      "type": "outdoor"
+    },
+    {
+      "id": "rooftop",
+      "name": "屋上",
+      "type": "outdoor"
+    },
+    {
+      "id": "sports_field",
+      "name": "グラウンド",
+      "type": "sports"
+    },
+    {
+      "id": "dorm_201",
+      "name": "寮201号室",
+      "type": "dormitory"
+    },
+    {
+      "id": "dorm_202",
+      "name": "寮202号室",
+      "type": "dormitory"
+    },
+    {
+      "id": "dorm_203",
+      "name": "寮203号室",
+      "type": "dormitory"
+    },
+    {
+      "id": "dorm_lounge",
+      "name": "寮ラウンジ",
+      "type": "dormitory"
+    },
+    {
+      "id": "dining_hall",
+      "name": "食堂",
+      "type": "dormitory"
+    },
+    {
+      "id": "study_room",
+      "name": "自習室",
+      "type": "study"
+    }
+  ]
+}

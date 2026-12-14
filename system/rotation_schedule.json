@@ -1,0 +1,10 @@
+{
+  "algorithm_version": "1.0",
+  "constraints": {
+    "each_character_exactly_once": true,
+    "max_consecutive_same_ai": 2,
+    "first_owner_differs_from_previous_day_last_owner": true,
+    "deterministic_seed": true
+  },
+  "schedule_by_real_date": {}
+}

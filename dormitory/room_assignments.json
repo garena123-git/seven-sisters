@@ -1,0 +1,39 @@
+{
+  "rooms": [
+    {
+      "id": "room_201",
+      "capacity": 3,
+      "residents": [
+        "student_A",
+        "student_D",
+        "student_G"
+      ]
+    },
+    {
+      "id": "room_202",
+      "capacity": 2,
+      "residents": [
+        "student_B",
+        "student_E"
+      ]
+    },
+    {
+      "id": "room_203",
+      "capacity": 2,
+      "residents": [
+        "student_C",
+        "student_F"
+      ]
+    }
+  ],
+  "teacher_housing": [
+    "teacher_T1"
+  ],
+  "rules": [
+    "同室者は接触機会が多いが、毎日会話する義務はない。",
+    "他室への訪問は寮の規則の範囲で可能。",
+    "個人的な会話や秘密は自動的に他者へ伝わらない。",
+    "ルームメイトであることは親友・恋人であることを意味しない。",
+    "部屋替えはGM管理の例外的イベントとする。"
+  ]
+}

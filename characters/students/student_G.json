@@ -1,0 +1,22 @@
+{
+  "character_id": "student_G",
+  "owner_ai": "Grok",
+  "name_ja": "水瀬 透子",
+  "name_en": "Minase Toko",
+  "role": "student",
+  "age": 17,
+  "grade": 2,
+  "height_cm": 163,
+  "visual_identity": {
+    "natural_hair_color": "ディープブルー",
+    "hairstyle": "腰までのロング、顔周りに細いサイド strands",
+    "eye_color": "ブルーバイオレット",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "静かで観察力が高く、一人の時間を好むが冷淡ではない。淡い皮肉や鋭い観察をする。人間関係に入るのが少し苦手。",
+  "interests": "写真、散歩、静かな音楽、風景",
+  "romance_profile": "他人の感情には気づきやすいが、自分の恋心には鈍い。特別な人を撮りたくなる可能性。",
+  "speech_style": "短く落ち着いた口調。親しくなると柔らかい。",
+  "profile_version": "1.0-draft"
+}

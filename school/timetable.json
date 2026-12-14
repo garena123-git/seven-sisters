@@ -1,0 +1,44 @@
+{
+  "school_days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday"
+  ],
+  "sunday_is_default_holiday": true,
+  "periods": [
+    {
+      "period": 1,
+      "start": "08:30",
+      "end": "09:20"
+    },
+    {
+      "period": 2,
+      "start": "09:30",
+      "end": "10:20"
+    },
+    {
+      "period": 3,
+      "start": "10:30",
+      "end": "11:20"
+    },
+    {
+      "period": 4,
+      "start": "11:30",
+      "end": "12:20"
+    },
+    {
+      "period": 5,
+      "start": "13:20",
+      "end": "14:10"
+    },
+    {
+      "period": 6,
+      "start": "14:20",
+      "end": "15:10"
+    }
+  ],
+  "note": "初期仮設定。正式な科目割当・土曜授業・祝日扱いはGMが年間カレンダー確定時に設定する。"
+}

@@ -1,0 +1,22 @@
+{
+  "character_id": "student_F",
+  "owner_ai": "Muse",
+  "name_ja": "神谷 莉子",
+  "name_en": "Kamiya Riko",
+  "role": "student",
+  "age": 16,
+  "grade": 2,
+  "height_cm": 160,
+  "visual_identity": {
+    "natural_hair_color": "コーラルレッド",
+    "hairstyle": "耳が見えるショートヘア",
+    "eye_color": "アンバー",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "元気で負けず嫌い、率直で仲間思い。繊細な感情表現は少し苦手。",
+  "interests": "バドミントン、スポーツ、アクティブな外出",
+  "romance_profile": "先に行動して後から赤くなる。強がりで不器用。",
+  "speech_style": "率直で元気。照れると強がる。",
+  "profile_version": "1.0-draft"
+}

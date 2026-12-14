@@ -1,0 +1,32 @@
+{
+  "character_id": "teacher_T1",
+  "owner_ai": "ChatGPT",
+  "name_ja": "篠宮 千紗",
+  "name_en": "Shinomiya Chisa",
+  "role": "teacher",
+  "age": 29,
+  "subject": "国語",
+  "homeroom_grade": 2,
+  "height_cm": 166,
+  "visual_identity": {
+    "natural_hair_color": "ダークチェスナット",
+    "hairstyle": "肩にかかるセミロング",
+    "eye_color": "ブラウン",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "上品で温かく、責任感がある。少しうっかりすることもあり、生徒を心配しすぎる傾向がある。",
+  "interests": [
+    "小説",
+    "カフェ",
+    "コーヒー",
+    "映画"
+  ],
+  "living_arrangement": "教職員住宅。生徒寮には住まない。",
+  "boundary_rules": [
+    "生徒の教師としての境界を守る",
+    "教師と生徒の恋愛は物語の目標にしない"
+  ],
+  "speech_style": "落ち着いた丁寧語。親しみやすいが必要なときは毅然とする。",
+  "profile_version": "1.0-draft"
+}

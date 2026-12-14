@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "directional_relationships": [],
+  "dimensions": [
+    "closeness",
+    "trust",
+    "admiration",
+    "romantic_interest",
+    "jealousy",
+    "awkwardness"
+  ],
+  "range": [
+    0,
+    100
+  ],
+  "rule": "数値変化には根拠イベントIDが必要。初期値は未設定・未確定とし、担当AIが根拠なく恋愛関係を設定しない。"
+}

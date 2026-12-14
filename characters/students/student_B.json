@@ -1,0 +1,22 @@
+{
+  "character_id": "student_B",
+  "owner_ai": "ChatGPT",
+  "name_ja": "白瀬 澪",
+  "name_en": "Shirase Mio",
+  "role": "student",
+  "age": 16,
+  "grade": 2,
+  "height_cm": 162,
+  "visual_identity": {
+    "natural_hair_color": "ラベンダーシルバー",
+    "hairstyle": "艶のあるストレートボブ",
+    "eye_color": "青灰色",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "知的で控えめ、観察力が高い。親しい相手には温かさと軽い機知を見せるが、感情表現は苦手。",
+  "interests": "読書、紅茶、静かな場所、ミステリー、文学",
+  "romance_profile": "慎重で、特別な相手を意識すると自分から動けなくなる。",
+  "speech_style": "簡潔で落ち着いた丁寧語。照れると話題を変える。",
+  "profile_version": "1.0-draft"
+}

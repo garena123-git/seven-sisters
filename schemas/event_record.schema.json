@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS Event Record",
+  "type": "object",
+  "required": [
+    "event_id",
+    "event_date",
+    "recorded_at",
+    "record_type",
+    "created_by",
+    "character_ids",
+    "location",
+    "description",
+    "knowledge"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "record_type": {
+      "enum": [
+        "current",
+        "retroactive",
+        "correction"
+      ]
+    },
+    "created_by": {
+      "enum": [
+        "ChatGPT",
+        "Muse",
+        "Grok",
+        "GM"
+      ]
+    },
+    "character_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "location": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "participants": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "knowledge": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "direct",
+          "witnessed",
+          "told",
+          "inferred",
+          "unknown"
+        ]
+      }
+    },
+    "cause_event_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "continuity_check": {
+      "enum": [
+        "pending",
+        "passed",
+        "rejected"
+      ]
+    },
+    "supersedes_event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

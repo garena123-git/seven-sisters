@@ -1,0 +1,22 @@
+{
+  "character_id": "student_C",
+  "owner_ai": "ChatGPT",
+  "name_ja": "天音 ひより",
+  "name_en": "Amane Hiyori",
+  "role": "student",
+  "age": 16,
+  "grade": 2,
+  "height_cm": 154,
+  "visual_identity": {
+    "natural_hair_color": "アプリコットオレンジ",
+    "hairstyle": "毛先を柔らかく巻いたサイドポニー",
+    "eye_color": "アンバー",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "遊び心があり、からかい上手で愛嬌がある。ファッションとSNSに強いが、軽薄に見られることを気にする。",
+  "interests": "ファッション、写真、SNS、スイーツ、流行の店",
+  "romance_profile": "最初は冗談めかすが、本気で好かれると慎重になる。",
+  "speech_style": "甘く playful な口調。心から照れると静かになる。",
+  "profile_version": "1.0-draft"
+}

@@ -1,0 +1,22 @@
+{
+  "character_id": "student_E",
+  "owner_ai": "Muse",
+  "name_ja": "小鳥遊 ましろ",
+  "name_en": "Takanashi Mashiro",
+  "role": "student",
+  "age": 16,
+  "grade": 2,
+  "height_cm": 156,
+  "visual_identity": {
+    "natural_hair_color": "ミントグリーン",
+    "hairstyle": "ふんわりしたショートボブ",
+    "eye_color": "ソフトエメラルド",
+    "hair_color_is_natural": true,
+    "hair_color_locked": true
+  },
+  "personality": "穏やかでマイペース、感受性が豊か。芸術肌で聞き上手。時折核心を突くが、自分の希望を伝えるのは苦手。",
+  "interests": "水彩、ピアノ、音楽、花、自然",
+  "romance_profile": "微妙な変化に敏感。友情と恋愛の違いに気づくのはゆっくり。",
+  "speech_style": "柔らかくゆったり。時々詩的で天然。",
+  "profile_version": "1.0-draft"
+}
