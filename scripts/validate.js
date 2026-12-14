@@ -111,6 +111,25 @@ if (scheduleFile) {
   }
 }
 
+const publication = documents.get("system/publication_state.json");
+if (publication) {
+  check(publication.schema_version === "1.0", "publication_state.schema_versionが不正です。");
+  check(typeof publication.deployment_enabled === "boolean", "deployment_enabledはbooleanである必要があります。");
+  check(publication.policy && publication.policy.grok_may_deploy === false,
+    "Grokのデプロイは禁止する必要があります。");
+  check(publication.policy && publication.policy.deploy_only_during_non_grok_turn === true,
+    "デプロイはGrok以外のターンに限定する必要があります。");
+  check(publication.policy && publication.policy.deploy_includes_all_validated_main_commits === true,
+    "デプロイは前回公開以降の全検証済みmainコミットを対象にする必要があります。");
+  check(publication.policy && publication.policy.repository_commits_are_public_immediately === true,
+    "Publicリポジトリのコミット公開に関する注意フラグが必要です。");
+  if (publication.deployment_enabled === false) {
+    check(publication.deployment_target === null, "デプロイ無効時のdeployment_targetはnullにしてください。");
+  }
+  check(publication.last_deployed_commit === null || /^[0-9a-f]{40}$/.test(publication.last_deployed_commit),
+    "last_deployed_commitはnullまたは40桁のcommit SHAである必要があります。");
+}
+
 const history = documents.get("system/update_history.json");
 if (history) {
   check(Array.isArray(history.committed_turns), "committed_turnsは配列である必要があります。");
