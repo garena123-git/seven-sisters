@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "requested_by": "Muse",
-  "turn_id": "2026-12-14:slot-02",
-  "game_date": "2026-04-02",
+  "requested_by": "ChatGPT",
+  "turn_id": "2026-12-14:slot-03",
+  "game_date": "2026-04-03",
   "requested_at": "2026-12-14",
-  "note": "Deploy the validated SEVEN SISTERS update after Sumire's character turn."
+  "note": "Deploy the validated SEVEN SISTERS update after Mio's character turn."
 }
