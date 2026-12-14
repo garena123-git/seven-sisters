@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0",
-  "status": "not_started",
-  "current_game_date": "2026-04-01",
+  "status": "ready",
+  "start_date": "2026-12-14",
+  "current_game_date": "2026-12-14",
   "turns_per_real_day": 8,
   "game_days_per_real_day": 8,
   "next_slot_index": 0,

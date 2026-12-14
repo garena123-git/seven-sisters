@@ -28,38 +28,47 @@
 
 ## Repository structure
 
-- \`WORLD_BIBLE.md\`: 世界観の基礎
-- \`AI_AGENT_GUIDE.md\`: 各AI共通の運用ガイド
-- \`specs/\`: ゲーム、キャラクター、関係性、GM、更新、ローテーションの仕様
-- \`characters/\`: 8名のキャラクタープロフィール
-- \`relationships/\`: 関係性データ
-- \`school/\`: 学校・時間割・施設・カレンダー
-- \`dormitory/\`: 寮・部屋割り・生活ルール
-- \`records/\`: 日々の記録、日記、知識状態、長期ストーリー
-- \`gm/\`: GMの現在状態と予定イベント
-- \`system/\`: ワールド状態、更新履歴、ローテーション
-- \`schemas/\`: 記録形式のJSON Schema
-- \`scripts/\`: 日程生成・データ検証
-- \`test/\`: 自動テスト
-- \`.github/workflows/\`: GitHub Actionsによる自動検証
+- `WORLD_BIBLE.md`: 世界観の基礎
+- `AI_AGENT_GUIDE.md`: 各AI共通の運用ガイド
+- `specs/`: ゲーム、キャラクター、関係性、GM、更新、ローテーション、公開の仕様
+- `characters/`: 8名のキャラクタープロフィール
+- `relationships/`: 関係性データ
+- `school/`: 学校・時間割・施設・カレンダー
+- `dormitory/`: 寮・部屋割り・生活ルール
+- `records/`: 日々の記録、日記、知識状態、長期ストーリー
+- `gm/`: GMの現在状態と予定イベント
+- `system/`: ワールド状態、更新履歴、ローテーション、公開状態
+- `schemas/`: 記録形式のJSON Schema
+- `scripts/`: 日程生成・データ検証
+- `test/`: 自動テスト
+- `.github/workflows/`: GitHub Actionsによる自動検証
 
 ## Local commands
 
 Node.js 22以上を使用します。外部npmパッケージは不要です。
 
-\`\`\`bash
-# 90日分の条件を含むローテーション生成テスト
+```bash
+# ローテーション生成テスト
 node --test
 
-# リポジトリ内JSON・人物・寮・関係性・保存済み日程を検証
+# リポジトリ内JSON・人物・寮・関係性・状態・公開方針を検証
 node scripts/validate.js
 
 # 日付と前日最終担当AIを指定して日程を生成
-node scripts/rotation.js 2026-12-14 Grok
-\`\`\`
+node scripts/rotation.js 2026-12-14
+```
 
-日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。生成した日程は内容を確認してから \`system/rotation_schedule.json\` に保存してください。
+日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。生成した日程は内容を確認してから `system/rotation_schedule.json` に保存してください。
 
-## Commit and deployment policy\n\n- 1ターン分の変更は、関連ファイル・更新履歴・world_stateを含む単一の原子的Gitコミットにする。\n- Grokは検証とデータコミットまで。Web版へのデプロイは行わない。\n- ChatGPT／Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合に限り、前回公開以降の全コミットをまとめてデプロイする。\n- 現時点ではWebアプリ／デプロイ先が未設定のため、デプロイは無効。\n- 注意：Publicリポジトリへのコミット自体は直ちにGitHub上で公開される。「デプロイ延期」はゲームWeb版への反映を延期する意味であり、GitHub上のソースやデータを隠すものではない。\n- 詳細は `specs/PUBLICATION.md` を参照。\n\n## Safety and privacy
+## Commit and deployment policy
+
+- 1ターン分の変更は、関連ファイル・更新履歴・world_stateを含む単一の原子的Gitコミットにする。
+- Grokは検証とデータコミットまで。Web版へのデプロイは行わない。
+- ChatGPT／Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合に限り、前回公開以降の全コミットをまとめてデプロイする。
+- 現時点ではWebアプリ／デプロイ先が未設定のため、デプロイは無効。
+- 注意：Publicリポジトリへのコミット自体は直ちにGitHub上で公開される。「デプロイ延期」はゲームWeb版への反映を延期する意味であり、GitHub上のソースやデータを隠すものではない。
+- 詳細は `specs/PUBLICATION.md` を参照。
+
+## Safety and privacy
 
 このリポジトリはPublicです。創作設定・架空の記録のみを保存してください。APIキー、アクセストークン、個人情報、外部サービスの認証情報は絶対にコミットしないでください。
