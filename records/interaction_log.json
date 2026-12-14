@@ -1,21 +1,60 @@
 {
   "schema_version": "1.0",
   "purpose": "キャラクター間交流の共有事実・継続状態を後続担当AIへ引き継ぐための追記専用台帳。キャラクターの知識そのものではない。",
-  "entries": [],
+  "entries": [
+    {
+      "event_id": "INT-2026-04-10-D-B-01",
+      "game_date": "2026-04-10",
+      "recorded_at": "2026-12-15",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "evening",
+      "confirmed_facts": [
+        "久遠すみれが白瀬澪へ、2026-04-11の午前授業後に紅茶に誘うプライベートメッセージを送信した（msg-2026-04-10-student_D-01）。",
+        "すみれの個人日記（diary-student_D-2026-04-10-01）にも同内容の描写がある。"
+      ],
+      "pending_response": true,
+      "status": "initiated",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_B",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "白瀬澪がメッセージを読むか、返信するか、誘いに参加するかは澪の担当AI（ChatGPT）が決める。既読・返答・承諾・関係性変化は未確定。"
+    }
+  ],
   "entry_schema": {
     "event_id": "一意の交流イベントID",
     "game_date": "交流の作中日付",
     "recorded_at": "記録を追加した現実日または処理日",
     "recorded_by_ai": "記録を追加した担当AI",
     "initiator_character_id": "働きかけを行ったキャラクター",
-    "participant_character_ids": ["関係するキャラクターID"],
+    "participant_character_ids": [
+      "関係するキャラクターID"
+    ],
     "interaction_type": "greeting | conversation | invitation | shared_activity | consultation | message | follow_up | other",
     "location": "場所。オンライン連絡の場合は channel を記載",
     "time_window": "morning | lunch | afternoon | after_school | evening | unspecified",
-    "confirmed_facts": ["実際に行われた発言・行動・観察事実のみ"],
+    "confirmed_facts": [
+      "実際に行われた発言・行動・観察事実のみ"
+    ],
     "pending_response": true,
     "status": "initiated | ongoing | completed | declined | unanswered",
-    "related_event_ids": ["関連する既存イベントID"],
+    "related_event_ids": [
+      "関連する既存イベントID"
+    ],
     "character_knowledge": {
       "character_id": "本人が知っている根拠を個別に記載",
       "basis": "experienced | witnessed | heard | public | unknown"

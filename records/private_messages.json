@@ -1,5 +1,14 @@
 {
   "schema_version": "1.0",
-  "messages": [],
+  "messages": [
+    {
+      "message_id": "msg-2026-04-10-student_D-01",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-04-10",
+      "turn_id": "2026-12-15:slot-02",
+      "body": "明日の午前授業のあと、よければ紅茶でもいかがですか"
+    }
+  ],
   "read_receipts": []
 }

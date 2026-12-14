@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "requested_by": "ChatGPT",
-  "turn_id": "2026-12-15:slot-01",
-  "game_date": "2026-04-09",
+  "requested_by": "Muse",
+  "turn_id": "2026-12-15:slot-02",
+  "game_date": "2026-04-10",
   "requested_at": "2026-12-15",
-  "note": "Publish the validated SEVEN SISTERS update for slot-01."
+  "note": "Deploy the validated SEVEN SISTERS update after Sumire's character turn, including all validated main commits since the previous deployment."
 }
