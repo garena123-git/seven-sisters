@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0",
+  "service_level": "full",
+  "meals_per_day": 3,
+  "meals": [
+    {
+      "meal": "breakfast",
+      "name_ja": "朝食",
+      "time": "07:00-07:45",
+      "facility_id": "dining_hall",
+      "provider": "academy",
+      "style": "和食・洋食を基本とした日替わり。主食・主菜・副菜・汁物または飲み物。"
+    },
+    {
+      "meal": "lunch",
+      "name_ja": "昼食",
+      "time": "12:20-13:20",
+      "facility_id": "school_cafeteria",
+      "provider": "academy",
+      "style": "定食・丼物・麺類などを中心とした日替わりメニュー。"
+    },
+    {
+      "meal": "dinner",
+      "name_ja": "夕食",
+      "time": "18:00-19:00",
+      "facility_id": "dining_hall",
+      "provider": "academy",
+      "style": "栄養バランスに配慮した家庭的な定食形式。"
+    }
+  ],
+  "operations": [
+    "朝食と夕食は寮食堂、昼食は本校舎内の学内食堂で提供する。",
+    "アレルギー・食事制限には学園側が対応する。",
+    "食事を取るか、何をどれだけ食べるかは各生徒の自由とする。",
+    "全員が毎回同じ時間に食堂へ集まるとは限らない。",
+    "昼食時間は原則12:20〜13:20とし、授業時間割に従う。",
+    "寮の共用キッチンは飲み物・軽食・簡単な調理に利用できる。"
+  ]
+}

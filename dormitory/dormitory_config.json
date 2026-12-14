@@ -6,7 +6,8 @@
     "classes": "08:30-15:30",
     "dinner": "18:00-19:00",
     "free_time": "19:00-21:30",
-    "lights_out": "23:00"
+    "lights_out": "23:00",
+    "lunch": "12:20-13:20（学内食堂）"
   },
   "facilities": [
     "ラウンジ",
@@ -18,5 +19,7 @@
     "来客スペース"
   ],
   "routine_is_flexible": true,
-  "exceptions_managed_by": "GM"
+  "exceptions_managed_by": "GM",
+  "meal_service": "dormitory/meal_system.json",
+  "room_layouts": "dormitory/room_layouts.json"
 }

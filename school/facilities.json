@@ -83,7 +83,7 @@
       "name_ja": "食堂",
       "category": "residential",
       "access": "residents_and_staff",
-      "notes": "朝食・夕食を中心に利用。"
+      "notes": "寮食堂。朝食・夕食を提供する。昼食は本校舎内の学内食堂で提供。"
     },
     {
       "id": "lounge",
@@ -105,6 +105,13 @@
       "category": "staff",
       "access": "staff_only",
       "notes": "教師の私的生活空間。生徒は原則立入禁止。"
+    },
+    {
+      "id": "school_cafeteria",
+      "name_ja": "学内食堂",
+      "category": "dining",
+      "access": "students_and_staff",
+      "notes": "昼食を提供する学内施設。定食・丼物・麺類などの日替わりメニューを基本とする。"
     }
   ],
   "common_rules": [

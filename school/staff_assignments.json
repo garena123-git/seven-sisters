@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "class_id": "class_2a",
+  "homeroom_teacher_id": "teacher_T1",
+  "assignments": [
+    {
+      "subject_id": "japanese",
+      "subject_ja": "国語",
+      "teacher_id": "teacher_T1",
+      "teacher_name_ja": "篠宮 千紗",
+      "weekly_periods": 5
+    },
+    {
+      "subject_id": "mathematics",
+      "subject_ja": "数学",
+      "teacher_id": "teacher_math",
+      "weekly_periods": 6
+    },
+    {
+      "subject_id": "english",
+      "subject_ja": "英語",
+      "teacher_id": "teacher_english",
+      "weekly_periods": 6
+    },
+    {
+      "subject_id": "science",
+      "subject_ja": "理科",
+      "teacher_id": "teacher_science",
+      "weekly_periods": 4
+    },
+    {
+      "subject_id": "social_studies",
+      "subject_ja": "地理歴史・公民",
+      "teacher_id": "teacher_social",
+      "weekly_periods": 3
+    },
+    {
+      "subject_id": "physical_education",
+      "subject_ja": "保健体育",
+      "teacher_id": "teacher_pe",
+      "weekly_periods": 3
+    },
+    {
+      "subject_id": "art",
+      "subject_ja": "美術",
+      "teacher_id": "teacher_art",
+      "weekly_periods": 1
+    },
+    {
+      "subject_id": "music",
+      "subject_ja": "音楽",
+      "teacher_id": "teacher_music",
+      "weekly_periods": 1
+    },
+    {
+      "subject_id": "information",
+      "subject_ja": "情報",
+      "teacher_id": "teacher_information",
+      "weekly_periods": 1
+    },
+    {
+      "subject_id": "home_economics",
+      "subject_ja": "家庭科",
+      "teacher_id": "teacher_home_economics",
+      "weekly_periods": 1
+    }
+  ],
+  "homeroom_duties": [
+    "朝のホームルーム",
+    "帰りのホームルーム",
+    "出欠確認",
+    "学級運営",
+    "学校生活上の相談・指導",
+    "進路相談",
+    "保護者連絡"
+  ],
+  "generic_staff_policy": "教科担当IDは役割上の識別子であり、固有名・人物像・個別エピソードはGMが必要と判断するまで設定しない。"
+}

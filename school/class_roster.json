@@ -1,0 +1,111 @@
+{
+  "schema_version": "1.0",
+  "class_id": "class_2a",
+  "name_ja": "高校2年A組",
+  "grade": 2,
+  "total_students": 18,
+  "class_size_status": "confirmed",
+  "homeroom_teacher_id": "teacher_T1",
+  "committee": {
+    "class_committee_member_id": "student_D",
+    "note": "久遠すみれがクラス委員。副委員は未設定。"
+  },
+  "students": [
+    {
+      "student_id": "student_A",
+      "name_ja": "桜庭 乃々花",
+      "status": "main_character"
+    },
+    {
+      "student_id": "student_B",
+      "name_ja": "白瀬 澪",
+      "status": "main_character"
+    },
+    {
+      "student_id": "student_C",
+      "name_ja": "天音 ひより",
+      "status": "main_character"
+    },
+    {
+      "student_id": "student_D",
+      "name_ja": "久遠 すみれ",
+      "status": "main_character"
+    },
+    {
+      "student_id": "student_E",
+      "name_ja": "小鳥遊 ましろ",
+      "status": "main_character"
+    },
+    {
+      "student_id": "student_F",
+      "name_ja": "神谷 莉子",
+      "status": "main_character"
+    },
+    {
+      "student_id": "student_G",
+      "name_ja": "水瀬 透子",
+      "status": "main_character"
+    },
+    {
+      "student_id": "background_01",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_02",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_03",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_04",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_05",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_06",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_07",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_08",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_09",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_10",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    },
+    {
+      "student_id": "background_11",
+      "status": "background_student",
+      "profile_status": "unwritten"
+    }
+  ],
+  "rules": [
+    "18名全員が高校2年A組に所属する。",
+    "背景生徒11名は在籍枠のみを定義する。個別プロフィールは物語上必要になった場合にGMが追加する。",
+    "背景生徒の名前・性格・家庭環境・交友関係をAIが独自に確定しない。",
+    "在籍や同じクラスであることだけで、会話・親密さ・恋愛関係は発生したものとしない。"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "class_id": "class_2a",
+  "effective_from": "2026-04-07",
+  "standard_week": {
+    "Monday": [
+      "japanese",
+      "mathematics",
+      "english",
+      "science",
+      "physical_education",
+      "homeroom"
+    ],
+    "Tuesday": [
+      "mathematics",
+      "english",
+      "social_studies",
+      "japanese",
+      "science",
+      "art"
+    ],
+    "Wednesday": [
+      "english",
+      "mathematics",
+      "japanese",
+      "physical_education",
+      "social_studies",
+      "information"
+    ],
+    "Thursday": [
+      "science",
+      "english",
+      "mathematics",
+      "japanese",
+      "home_economics",
+      "physical_education"
+    ],
+    "Friday": [
+      "social_studies",
+      "science",
+      "english",
+      "mathematics",
+      "japanese",
+      "music"
+    ],
+    "Saturday": [
+      "integrated_studies",
+      "mathematics",
+      "english",
+      "class_activity"
+    ]
+  },
+  "subject_labels_ja": {
+    "japanese": "国語",
+    "mathematics": "数学",
+    "english": "英語",
+    "science": "理科",
+    "social_studies": "地理歴史・公民",
+    "physical_education": "保健体育",
+    "art": "美術",
+    "music": "音楽",
+    "information": "情報",
+    "home_economics": "家庭科",
+    "homeroom": "ホームルーム",
+    "integrated_studies": "総合的な探究の時間",
+    "class_activity": "学級活動"
+  },
+  "saturday": {
+    "period_count": 4,
+    "classes_end": "12:20",
+    "afternoon": "原則として通常授業なし。行事等はGMが別途設定。"
+  },
+  "notes": [
+    "月〜金は6時限、土曜日は午前4時限を標準とする。",
+    "国語は週5コマ。篠宮千紗が2年A組の国語を担当する。",
+    "行事・試験・祝日・特別時間割はGMが個別に確定する。",
+    "担当キャラクターの描写で授業が省略されても、授業が休講・欠席になったとは限らない。"
+  ]
+}
