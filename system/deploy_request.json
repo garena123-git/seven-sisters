@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "requested_by": "Muse",
-  "turn_id": "2026-12-14:slot-07",
-  "game_date": "2026-04-07",
+  "requested_by": "ChatGPT GM",
+  "turn_id": "2026-12-14:gm-settings",
+  "game_date": "2026-04-08",
   "requested_at": "2026-12-14",
-  "note": "Deploy the validated SEVEN SISTERS update after Riko's character turn, including all validated main commits since the previous deployment."
+  "note": "Deploy the validated SEVEN SISTERS school-life and yuri-comedy world-setting update, including all validated main commits since the previous deployment."
 }
