@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "deployment_enabled": false,
+  "deployment_target": null,
+  "last_deployed_commit": null,
+  "pending_deployment": false,
+  "policy": {
+    "grok_may_deploy": false,
+    "deploy_only_during_non_grok_turn": true,
+    "deploy_includes_all_validated_main_commits": true,
+    "deploy_requires_full_validation": true,
+    "repository_commits_are_public_immediately": true
+  },
+  "note": "Playable web deployment is not configured yet. This file defines the future deployment gate; it does not hide or delay commits in this public repository."
+}
