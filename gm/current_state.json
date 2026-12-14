@@ -22,7 +22,7 @@
   "gm_notes": [
     "ゲーム内開始日を2026-04-01に設定。現実の処理日2026-12-14とは別に管理する。",
     "各slotは独立したゲーム内1日。8枠でゲーム内8日を進行する。",
-    "初回GM preflight完了。slot 01の担当AIはMuse、担当キャラクターはstudent_D（久遠すみれ）。"
+    "固定順slot 01の担当AIはChatGPT、担当キャラクターはstudent_A（桜庭乃々花）。"
   ],
   "pending_corrections": []
 }

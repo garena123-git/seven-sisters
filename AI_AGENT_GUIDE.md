@@ -3,8 +3,22 @@
 ## 作業開始時
 1. 最新mainを取得する。
 2. specs、担当キャラクターJSON、直近記録、関係性、GM状態、学校設定を読む。
-3. system/world_state.jsonとsystem/rotation_schedule.jsonからreal_date、game_date、slot、担当を確認する。
+3. system/world_state.jsonとsystem/rotation_schedule.jsonからreal_date、game_date、slot、担当を確認する。毎日の担当順・実行時刻は固定し、日ごとのローテーションは行わない。
 4. 同じturn_idが確定済みなら再実行しない。
+
+## 固定スケジュール（日本時間）
+| slot | 時刻 | 担当AI | キャラクター |
+|---|---:|---|---|
+| 01 | 06:00 | ChatGPT | 桜庭 乃々花（student_A） |
+| 02 | 08:00 | Muse | 久遠 すみれ（student_D） |
+| 03 | 10:00 | ChatGPT | 白瀬 澪（student_B） |
+| 04 | 12:00 | Grok | 水瀬 透子（student_G） |
+| 05 | 14:00 | Muse | 小鳥遊 ましろ（student_E） |
+| 06 | 16:00 | ChatGPT | 天音 ひより（student_C） |
+| 07 | 18:00 | Muse | 神谷 莉子（student_F） |
+| 08 | 20:00 | ChatGPT | 篠宮 千紗（teacher_T1） |
+
+担当順は毎日固定。各AIは自分の時刻・slotだけを実行する。前slotが未処理なら、次の担当AIはそのslotをスキップ確定してから自分のslotを処理できる。詳細は specs/SKIP_RULES.md。
 
 ## 日付の扱い
 - real_dateは現実世界の処理日、game_dateは物語内の日付。

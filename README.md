@@ -16,6 +16,9 @@
 - 恋愛関係は固定せず、友情、片想い、嫉妬、すれ違いなどを各キャラクターの選択から自然に発生させる。
 - Observerは世界を観察するだけで、キャラクターはその存在を認識しない。
 
+## Daily update schedule
+毎日（日本時間）06:00 GPT/桜庭乃々花 → 08:00 Muse/久遠すみれ → 10:00 GPT/白瀬澪 → 12:00 Grok/水瀬透子 → 14:00 Muse/小鳥遊ましろ → 16:00 GPT/天音ひより → 18:00 Muse/神谷莉子 → 20:00 GPT/篠宮千紗。担当順・キャラクターは毎日固定。更新失敗時は次slotが前slotをスキップ確定して進行できる。詳細は specs/SKIP_RULES.md。
+
 ## Date model
 - First real-world processing date: 2026-12-14.
 - Game start date: 2026-04-01, the beginning of the 2026 school year.

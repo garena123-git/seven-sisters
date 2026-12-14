@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
-const {CHARACTERS,addDays,validateSchedule}=require("./rotation");
+const {CHARACTERS,DAILY_SCHEDULE,addDays,validateSchedule}=require("./rotation");
 const ROOT=path.resolve(__dirname,".."),errors=[],jsonFiles=[];
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith(".json"))jsonFiles.push(full);}}
 function check(ok,message){if(!ok)errors.push(message);}
@@ -22,15 +22,15 @@ if(matrix){check(Array.isArray(matrix.directional_relationships),"関係性はdi
 const state=docs.get("system/world_state.json"),rotation=docs.get("system/rotation_schedule.json");
 if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===8,"1日8ターンの設定が一致しません。");check(state.date_advances_only_after_commit===true,"コミット後のみ日付を進める設定が必要です。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
 if(rotation){
- check(rotation.constraints.max_consecutive_same_ai===2,"ローテーション連続上限が2ではありません。");
+ check(rotation.constraints.fixed_owner_and_character_order===true,"固定担当順の制約がありません。");
  check(rotation.constraints.one_game_day_per_slot===true,"1slot=1ゲーム日設定がありません。");
  const entries=Object.entries(rotation.schedule_by_real_date||{}).sort(([a],[b])=>a.localeCompare(b));
- let priorOwner=null,priorGameDate=null;
+ let priorGameDate=null;
  for(const [realDate,entry] of entries){
   for(const msg of validateSchedule(entry,realDate))errors.push(realDate+": "+msg);
-  if(entry.previous_day_last_owner!==priorOwner)errors.push(realDate+": previous_day_last_ownerが直前の日程と一致しません。");
+  if(entry.timezone!=="Asia/Tokyo")errors.push(realDate+": timezoneがAsia/Tokyoではありません。");
   if(priorGameDate){try{if(entry.first_game_date!==addDays(priorGameDate,1))errors.push(realDate+": 前日程からgame_dateが連続していません。");}catch(e){errors.push(realDate+": "+e.message);}}
-  priorOwner=entry.slots&&entry.slots.length?entry.slots[entry.slots.length-1].owner_ai:null;
+
   priorGameDate=entry.last_game_date||null;
  }
  if(state&&entries.length){const entry=rotation.schedule_by_real_date[state.current_real_date];check(!!entry,"current_real_dateに対応するローテーションがありません。");if(entry){const slot=entry.slots[state.next_slot_index];check(!!slot,"next_slot_indexに対応するslotがありません。");if(slot){check(slot.game_date===state.current_game_date,"world_state.current_game_dateと次slotのgame_dateが一致しません。");check(slot.turn_id===entry.real_date+":slot-"+String(state.next_slot_index+1).padStart(2,"0"),"world_stateと次slotのturn_idが一致しません。");}}}
@@ -72,6 +72,6 @@ if(privateMessages){
  }
 }
 const history=docs.get("system/update_history.json");
-if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)){const ids=history.committed_turns.map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
+if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){const ids=[...history.committed_turns,...history.skipped_turns].map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}
 else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション\n");

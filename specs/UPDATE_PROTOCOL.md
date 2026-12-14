@@ -1,5 +1,8 @@
 # UPDATE PROTOCOL
 
+## 0. Fixed daily schedule
+Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/student_A, 08:00 Muse/student_D, 10:00 ChatGPT/student_B, 12:00 Grok/student_G, 14:00 Muse/student_E, 16:00 ChatGPT/student_C, 18:00 Muse/student_F, 20:00 ChatGPT/teacher_T1. Owner and character order do not rotate between days.
+
 ## 0. Date model
 - real_dateは現実世界の処理日。8枠をまとめるスケジュールキー。
 - game_dateは物語内の日付。1つのslotはゲーム内の1日だけを担当する。
@@ -42,8 +45,8 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 - デプロイ失敗はデータコミットのロールバック理由にしない。
 - Publicリポジトリへのコミットは直ちに公開される。Webデプロイ延期はGitHub上のデータを隠すものではない。
 
-## Failure
-検証・コミットに失敗した場合はゲーム内日付・slotを進めない。同じturn_idを維持し、最新mainから安全に再試行する。
+## Failure and skip
+担当AIの更新が予定枠内に完了しなかった場合、次slotの担当AIは前slotを `skipped` として確定し、その後に自分のslotを実行してよい。スキップは正式な終端状態であり、ゲーム内日付を1日進める。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
 
 
 ## 6a. AI update diary (required)
