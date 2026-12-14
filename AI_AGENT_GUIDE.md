@@ -1,4 +1,4 @@
-# AI AGENT_GUIDE
+# AI AGENT GUIDE
 
 ## 作業開始時
 1. 最新の main を取得する。
