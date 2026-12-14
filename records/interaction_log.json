@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0",
+  "purpose": "キャラクター間交流の共有事実・継続状態を後続担当AIへ引き継ぐための追記専用台帳。キャラクターの知識そのものではない。",
+  "entries": [],
+  "entry_schema": {
+    "event_id": "一意の交流イベントID",
+    "game_date": "交流の作中日付",
+    "recorded_at": "記録を追加した現実日または処理日",
+    "recorded_by_ai": "記録を追加した担当AI",
+    "initiator_character_id": "働きかけを行ったキャラクター",
+    "participant_character_ids": ["関係するキャラクターID"],
+    "interaction_type": "greeting | conversation | invitation | shared_activity | consultation | message | follow_up | other",
+    "location": "場所。オンライン連絡の場合は channel を記載",
+    "time_window": "morning | lunch | afternoon | after_school | evening | unspecified",
+    "confirmed_facts": ["実際に行われた発言・行動・観察事実のみ"],
+    "pending_response": true,
+    "status": "initiated | ongoing | completed | declined | unanswered",
+    "related_event_ids": ["関連する既存イベントID"],
+    "character_knowledge": {
+      "character_id": "本人が知っている根拠を個別に記載",
+      "basis": "experienced | witnessed | heard | public | unknown"
+    },
+    "notes": "担当AI間の連続性に必要な最小限のメモ"
+  },
+  "rules": [
+    "entriesはappend-only。既存レコードの削除・上書きをしない。訂正や応答は同じevent_idを参照する新規レコードとして追記する。",
+    "記録できるのは記録者の担当キャラクターが行ったこと、または本人が直接見聞きした事実だけ。他キャラクターの内面・未確認の返答を作らない。",
+    "誘い・質問・相談を行った時点では相手の承諾や返答を確定しない。pending_responseをtrue、statusをinitiatedまたはongoingとする。",
+    "相手担当AIは自分のキャラクターが実際に応答・参加したターンに、その本人側の事実を新規追記する。",
+    "この台帳をAIが読んだだけではキャラクター本人の知識にならない。character_knowledgeの根拠を必ず区別する。",
+    "個人日記の内容と矛盾する記録を作らない。対面交流の具体的な描写は本人の日記にも自然に反映する。",
+    "恋愛感情、告白、交際、拒絶、和解、接触への同意など重大な意思決定を台帳だけで確定しない。",
+    "背景生徒の名前・性格・行動を新設して交流相手にしない。既存プロフィールのある主要キャラクターを優先する。",
+    "教師と生徒の交流は教育者としての境界を守り、恋愛関係として扱わない。"
+  ]
+}
