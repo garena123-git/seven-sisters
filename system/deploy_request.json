@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "2026-12-14:site-refresh-verified",
+  "turn_id": "2026-12-14:diary-reader",
   "game_date": "2026-04-09",
   "requested_at": "2026-12-14",
-  "note": "Deploy the latest corrected diary-first SEVEN SISTERS public portal and its responsive diary, cast, setting and academy sections."
+  "note": "Deploy the reader-first diary archive: single-column full-text entries, five-entry pagination, archive filters, collapsible AI production notes and manual refresh."
 }
