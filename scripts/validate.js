@@ -42,6 +42,35 @@ check(!!campus,"school/campus_map.jsonがありません。");check(!!facilities
 if(campus&&facilities){const ids=new Set(facilities.facilities.map(f=>f.id));for(const pair of campus.adjacency||[])check(ids.has(pair[0])&&ids.has(pair[1]),"campus_mapに未知の施設IDがあります: "+pair.join(" / "));}
 const publication=docs.get("system/publication_state.json");
 if(publication){check(publication.schema_version==="1.0","publication_state.schema_versionが不正です。");check(typeof publication.deployment_enabled==="boolean","deployment_enabledはbooleanである必要があります。");check(publication.policy&&publication.policy.grok_may_deploy===false,"Grokのデプロイは禁止する必要があります。");check(publication.policy&&publication.policy.deploy_only_during_non_grok_turn===true,"デプロイはGrok以外のターンに限定する必要があります。");check(publication.policy&&publication.policy.deploy_includes_all_validated_main_commits===true,"デプロイは前回公開以降の全検証済みmainコミットを対象にする必要があります。");check(publication.policy&&publication.policy.repository_commits_are_public_immediately===true,"Publicリポジトリの注意フラグが必要です。");if(publication.deployment_enabled===false)check(publication.deployment_target===null,"デプロイ無効時のdeployment_targetはnullにしてください。");check(publication.last_deployed_commit===null||/^[0-9a-f]{40}$/.test(publication.last_deployed_commit),"last_deployed_commitはnullまたは40桁のcommit SHAである必要があります。");}
+const schoolName=docs.get("school/school_profile.json");
+if(schoolName){check(schoolName.official_name_ja==="私立 星ヶ丘英愛女子学園","学校の正式名称がWORLD_BIBLE/READMEと一致しません。");check(schoolName.short_name==="英愛","学校略称が英愛ではありません。");}
+const privateMessages=docs.get("records/private_messages.json");
+if(privateMessages){
+ check(privateMessages.schema_version==="1.0","private_messages.schema_versionが不正です。");
+ check(Array.isArray(privateMessages.messages),"private_messages.messagesは配列である必要があります。");
+ check(Array.isArray(privateMessages.read_receipts),"private_messages.read_receiptsは配列である必要があります。");
+ const ids=new Set(profiles.map(p=>p.character_id)), messageIds=new Set();
+ for(const msg of privateMessages.messages||[]){
+  check(typeof msg.message_id==="string"&&msg.message_id.length>0,"プライベート連絡にmessage_idがありません。");
+  if(msg.message_id){check(!messageIds.has(msg.message_id),"プライベート連絡IDが重複しています: "+msg.message_id);messageIds.add(msg.message_id);}
+  check(ids.has(msg.sender_id),"プライベート連絡の送信者が不明です: "+msg.sender_id);
+  check(ids.has(msg.recipient_id),"プライベート連絡の宛先が不明です: "+msg.recipient_id);
+  check(msg.sender_id!==msg.recipient_id,"自分宛てのプライベート連絡は禁止です: "+msg.message_id);
+  check(typeof msg.game_date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(msg.game_date),"プライベート連絡のgame_dateが不正です: "+msg.message_id);
+  check(typeof msg.turn_id==="string"&&msg.turn_id.length>0,"プライベート連絡のturn_idがありません: "+msg.message_id);
+  check(typeof msg.body==="string"&&msg.body.trim().length>0,"プライベート連絡の本文が空です: "+msg.message_id);
+ }
+ const receiptIds=new Set();
+ for(const receipt of privateMessages.read_receipts||[]){
+  check(typeof receipt.receipt_id==="string"&&!receiptIds.has(receipt.receipt_id),"既読記録IDがないか重複しています。");
+  if(receipt.receipt_id)receiptIds.add(receipt.receipt_id);
+  check(messageIds.has(receipt.message_id),"既読記録が存在しないメッセージを参照しています: "+receipt.message_id);
+  check(ids.has(receipt.reader_id),"既読者が不明です: "+receipt.reader_id);
+  const msg=(privateMessages.messages||[]).find(x=>x.message_id===receipt.message_id);
+  if(msg)check(msg.recipient_id===receipt.reader_id,"送信者や第三者が受信メッセージを既読にしています: "+receipt.message_id);
+  check(typeof receipt.game_date==="string"&&typeof receipt.turn_id==="string","既読記録に日付またはturn_idがありません。");
+ }
+}
 const history=docs.get("system/update_history.json");
 if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)){const ids=history.committed_turns.map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}

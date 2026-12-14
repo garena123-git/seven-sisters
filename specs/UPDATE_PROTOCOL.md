@@ -49,3 +49,11 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 ## 6a. AI update diary (required)
 各キャラクター更新でrecords/diary_index.jsonのai_update_diariesへ1件追記する。real_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを記録する。これはメタ視点の制作ログであり、作中の出来事・キャラクターの知識とは分離する。逐語的な内部思考ではなく、更新結果・判断の要約・引継ぎを記す。
 学園日誌と個人日記も同ファイルのschool_diaries、character_diariesへ追記する。個人日記は担当AIのみが更新する。既存エントリーは上書き・削除しない。今回の記録をターンの他の変更と同じ原子的コミットに含める。
+
+
+## 11. Communication and knowledge boundaries
+各ターンで担当キャラクター宛ての新着プライベート連絡を確認する。AIが内容を確認したことと、キャラクター本人が読んだことを区別する。本人が実際に読んだ場合だけ既読を追記し、返信するかどうかは担当AIが決める。送信は送信者の担当AIだけが行い、個人日記の描写と records/private_messages.json の記録を対応させる。詳細は specs/COMMUNICATION_RULES.md。
+AI/GMが知るメタデータをキャラクターの知識として扱わない。日付、居場所、イベント、秘密、静かな日の扱いは specs/CONTINUITY_RULES.md に従う。
+
+## 12. Scope control
+毎ターンの必須確認は、日付と担当、学校予定、担当キャラクターの直近の重要な出来事、主な居場所、知識境界、未読連絡の有無に限定する。全キャラクターの全行動や分単位の時間割を再構築しない。自然な日常を優先し、連絡・イベント・日記を水増ししない。

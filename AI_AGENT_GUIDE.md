@@ -47,3 +47,16 @@ force pushは禁止。競合時は最新mainから再構築する。検証また
 ## 日記・AI更新日誌
 records/diary_index.jsonはObserver Consoleの記録室が読む公開用インデックスである。各更新で、担当AIはai_update_diariesに今回の更新メタ日誌を必ず1件追記する。記録にはreal_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを含める。これは作中の記録ではなく、キャラクターの知識に含めない。内部の逐語的な思考過程ではなく、実施内容・判断結果の要約・継続性・引継ぎを記す。
 学園日誌はschool_diaries、個人日記はcharacter_diariesに追加する。個人日記は担当AIのみが作成・更新できる。すべての配列は追記専用とし、既存エントリーを上書き・削除しない。今回のAI更新日誌も、キャラクター更新・状態・更新履歴と同じ原子的コミットに含める。
+
+
+## 情報境界・連絡
+詳細は specs/COMMUNICATION_RULES.md と specs/CONTINUITY_RULES.md を参照する。
+- records/knowledge_state.json、個人日記、records/private_messages.json、AI更新日誌は用途と閲覧権限を混同しない。
+- AIが記録を読めることと、キャラクターが知っている・読んだことは別。本人の経験、目撃、伝聞、公開情報、推測を区別する。
+- 個人間連絡は個人日記の自然な描写と records/private_messages.json の構造化記録を対応させる。送信者AIのみ送信でき、受信者AIは本人が読むか・返信するかを決める。
+- AIが受信データを確認しただけで、キャラクターの既読にしてはならない。既読は本人が実際に読んだ場合だけ追記する。
+- 共有グループはGMがイベントとして開設を確定するまで存在しない。2026-04-06の始業式後に開設機会を設ける場合も、グループ名や会話を先に作らない。
+
+## 日常・連続性
+毎ターン、日付・曜日・授業/行事・担当キャラクターの直近の重要記録・主な所在・情報の出所を簡潔に確認する。全員の分単位行動表は作らない。何も起きない静かな日も正常な更新として扱い、交流や恋愛イベントを水増ししない。
+イベントの状態管理、時間・所在・知識境界、失敗時の再試行は specs/CONTINUITY_RULES.md に従う。

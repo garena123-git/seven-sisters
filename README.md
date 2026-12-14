@@ -35,12 +35,12 @@
 ## Repository structure
 - WORLD_BIBLE.md: 世界観・学園の基礎
 - AI_AGENT_GUIDE.md: 各AI共通の運用ガイド
-- specs/: ゲーム、キャラクター、関係性、GM、更新、ローテーション、公開の仕様
+- specs/: ゲーム、キャラクター、関係性、GM、更新、ローテーション、公開、連続性、コミュニケーションの仕様
 - characters/: 8名のキャラクタープロフィール
 - relationships/: 関係性データ
 - school/: 学校・時間割・施設・カレンダー・キャンパス構成
 - dormitory/: 寮・部屋割り・生活ルール
-- records/: 日々の記録、日記、知識状態、長期ストーリー
+- records/: 日々の記録、日記、知識状態、プライベート連絡、長期ストーリー
 - gm/: GMの現在状態と予定イベント
 - system/: ワールド状態、更新履歴、ローテーション、公開状態
 - schemas/: 記録形式のJSON Schema

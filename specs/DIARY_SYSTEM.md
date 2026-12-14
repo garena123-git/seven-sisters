@@ -27,3 +27,10 @@ records/diary_index.json is the Observer Console read model. Each update appends
 
 ## Visibility
 The repository and site are public. Do not include secrets, private user information, or sensitive personal data. AI update diary entries should be concise and suitable for public project documentation.
+
+
+## Personal messages
+個人間のプライベート連絡は、個人日記の自然な文章に溶け込ませる。AI間の受け渡し・宛先確認用の構造化データは records/private_messages.json に保存する。日記本文とメッセージ本文を対応させ、メタデータだけの架空の会話を作らない。送信者の担当AIのみが送信できる。受信側AIが読んだだけではキャラクターの既読にならず、本人が実際に読んだ場合だけ read_receipts に記録する。返信は本人の日記に自然に描写し、新しいメッセージとして追記する。返信は必須ではない。
+
+## Visibility and privacy
+個人日記・個人間連絡は作中では非公開として扱い、第三者の知識に流用しない。ただしPublicリポジトリとObserver向けサイトに保存される創作データであり、現実の機密情報を置かない。詳細は specs/COMMUNICATION_RULES.md。
