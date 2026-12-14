@@ -1,11 +1,13 @@
 {
   "schema_version": "1.0",
   "status": "ready",
-  "start_date": "2026-12-14",
-  "current_game_date": "2026-12-14",
+  "start_date": "2026-04-01",
+  "current_real_date": "2026-12-14",
+  "current_game_date": "2026-04-01",
   "turns_per_real_day": 8,
   "game_days_per_real_day": 8,
   "next_slot_index": 0,
   "last_committed_turn_id": null,
-  "date_advances_only_after_commit": true
+  "date_advances_only_after_commit": true,
+  "date_model": "Each committed slot advances the simulation by exactly one game day; real_date identifies the processing batch."
 }

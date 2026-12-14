@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "official_name_ja": "私立 星ヶ丘女子学園",
+  "official_name_en": "Hoshigaoka Private Girls' Academy",
+  "short_name": "星ヶ丘女子学園",
+  "name_status": "provisional",
+  "location": {
+    "country": "日本",
+    "prefecture": "架空の県・設定未確定",
+    "city": "汐見市",
+    "city_status": "fictional",
+    "setting_note": "現代日本の地方都市。実在の自治体・学校とは関係しない。"
+  },
+  "school_type": "小規模な私立全寮制女子校",
+  "education_level": "中高一貫校の高等部",
+  "story_focus": "高校2年生のクラスと学生寮",
+  "scale": {
+    "high_school_students": "少人数制。全校規模は今後GMが設定",
+    "story_class": "高校2年生の1クラスを中心に描く",
+    "class_size_status": "未確定"
+  },
+  "educational_policy": [
+    "学力だけでなく、自主性・協調性・表現力を重視する。",
+    "生徒同士の個性と多様な進路を尊重する。",
+    "寮生活を通じた自立と共同生活の経験を大切にする。"
+  ],
+  "atmosphere": "伝統を少し残しながら、日常は現代的で親しみやすい。過度に格式張らず、落ち着いた品のある校風。",
+  "boarding": "全寮制。生徒寮と教職員用住居は区分される。",
+  "canon_policy": {
+    "fixed_fields": [
+      "school_type",
+      "education_level",
+      "boarding",
+      "educational_policy",
+      "story_focus"
+    ],
+    "provisional_fields": [
+      "official_name_ja",
+      "official_name_en",
+      "location",
+      "scale"
+    ],
+    "change_authority": "ChatGPT GMのみが共有設定の正式変更を確定できる。",
+    "proposals_allowed": true
+  }
+}

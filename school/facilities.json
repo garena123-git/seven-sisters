@@ -1,79 +1,115 @@
 {
+  "schema_version": "1.0",
   "facilities": [
     {
-      "id": "classroom_2A",
-      "name": "2年A組教室",
-      "type": "classroom"
+      "id": "main_building",
+      "name_ja": "本校舎",
+      "category": "academic",
+      "access": "students_and_staff",
+      "notes": "教室・職員室・図書室などを備える中心施設。"
+    },
+    {
+      "id": "classroom_2a",
+      "name_ja": "高校2年A組教室",
+      "category": "academic",
+      "access": "students_and_staff",
+      "notes": "物語の中心となるクラス。"
     },
     {
       "id": "staff_room",
-      "name": "職員室",
-      "type": "staff"
+      "name_ja": "職員室",
+      "category": "academic",
+      "access": "staff_and_visiting_students",
+      "notes": "生徒の入室は用件がある場合を基本とする。"
     },
     {
       "id": "library",
-      "name": "図書室",
-      "type": "study"
+      "name_ja": "図書室",
+      "category": "academic",
+      "access": "students_and_staff",
+      "notes": "静かな読書・自習スペース。"
     },
     {
       "id": "music_room",
-      "name": "音楽室",
-      "type": "arts"
-    },
-    {
-      "id": "gymnasium",
-      "name": "体育館",
-      "type": "sports"
+      "name_ja": "音楽室",
+      "category": "academic",
+      "access": "authorized_users",
+      "notes": "授業・部活動・許可された個人練習に使用。"
     },
     {
       "id": "infirmary",
-      "name": "保健室",
-      "type": "medical"
+      "name_ja": "保健室",
+      "category": "support",
+      "access": "students_and_staff",
+      "notes": "養護教諭が常駐する時間帯はGMが設定する。"
     },
     {
-      "id": "courtyard",
-      "name": "中庭",
-      "type": "outdoor"
-    },
-    {
-      "id": "rooftop",
-      "name": "屋上",
-      "type": "outdoor"
+      "id": "gym",
+      "name_ja": "体育館",
+      "category": "activity",
+      "access": "scheduled_or_authorized",
+      "notes": "体育授業・部活動・学校行事に使用。"
     },
     {
       "id": "sports_field",
-      "name": "グラウンド",
-      "type": "sports"
+      "name_ja": "グラウンド",
+      "category": "activity",
+      "access": "scheduled_or_authorized",
+      "notes": "屋外運動施設。"
     },
     {
-      "id": "dorm_201",
-      "name": "寮201号室",
-      "type": "dormitory"
+      "id": "courtyard",
+      "name_ja": "中庭",
+      "category": "shared",
+      "access": "students_and_staff",
+      "notes": "休憩や短い会話に使える開放的な場所。"
     },
     {
-      "id": "dorm_202",
-      "name": "寮202号室",
-      "type": "dormitory"
+      "id": "rooftop",
+      "name_ja": "屋上",
+      "category": "restricted",
+      "access": "gm_defined",
+      "notes": "安全上、通常は立入制限。特別な許可がある場合のみ利用可能。"
     },
     {
-      "id": "dorm_203",
-      "name": "寮203号室",
-      "type": "dormitory"
-    },
-    {
-      "id": "dorm_lounge",
-      "name": "寮ラウンジ",
-      "type": "dormitory"
+      "id": "dormitory",
+      "name_ja": "学生寮",
+      "category": "residential",
+      "access": "residents_and_authorized_staff",
+      "notes": "3室の居室と共用設備を備える。"
     },
     {
       "id": "dining_hall",
-      "name": "食堂",
-      "type": "dormitory"
+      "name_ja": "食堂",
+      "category": "residential",
+      "access": "residents_and_staff",
+      "notes": "朝食・夕食を中心に利用。"
+    },
+    {
+      "id": "lounge",
+      "name_ja": "寮ラウンジ",
+      "category": "residential",
+      "access": "residents_and_authorized_guests",
+      "notes": "寮生同士の交流スペース。"
     },
     {
       "id": "study_room",
-      "name": "自習室",
-      "type": "study"
+      "name_ja": "自習室",
+      "category": "residential",
+      "access": "residents",
+      "notes": "静粛を基本とする共用学習スペース。"
+    },
+    {
+      "id": "staff_housing",
+      "name_ja": "教職員住居",
+      "category": "staff",
+      "access": "staff_only",
+      "notes": "教師の私的生活空間。生徒は原則立入禁止。"
     }
+  ],
+  "common_rules": [
+    "施設の利用可否は時間割・行事・管理者の指示に従う。",
+    "施設の営業時間や施錠時間が未設定の場合、AIが独自に断定しない。",
+    "新しい施設はGMがID・位置関係・利用条件を定義してから使用する。"
   ]
 }

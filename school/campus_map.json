@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "map_status": "logical_layout_fixed_physical_distances_provisional",
+  "campus_concept": "校舎と学生寮が同一敷地内にある、緑の多いコンパクトなキャンパス。",
+  "zones": [
+    {
+      "id": "academic",
+      "name_ja": "教育棟",
+      "facilities": [
+        "main_building",
+        "classroom_2a",
+        "staff_room",
+        "library",
+        "music_room",
+        "infirmary"
+      ]
+    },
+    {
+      "id": "activity",
+      "name_ja": "運動・交流エリア",
+      "facilities": [
+        "gym",
+        "sports_field",
+        "courtyard",
+        "rooftop"
+      ]
+    },
+    {
+      "id": "residential",
+      "name_ja": "寮エリア",
+      "facilities": [
+        "dormitory",
+        "dining_hall",
+        "lounge",
+        "study_room"
+      ]
+    },
+    {
+      "id": "staff",
+      "name_ja": "教職員エリア",
+      "facilities": [
+        "staff_housing"
+      ]
+    }
+  ],
+  "adjacency": [
+    [
+      "main_building",
+      "courtyard"
+    ],
+    [
+      "main_building",
+      "gym"
+    ],
+    [
+      "main_building",
+      "library"
+    ],
+    [
+      "main_building",
+      "staff_room"
+    ],
+    [
+      "dormitory",
+      "dining_hall"
+    ],
+    [
+      "dormitory",
+      "lounge"
+    ],
+    [
+      "dormitory",
+      "study_room"
+    ],
+    [
+      "dormitory",
+      "courtyard"
+    ],
+    [
+      "staff_housing",
+      "main_building"
+    ]
+  ],
+  "movement_rules": [
+    "移動時間の数値は未確定。必要になるまでは近接関係で扱う。",
+    "授業中の生徒は原則として授業場所にいる。",
+    "寮の居室は居住者のプライベート空間。訪問には相手の許可や寮のルールを尊重する。",
+    "屋上など安全管理が必要な場所は利用時間・利用条件をGMが設定する。"
+  ],
+  "expansion_policy": "新施設や周辺スポットはGMが位置関係・利用条件を確認してから正式登録する。"
+}

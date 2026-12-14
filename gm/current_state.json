@@ -1,11 +1,14 @@
 {
   "status": "ready",
-  "current_game_date": "2026-12-14",
+  "current_real_date": "2026-12-14",
+  "current_game_date": "2026-04-01",
   "next_slot_index": 0,
   "current_turn_id": "2026-12-14:slot-01",
   "last_committed_turn_id": null,
+  "gm_phase": "preflight",
   "gm_notes": [
-    "開始日を2026-12-14に設定。初回担当ターンの確定待ち。"
+    "ゲーム内開始日を2026-04-01に設定。現実の処理日2026-12-14とは別に管理する。",
+    "各slotは独立したゲーム内1日。8枠でゲーム内8日を進行する。"
   ],
   "pending_corrections": []
 }

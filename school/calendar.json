@@ -1,7 +1,7 @@
 {
   "school_year": "2026年度",
-  "start_date": "2026-12-14",
-  "current_game_date": "2026-12-14",
+  "start_date": "2026-04-01",
+  "current_game_date": "2026-04-01",
   "status": "ready",
-  "note": "ゲーム開始日を確定。学期行事・休日の詳細はGMが初回更新時に設定する。"
+  "note": "2026年度の開始日をゲーム内開始日に設定。初回GM preflightで始業式・春季休業・授業開始日を確定する。"
 }
