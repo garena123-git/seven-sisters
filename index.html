@@ -192,6 +192,51 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
   .section-count{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Reading-first diary experience */
+.reader-intro{max-width:820px;margin:0 auto 16px;padding:0 2px;display:flex;justify-content:space-between;gap:12px;color:#9b8994;font-size:9px;letter-spacing:.13em}
+.diary-tools{max-width:820px;margin:0 auto 15px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.diary-tools .tabs{gap:6px}
+.diary-tools .tab{font-size:11px;padding:8px 13px}
+.diary-tools .filters{flex:1;justify-content:flex-end}
+.diary-tools .filters select{font-size:11px}
+.diary-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px;margin:0 auto}
+.reading-entry{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 30px;box-shadow:0 5px 18px rgba(91,67,80,.035)}
+.reading-entry-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #f0e8e9}
+.reading-entry-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#968b98;font-size:10px}
+.reading-entry h3{font-size:19px;line-height:1.55;letter-spacing:.025em;margin:17px 0 13px;color:#4c4353}
+.reading-entry-body{max-width:680px;margin:0;color:#5d5662;font-size:14px;line-height:2.15;letter-spacing:.025em;white-space:pre-wrap;overflow-wrap:anywhere}
+.reading-entry-footer{margin-top:18px;padding-top:12px;border-top:1px solid #f3eded;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#9b909b;font-size:10px}
+.reading-entry-footer .author{color:#987083;font-weight:650}
+.reading-entry details{margin-top:13px;padding-top:12px;border-top:1px solid #f0e8e9}
+.reading-entry details summary{cursor:pointer;color:var(--rose-deep);font-size:11px;font-weight:700;list-style:none}
+.reading-entry details summary::-webkit-details-marker{display:none}
+.reading-entry details summary:after{content:" ＋"}
+.reading-entry details[open] summary:after{content:" −"}
+.reading-entry .entry-full{max-width:680px;background:#fcf8f7;padding:13px 15px;font-size:11px;line-height:1.9;overflow-wrap:anywhere}
+.reading-entry.ai-entry{border-left:3px solid #a6c6b8}
+.reading-entry.school-entry{border-left:3px solid #b8aed2}
+.pagination{max-width:820px;margin:16px auto;display:flex;align-items:center;justify-content:center;gap:8px}
+.pagination button{min-height:38px;padding:8px 13px;border:1px solid #e7dadd;background:#fff;color:#746b78;border-radius:10px;font-size:11px;cursor:pointer}
+.pagination button:disabled{opacity:.35;cursor:not-allowed}
+.pagination button.primary-page{background:#f0e1e6;border-color:#e5c3cd;color:#9f6076;font-weight:700}
+.pagination .page-status{min-width:115px;text-align:center;color:#8b808e;font-size:10px;font-variant-numeric:tabular-nums}
+.pagination-bottom{margin-top:20px}
+.empty-state{max-width:820px;margin:0 auto;padding:34px 22px}
+@media(max-width:700px){
+  .reader-intro{font-size:8px;letter-spacing:.08em}
+  .diary-tools{padding:10px;margin-bottom:12px}
+  .diary-tools .tabs{width:100%;overflow-x:auto;flex-wrap:nowrap}
+  .diary-tools .filters{width:100%;justify-content:stretch}
+  .diary-tools .filters select{max-width:none;min-width:0}
+  .reading-entry{padding:20px 18px;border-radius:15px}
+  .reading-entry h3{font-size:17px;margin:14px 0 10px}
+  .reading-entry-body{font-size:14px;line-height:2.05}
+  .reading-entry-footer{font-size:9px}
+  .pagination{gap:6px}
+  .pagination button{padding:8px 10px;min-height:36px}
+  .pagination .page-status{min-width:94px;font-size:9px}
+}
 </style>
 </head>
 <body>
@@ -244,19 +289,19 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
       <div><div class="section-kicker">01 / DIARY ROOM</div><h2 class="section-title">日々の記録</h2><p class="section-sub">誰かの一日を、本人の言葉で。ここから物語が始まります。</p></div>
       <div class="section-count" id="diary-total">DIARY / —</div>
     </div>
-    <div id="featured" class="loading">最新の日記を読み込んでいます…</div>
-    <div class="diary-tools">
+    <div id="featured" hidden aria-hidden="true"></div><div class="reader-intro"><span>NEWEST FIRST · 5 ENTRIES PER PAGE</span><span id="reader-range">新しい記録から順に表示</span></div>
+    <div class="diary-tools" id="diary-tools">
       <div class="tabs" role="group" aria-label="日記の種類">
-        <button class="tab" type="button" data-tab="character" aria-pressed="true">キャラクター日記</button>
+        <button class="tab" type="button" data-tab="character" aria-pressed="true">人物の日記</button>
+        <button class="tab" type="button" data-tab="ai" aria-pressed="false">AI更新日誌</button>
         <button class="tab" type="button" data-tab="school" aria-pressed="false">学園日誌</button>
-        <button class="tab" type="button" data-tab="ai" aria-pressed="false">AI更新記録</button>
       </div>
       <div class="filters">
         <select id="date-filter" aria-label="日付で絞り込む"><option value="">すべての日付</option></select>
         <select id="person-filter" aria-label="人物または担当AIで絞り込む"><option value="">すべて</option></select>
       </div>
     </div>
-    <div class="diary-grid" id="diary-list"><div class="empty-state">日記を読み込んでいます。</div></div>
+    <nav class="pagination" id="diary-page-top" aria-label="日記ページ"></nav><div class="diary-list" id="diary-list"><div class="empty-state">日記を読み込んでいます。</div></div><nav class="pagination pagination-bottom" id="diary-page-bottom" aria-label="日記ページ"></nav>
   </div>
 </section>
 
@@ -377,7 +422,7 @@ const asArray=value=>Array.isArray(value)?value:[];
 const dateLabel=value=>{if(!value)return "日付未設定";const p=String(value).split("-");return p.length===3?p[1]+"/"+p[2]:String(value)};
 const sortNewest=(a,b)=>String(b.game_date||b.date||"").localeCompare(String(a.game_date||a.date||""))||String(b.created_at||"").localeCompare(String(a.created_at||""));
 async function get(path){const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error(path+" ("+response.status+")");return response.json()}
-let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},people:[],peopleById:{},activeTab:"character",featuredId:"",refreshing:false};
+let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},people:[],peopleById:{},activeTab:"character",featuredId:"",page:0,refreshing:false};
 
 function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
 function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
@@ -406,25 +451,66 @@ function renderFeatured(){
   $("hero-note-summary").textContent=text.length>110?text.slice(0,110)+"…":text;
   $("hero-note-author").textContent="— "+who;
 }
+
+function diaryPageSize(){return 5;}
 function renderDiaryCard(entry){
   const isSchool=data.activeTab==="school",isAi=data.activeTab==="ai";
-  const who=isSchool?"学園日誌":isAi?(entry.owner_ai||"AI")+" · "+personName(entry.character_id,entry.character_name):personName(entry.character_id,entry.character_name);
-  const d=entry.game_date||entry.date||entry.real_date||"";
-  const description=entry.content||entry.summary||"";
+  const who=isSchool?"学園":isAi?(entry.owner_ai||"AI")+" · "+personName(entry.character_id,entry.character_name):personName(entry.character_id,entry.character_name);
+  const date=entry.game_date||entry.date||entry.real_date||"";
+  const body=entry.content||entry.summary||"";
+  const typeChip=isAi?'<span class="label-chip ai">AI更新日誌</span>':isSchool?'<span class="label-chip school">学園日誌</span>':'<span class="label-chip">PERSONAL DIARY</span>';
   let details="";
   if(isAi){
-    details=detailBlock("今回の更新",entry.character_focus)+detailBlock("主な進展",entry.key_developments)+detailBlock("継続性の確認",entry.continuity_notes)+detailBlock("引き継ぎ",entry.handoff_notes)+detailBlock("今後の観察点",entry.open_threads);
+    details=detailBlock("今回の更新",entry.character_focus)+detailBlock("主な進展",entry.key_developments)+detailBlock("継続性の確認",entry.continuity_notes)+detailBlock("引き継ぎ",entry.handoff_notes)+detailBlock("今後の観察点",entry.open_threads)+detailBlock("更新ID",entry.turn_id);
   }else if(entry.tags&&entry.tags.length){
-    details=detailBlock("タグ",entry.tags);
+    details=detailBlock("記録タグ",entry.tags);
   }
-  if(description){
-    details='<details class="entry-details"><summary>続きを読む</summary><div class="entry-full">'+safe(description)+'</div>'+details+'</details>';
-  }
-  const typeChip=isAi?'<span class="label-chip ai">AI UPDATE</span>':isSchool?'<span class="label-chip school">SCHOOL LOG</span>':'<span class="label-chip">DIARY</span>';
-  return '<article class="diary-card"><div class="diary-card-top"><span>'+safe(dateLabel(d))+' · '+safe(d)+'</span>'+typeChip+'</div>'+
-    '<h3>'+safe(entry.title||"無題の記録")+'</h3><p>'+safe(description.length>180?description.slice(0,180)+"…":description)+'</p>'+
-    '<div class="entry-meta" style="margin-top:12px">'+safe(who)+'</div>'+details+'</article>';
+  const detailsMarkup=details?'<details><summary>記録メモ・関連情報</summary>'+details+'</details>':"";
+  const className=isAi?" ai-entry":isSchool?" school-entry":"";
+  return '<article class="reading-entry'+className+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta">'+safe(who)+'</span></div>'+
+    '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
+    detailsMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }
+function renderPageControls(hostId,totalPages,totalItems,startIndex,endIndex){
+  const host=$(hostId);if(!host)return;
+  const page=data.page;
+  const status=totalItems?((startIndex+1)+"–"+endIndex+"件 / 全"+totalItems+"件"):"0件";
+  host.innerHTML='<button type="button" data-page-action="first" '+(page===0?'disabled':'')+'>最新</button>'+
+    '<button type="button" data-page-action="prev" '+(page===0?'disabled':'')+'>前へ</button>'+
+    '<span class="page-status">'+(page+1)+' / '+Math.max(1,totalPages)+' ページ<br>'+status+'</span>'+
+    '<button type="button" data-page-action="next" '+(page>=totalPages-1?'disabled':'')+'>次へ</button>';
+}
+function renderDiary(){
+  const rows=diaryRows().slice().sort(sortNewest);
+  const date=$("date-filter").value,person=$("person-filter").value;
+  const filtered=rows.filter(entry=>{
+    const d=entry.game_date||entry.date||entry.real_date||"";
+    return (!date||d===date)&&(!person||(data.activeTab==="ai"?entry.owner_ai===person:entry.character_id===person));
+  });
+  const pageSize=diaryPageSize();
+  const totalPages=Math.max(1,Math.ceil(filtered.length/pageSize));
+  data.page=Math.max(0,Math.min(data.page,totalPages-1));
+  const start=data.page*pageSize,visible=filtered.slice(start,start+pageSize),end=start+visible.length;
+  $("diary-total").textContent=filtered.length+" 件";
+  $("reader-range").textContent=filtered.length?(filtered[0].game_date||filtered[0].date||"")+" → "+(filtered[filtered.length-1].game_date||filtered[filtered.length-1].date||""):"記録はまだありません";
+  $("diary-list").innerHTML=visible.length?visible.map(renderDiaryCard).join(""):'<div class="empty-state">このカテゴリには、まだ表示できる記録がありません。</div>';
+  renderPageControls("diary-page-top",totalPages,filtered.length,start,end);
+  renderPageControls("diary-page-bottom",totalPages,filtered.length,start,end);
+}
+function changeDiaryPage(action){
+  const date=$("date-filter").value,person=$("person-filter").value;
+  const total=diaryRows().filter(entry=>{
+    const d=entry.game_date||entry.date||entry.real_date||"";
+    return (!date||d===date)&&(!person||(data.activeTab==="ai"?entry.owner_ai===person:entry.character_id===person));
+  }).length;
+  const totalPages=Math.max(1,Math.ceil(total/diaryPageSize()));
+  if(action==="first")data.page=0;
+  if(action==="prev")data.page=Math.max(0,data.page-1);
+  if(action==="next")data.page=Math.min(totalPages-1,data.page+1);
+  renderDiary();
+  $("diary-tools").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function populateDiaryFilters(){
   const rows=diaryRows();
   const dateSelect=$("date-filter"),personSelect=$("person-filter");
@@ -456,6 +542,7 @@ function renderDiary(){
 }
 function selectTab(tab){
   data.activeTab=tab;
+  data.page=0;
   document.querySelectorAll("[data-tab]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tab===tab)));
   populateDiaryFilters();
   renderDiary();
@@ -527,8 +614,9 @@ async function init(){
   }finally{data.refreshing=false}
 }
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>selectTab(button.dataset.tab)));
-$("date-filter").addEventListener("change",renderDiary);
-$("person-filter").addEventListener("change",renderDiary);
+$("date-filter").addEventListener("change",()=>{data.page=0;renderDiary()});
+$("person-filter").addEventListener("change",()=>{data.page=0;renderDiary()});
+document.addEventListener("click",event=>{const button=event.target.closest("[data-page-action]");if(button&&!button.disabled)changeDiaryPage(button.dataset.pageAction)});
 init();
 setInterval(init,60000);
 </script>
