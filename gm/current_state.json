@@ -1,9 +1,11 @@
 {
-  "status": "not_started",
-  "current_game_date": null,
+  "status": "ready",
+  "current_game_date": "2026-12-14",
   "next_slot_index": 0,
-  "current_turn_id": null,
+  "current_turn_id": "2026-12-14:slot-01",
   "last_committed_turn_id": null,
-  "gm_notes": [],
+  "gm_notes": [
+    "開始日を2026-12-14に設定。初回担当ターンの確定待ち。"
+  ],
   "pending_corrections": []
 }
