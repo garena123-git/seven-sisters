@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "2026-12-14:diary-reader-mobile",
+  "turn_id": "2026-12-15:slot-01",
   "game_date": "2026-04-09",
-  "requested_at": "2026-12-14",
-  "note": "Deploy the paginated full-text diary reader with mobile-wrapping archive controls and manual refresh."
+  "requested_at": "2026-12-15",
+  "note": "Publish the validated SEVEN SISTERS update for slot-01."
 }
