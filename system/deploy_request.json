@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "2026-12-14:diary-reader",
+  "turn_id": "2026-12-14:diary-reader-mobile",
   "game_date": "2026-04-09",
   "requested_at": "2026-12-14",
-  "note": "Deploy the reader-first diary archive: single-column full-text entries, five-entry pagination, archive filters, collapsible AI production notes and manual refresh."
+  "note": "Deploy the paginated full-text diary reader with mobile-wrapping archive controls and manual refresh."
 }
