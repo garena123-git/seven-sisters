@@ -1,28 +1,29 @@
 {
   "status": "ready",
   "current_real_date": "2026-12-14",
-  "current_game_date": "2026-04-01",
-  "next_slot_index": 0,
-  "current_turn_id": "2026-12-14:slot-01",
-  "last_committed_turn_id": null,
+  "current_game_date": "2026-04-02",
+  "next_slot_index": 1,
+  "current_turn_id": "2026-12-14:slot-02",
+  "last_committed_turn_id": "2026-12-14:slot-01",
   "gm_phase": "preflight_completed",
   "confirmed_environment": {
-    "game_date": "2026-04-01",
-    "weekday": "水曜日",
+    "game_date": "2026-04-02",
+    "weekday": "木曜日",
     "school_status": "春季休業期間",
     "classes_scheduled": false,
-    "student_life": "寮生活は通常どおり継続。生徒は自由時間を過ごせる。",
+    "student_life": "寮生活は通常どおり継続。生徒は校内・周辺で自由時間を過ごせる。",
     "campus_access": "生徒が通常利用できる施設は利用可能。屋上は立入制限。授業用施設は予約・管理者の許可が必要。",
-    "weather": "晴れ時々曇り。春らしい穏やかな日。",
+    "weather": "晴れ。春らしい穏やかな日。",
     "notes": [
-      "2026年度の開始日。生徒の通常授業はまだ始まっていない。",
+      "春季休業中のため通常授業はない。",
       "4月6日に始業式・新年度オリエンテーション、4月7日から通常授業を開始する。"
     ]
   },
   "gm_notes": [
     "ゲーム内開始日を2026-04-01に設定。現実の処理日2026-12-14とは別に管理する。",
     "各slotは独立したゲーム内1日。8枠でゲーム内8日を進行する。",
-    "固定順slot 01の担当AIはChatGPT、担当キャラクターはstudent_A（桜庭乃々花）。"
+    "固定順slot 01の担当AIはChatGPT、担当キャラクターはstudent_A（桜庭乃々花）。",
+    "slot-01（2026-04-01）の乃々花の更新を確定。次slot-02（2026-04-02）の環境preflightを完了。"
   ],
   "pending_corrections": []
 }

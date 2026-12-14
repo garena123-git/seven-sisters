@@ -1,4 +1,13 @@
 {
-  "committed_turns": [],
+  "committed_turns": [
+    {
+      "turn_id": "2026-12-14:slot-01",
+      "game_date": "2026-04-01",
+      "slot_index": 0,
+      "character_id": "student_A",
+      "owner_ai": "ChatGPT",
+      "status": "committed"
+    }
+  ],
   "skipped_turns": []
 }

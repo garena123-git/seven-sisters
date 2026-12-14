@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "observer-console-diary-room-records-deploy",
+  "turn_id": "2026-12-14:slot-01",
   "game_date": "2026-04-01",
-  "note": "Trigger a fresh deployment after adding records to the Pages artifact.",
-  "requested_at": "2026-12-14"
+  "requested_at": "2026-12-14",
+  "note": "Deploy the validated SEVEN SISTERS update after the first character turn."
 }
