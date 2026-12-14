@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "official_name_ja": "私立 星ヶ丘女子学園",
-  "official_name_en": "Hoshigaoka Private Girls' Academy",
-  "short_name": "星ヶ丘女子学園",
-  "name_status": "provisional",
+  "official_name_ja": "私立 星ヶ丘英愛女子学園",
+  "official_name_en": "Hoshigaoka Eiai Girls' Academy",
+  "short_name": "英愛",
+  "name_status": "confirmed",
   "location": {
     "country": "日本",
     "prefecture": "架空の県・設定未確定",
@@ -32,11 +32,12 @@
       "education_level",
       "boarding",
       "educational_policy",
-      "story_focus"
-    ],
-    "provisional_fields": [
+      "story_focus",
       "official_name_ja",
       "official_name_en",
+      "short_name"
+    ],
+    "provisional_fields": [
       "location",
       "scale"
     ],
