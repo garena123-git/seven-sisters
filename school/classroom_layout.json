@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "classroom_id": "classroom_2a",
+  "seating_policy": "fixed",
+  "orientation": {
+    "front": "教壇側",
+    "left": "生徒が教壇を向いたときの窓側",
+    "right": "生徒が教壇を向いたときの廊下側"
+  },
+  "layout": {
+    "rows": 6,
+    "columns": 3,
+    "seats_total": 18,
+    "teacher_desk": "front_center"
+  },
+  "seats": [
+    [
+      "student_A",
+      "background_01",
+      "background_02"
+    ],
+    [
+      "background_03",
+      "student_G",
+      "student_B"
+    ],
+    [
+      "student_C",
+      "background_04",
+      "background_05"
+    ],
+    [
+      "background_06",
+      "background_07",
+      "student_D"
+    ],
+    [
+      "student_E",
+      "background_08",
+      "background_09"
+    ],
+    [
+      "background_10",
+      "student_F",
+      "background_11"
+    ]
+  ],
+  "seat_changes": {
+    "allowed": false,
+    "change_authority": "ChatGPT GM",
+    "exceptions": "学期変更・行事などGMが明示した場合のみ席替えを行う。"
+  },
+  "rules": [
+    "座席の近さは交友関係・親密さ・恋愛感情を意味しない。",
+    "AIは独自判断で座席を変更しない。",
+    "授業中の一時的な移動は、教員の指示や授業内容に基づく例外として扱う。"
+  ]
+}
