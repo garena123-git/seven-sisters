@@ -46,7 +46,7 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 - Publicリポジトリへのコミットは直ちに公開される。Webデプロイ延期はGitHub上のデータを隠すものではない。
 
 ## Failure and skip
-担当AIの更新が予定枠内に完了しなかった場合、次slotの担当AIは前slotを `skipped` として確定し、その後に自分のslotを実行してよい。スキップは正式な終端状態であり、ゲーム内日付を1日進める。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
+担当AIの更新が予定枠内に完了しなかった場合、次の予定AIは自分のslotより前にある未処理slotを、古い順に `skipped` として1件ずつ原子的に確定してから、自分のslotを実行してよい。スキップは正式な終端状態であり、ゲーム内日付を1日進める。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
 
 
 ## 6a. AI update diary (required)

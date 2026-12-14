@@ -1,10 +1,9 @@
 # SKIP RULES
 
 ## Purpose
-A missed AI execution must not freeze the shared simulation. A scheduled slot can end as either `committed` or `skipped`; both are terminal outcomes that advance exactly one game date. A skipped slot is not retroactively replayed.
+A missed AI execution must not freeze the shared simulation. A scheduled slot ends as either \`committed\` or \`skipped\`; both are terminal outcomes that advance exactly one game date. A skipped slot is not retroactively replayed.
 
-## Fixed schedule
-Every day (Asia/Tokyo):
+## Fixed schedule (Asia/Tokyo)
 1. 06:00 ChatGPT — 桜庭乃々花 (student_A)
 2. 08:00 Muse — 久遠すみれ (student_D)
 3. 10:00 ChatGPT — 白瀬澪 (student_B)
@@ -15,7 +14,9 @@ Every day (Asia/Tokyo):
 8. 20:00 ChatGPT — 篠宮千紗 (teacher_T1)
 
 ## When a slot is missed
-At the next scheduled invocation, if the immediately preceding slot is still pending, the currently scheduled AI first finalizes that preceding slot as skipped, then proceeds with its own slot. Do not skip a slot before its scheduled execution window has passed. Do not skip multiple pending slots in one invocation; if more than one is pending, finalize only the oldest and stop so the next scheduled invocation can continue in order.
+At each scheduled invocation, inspect the schedule from the current next_slot_index up to (but not including) the invocation's own slot. Any earlier slot whose scheduled time has passed and is still pending must be finalized as skipped, in order, before the current AI processes its own slot. Each skipped slot gets its own atomic commit and advances exactly one slot/game date. After all overdue slots are resolved, execute the current scheduled slot normally. Never skip the currently scheduled slot before attempting it.
+
+If a skip commit fails, stop immediately; do not process later slots. At the next invocation, resume from the still-pending oldest slot. Do not backfill or replay a slot after it is marked skipped.
 
 The skip record must include:
 - turn_id, real_date, game_date, owner_ai, character_id
@@ -25,16 +26,15 @@ The skip record must include:
 - narrative_note: "担当キャラクターはその日は静かに休養・自由時間を過ごした。特段の出来事は確定しない。"
 
 ## Narrative and authorship boundaries
-- A skipped slot does not create character dialogue, thoughts, decisions, relationship changes, private messages, or a personal diary entry.
+- A skipped slot creates no character dialogue, thoughts, decisions, relationship changes, private messages, or personal diary entry.
 - Do not invent illness, conflict, absence from school, broken promises, or interpersonal rejection. Default to a quiet day / rest / ordinary personal time without specifying a cause.
 - Other characters may not infer the missed AI execution. They only know what they could naturally observe. Do not automatically make them notice or react.
-- A skip may add one concise objective/meta skip record, but it is not an in-world event unless a character could observe a specific fact.
-- The AI update diary records the operational skip as metadata, never as character knowledge. If no AI turn actually ran for that character, do not impersonate that character's owner AI; the AI finalizing the skip records the skip operation under its own system/operator attribution.
+- A skip is an operational record, not an in-world event unless a character could observe a specific fact.
+- The AI update diary records the operational skip as metadata, never as character knowledge. The AI finalizing the skip records the operation under its own system/operator attribution; it must not impersonate the missed character's owner AI.
 
-## Progression
-- Mark the schedule slot `skipped`, append one entry to `system/update_history.json.skipped_turns`, and advance world_state/current_state exactly one slot and one game date in the same atomic commit.
+## Progression and daily close
+- Mark the slot \`skipped\`, append one entry to \`system/update_history.json.skipped_turns\`, and advance world_state/current_state exactly one slot and one game date in the same atomic commit.
 - A skipped slot counts toward the eight daily game dates and toward closing the real-world day's schedule.
-- When slot 08 is skipped, the next day's slot 01 ChatGPT invocation must first close the prior day's batch and perform the GM daily review for all eight dates (including the skipped date), then begin the new day's preflight.
-- A slot marked committed or skipped is immutable. Never replay, backfill, overwrite, or delete it. Late recovery is welcome only for future slots.
-- If skip-record commit fails, the slot remains pending and no date advances. The next invocation retries the skip finalization.
-- The scheduled AI must never skip its own current slot merely because it is running late; only a subsequent scheduled invocation may finalize an already missed previous slot.
+- When slot 08 is skipped, the next day's slot 01 ChatGPT invocation first closes the prior day's batch and performs the GM daily review for all eight dates (including the skipped date), then begins the new day's preflight.
+- A slot marked committed or skipped is immutable. Never replay, backfill, overwrite, or delete it. Late recovery is only for future slots.
+- If skip-record commit fails, the slot remains pending and no date advances.

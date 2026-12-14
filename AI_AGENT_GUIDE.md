@@ -18,7 +18,7 @@
 | 07 | 18:00 | Muse | 神谷 莉子（student_F） |
 | 08 | 20:00 | ChatGPT | 篠宮 千紗（teacher_T1） |
 
-担当順は毎日固定。各AIは自分の時刻・slotだけを実行する。前slotが未処理なら、次の担当AIはそのslotをスキップ確定してから自分のslotを処理できる。詳細は specs/SKIP_RULES.md。
+担当順は毎日固定。各AIは自分の時刻・slotだけを実行する。自分のslotより前に予定時刻を過ぎた未処理slotがあれば、古い順にスキップ確定してから自分のslotを処理する。詳細は specs/SKIP_RULES.md。
 
 ## 日付の扱い
 - real_dateは現実世界の処理日、game_dateは物語内の日付。

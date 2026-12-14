@@ -17,7 +17,7 @@ const DAILY_SCHEDULE = [
  {time:"20:00",owner:"ChatGPT",character_id:"teacher_T1"}
 ];
 const ALGORITHM_VERSION="2.0-fixed-order";
-function assertDate(v){if(typeof v!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))throw new Error("日付はYYYY-MM-DDで指定してください。");const d=new Date(v+"T00:00:00.000Z");if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==v)throw new Error("存在する日付を指定してください: "+v);}
+function assertDate(v){if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v))throw new Error("日付はYYYY-MM-DDで指定してください。");const d=new Date(v+"T00:00:00.000Z");if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==v)throw new Error("存在する日付を指定してください: "+v);}
 function addDays(v,n){assertDate(v);const d=new Date(v+"T00:00:00.000Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 function generateSchedule(realDate,_previousLastOwner=null,firstGameDate=realDate){
  assertDate(realDate);assertDate(firstGameDate);
@@ -45,5 +45,5 @@ function validateSchedule(s,expectedRealDate=null){
  if(s.slots[0].game_date!==s.first_game_date||s.slots[7].game_date!==s.last_game_date)errors.push("日程範囲が不一致です。");
  return errors;
 }
-if(require.main===module){try{const real=process.argv[2],first=process.argv[4]||real;if(!real)throw new Error("使用法: node scripts/rotation.js REAL_DATE [ignored] [FIRST_GAME_DATE]");const s=generateSchedule(real,null,first),e=validateSchedule(s,real);if(e.length)throw new Error(e.join("\\n"));process.stdout.write(JSON.stringify(s,null,2)+"\\n");}catch(e){process.stderr.write(e.message+"\\n");process.exitCode=1;}}
+if(require.main===module){try{const real=process.argv[2],first=process.argv[4]||real;if(!real)throw new Error("使用法: node scripts/rotation.js REAL_DATE [ignored] [FIRST_GAME_DATE]");const s=generateSchedule(real,null,first),e=validateSchedule(s,real);if(e.length)throw new Error(e.join("\n"));process.stdout.write(JSON.stringify(s,null,2)+"\n");}catch(e){process.stderr.write(e.message+"\n");process.exitCode=1;}}
 module.exports={ALGORITHM_VERSION,CHARACTERS,DAILY_SCHEDULE,addDays,generateSchedule,validateSchedule};
