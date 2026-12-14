@@ -28,5 +28,14 @@
     "教師と生徒の恋愛は物語の目標にしない"
   ],
   "speech_style": "落ち着いた丁寧語。親しみやすいが必要なときは毅然とする。",
-  "profile_version": "1.0-draft"
+  "profile_version": "1.1",
+  "homeroom_class": "class_2a",
+  "homeroom_class_name_ja": "高校2年A組",
+  "teaching_assignments": [
+    {
+      "class_id": "class_2a",
+      "subject": "国語",
+      "weekly_periods": 5
+    }
+  ]
 }
