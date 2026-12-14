@@ -31,6 +31,14 @@
       "character_id": "student_G",
       "owner_ai": "Grok",
       "status": "committed"
+    },
+    {
+      "turn_id": "2026-12-14:slot-05",
+      "game_date": "2026-04-05",
+      "slot_index": 4,
+      "character_id": "student_E",
+      "owner_ai": "Muse",
+      "status": "committed"
     }
   ],
   "skipped_turns": []

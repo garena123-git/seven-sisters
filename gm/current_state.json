@@ -1,23 +1,22 @@
 {
   "status": "ready",
   "current_real_date": "2026-12-14",
-  "current_game_date": "2026-04-05",
-  "next_slot_index": 4,
-  "current_turn_id": "2026-12-14:slot-05",
-  "last_committed_turn_id": "2026-12-14:slot-04",
-  "gm_phase": "awaiting_preflight",
+  "current_game_date": "2026-04-06",
+  "next_slot_index": 5,
+  "current_turn_id": "2026-12-14:slot-06",
+  "last_committed_turn_id": "2026-12-14:slot-05",
+  "gm_phase": "awaiting_gm_preflight",
   "confirmed_environment": {
-    "game_date": "2026-04-04",
-    "weekday": "土曜日",
-    "school_status": "春季休業期間",
+    "game_date": "2026-04-06",
+    "weekday": "月曜日",
+    "school_status": "始業式・新年度オリエンテーション",
     "classes_scheduled": false,
-    "student_life": "寮生活は通常どおり継続。生徒は校内・周辺で自由時間を過ごせる。",
+    "student_life": "寮生活は通常どおり継続。高校2年生は原則として始業式・オリエンテーションに参加する。",
     "campus_access": "生徒が通常利用できる施設は利用可能。屋上は立入制限。授業用施設は予約・管理者の許可が必要。",
-    "weather": "薄曇りの穏やかな春の日。日中は過ごしやすく、弱い風がある。雨の心配はない。",
+    "weather": "未確定（ChatGPT GMのpreflightで確定）",
     "notes": [
-      "春季休業中のため通常授業はない。",
-      "4月6日に始業式・新年度オリエンテーション、4月7日から通常授業を開始する。",
-      "次のslot-04はGrok担当の水瀬透子。確定済みの共有環境を使用し、共有イベントを独自に追加しない。"
+      "4月6日は始業式・新年度オリエンテーション（本校舎）。通常授業は4月7日から開始する。",
+      "次のslot-06はChatGPT担当の天音ひより。ChatGPT GMのpreflightで当日の共有環境を確定する。"
     ]
   },
   "gm_notes": [
@@ -28,7 +27,8 @@
     "slot-02（2026-04-02）のすみれの更新を確定。次slot-03（2026-04-03）は春季休業中として準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。",
     "slot-03（2026-04-03）の白瀬澪の更新を確定。図書室で短編集を読み、午後は寮で紅茶を楽しむ静かな一日。交流・関係性変化なし。",
     "slot-03後のGM continuity checkを実施。次slot-04（2026-04-04）は春季休業中の土曜日として環境を確定。薄曇りで穏やかな春の日、通常授業なし。",
-    "slot-04（2026-04-04）の水瀬透子の更新を確定。カメラを持って静かな散歩をし、雲の切れ間の光を撮影。交流・関係性変化なし。"
+    "slot-04（2026-04-04）の水瀬透子の更新を確定。カメラを持って静かな散歩をし、雲の切れ間の光を撮影。交流・関係性変化なし。",
+    "slot-05（2026-04-05）のましろの更新を確定。中庭でスケッチをし、始業式の準備をした静かな一日。交流・関係性変化なし。次slot-06（2026-04-06）は始業式・オリエンテーションとして準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。"
   ],
   "pending_corrections": []
 }
