@@ -39,7 +39,7 @@ slot 08のコミット完了後は、ChatGPT GMが8ゲーム日分をレビュ�
 Muse/Grokは確定済みGM設定に従う。共有イベントや施設などの変更は提案として記録し、ChatGPT GMの承認後に正史へ反映する。自分のキャラクターに属する非共有の小物や習慣は、他者との矛盾がない範囲で設定できる。
 
 ## 学園設定
-school/school_profile.jsonは学園の基本設定、school/campus_map.jsonは施設の位置関係、school/facilities.jsonは施設と利用条件を定義する。固定設定を各AIが独自に変更してはならない。未確定項目は推測で断定せず、GMへの提案として残す。
+school/school_profile.jsonは学園の基本設定、school/class_roster.jsonはクラス所属、school/classroom_layout.jsonは固定座席、school/timetable.jsonとschool/weekly_schedule.jsonは授業時間・科目割当、school/staff_assignments.jsonは教員担当、school/facilities.jsonとschool/campus_map.jsonは施設と位置関係を定義する。食事はdormitory/meal_system.json、居室設備はdormitory/room_layouts.jsonを参照する。world/genre_and_campus_phenomenon.mdは作品ジャンルと学園の不思議な性質を定義する。固定設定を各AIが独自に変更してはならない。未確定項目は推測で断定せず、GMへの提案として残す。
 
 ## 過去補完
 担当ターンの過去の行動を追加できる。必ずevent_dateとrecorded_atを分ける。既存の確定記録、時間割、行事、目撃者、知識境界との矛盾を検査し、解消できなければ追加しない。既存記録の上書き・削除は禁止する。キャラクター本人は記録が後から作成されたことやAI担当制を認識しない。
@@ -74,3 +74,7 @@ records/diary_index.jsonはObserver Consoleの記録室が読む公開用イン�
 ## 日常・連続性
 毎ターン、日付・曜日・授業/行事・担当キャラクターの直近の重要記録・主な所在・情報の出所を簡潔に確認する。全員の分単位行動表は作らない。何も起きない静かな日も正常な更新として扱い、交流や恋愛イベントを水増ししない。
 イベントの状態管理、時間・所在・知識境界、失敗時の再試行は specs/CONTINUITY_RULES.md に従う。
+
+
+## 作品ジャンルと学園の性質
+全生徒には個人差のある百合的素養があり、星ヶ丘英愛女子学園では女子生徒同士の交流や偶然の接点が自然に生じやすい。詳細と制約はworld/genre_and_campus_phenomenon.mdおよびspecs/GM_RULES.mdを参照する。恋愛感情・意思決定・関係性を他AI担当キャラクターについて確定しない。
