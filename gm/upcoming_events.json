@@ -5,7 +5,7 @@
       "date": "2026-04-06",
       "title": "始業式・新年度オリエンテーション",
       "category": "school_event",
-      "status": "scheduled",
+      "status": "completed",
       "location": "main_building",
       "description": "新年度の始業式とホームルーム。新しい学年の連絡事項、年間予定の案内を行う。",
       "participation": "高校2年生は原則参加。個々の反応や交流は各キャラクター担当AIが決める。"
@@ -15,7 +15,7 @@
       "date": "2026-04-07",
       "title": "通常授業開始",
       "category": "school_schedule",
-      "status": "scheduled",
+      "status": "completed",
       "location": "classroom_2a",
       "description": "新年度の通常授業が始まる。科目ごとの詳細な授業内容は時間割に従う。",
       "participation": "授業への出席は通常の学則に従う。"
