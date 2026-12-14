@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "class_id": "class_2a",
+  "school_day": {
+    "monday_to_friday_periods": 6,
+    "saturday_periods": 4,
+    "sunday": "原則休校",
+    "cleaning_and_homeroom": "授業終了後に必要に応じて実施。通常は15:10〜15:30を目安とする。"
+  },
+  "dining_service": "dormitory/meal_system.json",
+  "seating_policy": "school/classroom_layout.json",
+  "student_count": "school/class_roster.json",
+  "rules": [
+    "授業・行事・試験の例外はGMが確定する。",
+    "校則、スマートフォン、外出、門限、来客、アルバイトなど未設定の規則をAIが断定しない。",
+    "部活動や委員会は、既存設定またはGMが承認した内容に従う。",
+    "日常の交流や恋愛イベントはキャラクターの意思を尊重し、強制しない。"
+  ]
+}
