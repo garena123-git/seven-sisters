@@ -60,6 +60,6 @@ node scripts/rotation.js 2026-12-14 Grok
 
 日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。生成した日程は内容を確認してから \`system/rotation_schedule.json\` に保存してください。
 
-## Safety and privacy
+## Commit and deployment policy\n\n- 1ターン分の変更は、関連ファイル・更新履歴・world_stateを含む単一の原子的Gitコミットにする。\n- Grokは検証とデータコミットまで。Web版へのデプロイは行わない。\n- ChatGPT／Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合に限り、前回公開以降の全コミットをまとめてデプロイする。\n- 現時点ではWebアプリ／デプロイ先が未設定のため、デプロイは無効。\n- 注意：Publicリポジトリへのコミット自体は直ちにGitHub上で公開される。「デプロイ延期」はゲームWeb版への反映を延期する意味であり、GitHub上のソースやデータを隠すものではない。\n- 詳細は `specs/PUBLICATION.md` を参照。\n\n## Safety and privacy
 
 このリポジトリはPublicです。創作設定・架空の記録のみを保存してください。APIキー、アクセストークン、個人情報、外部サービスの認証情報は絶対にコミットしないでください。
