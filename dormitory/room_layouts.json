@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "dimensions_are_approximate": true,
+  "rooms": [
+    {
+      "room_id": "room_201",
+      "capacity": 3,
+      "approx_area_sqm": 27,
+      "layout_note": "3人部屋。各自の個人スペースを確保しつつ、共用スペースは比較的コンパクト。"
+    },
+    {
+      "room_id": "room_202",
+      "capacity": 2,
+      "approx_area_sqm": 21,
+      "layout_note": "2人部屋。個人スペースと共用スペースに余裕がある。"
+    },
+    {
+      "room_id": "room_203",
+      "capacity": 2,
+      "approx_area_sqm": 21,
+      "layout_note": "2人部屋。個人スペースと共用スペースに余裕がある。"
+    }
+  ],
+  "per_resident_furniture": [
+    "ベッド",
+    "学習机",
+    "椅子",
+    "個人用クローゼット",
+    "ベッドサイド収納",
+    "個人用照明"
+  ],
+  "shared_equipment": [
+    "エアコン",
+    "共用テーブル",
+    "共用収納棚",
+    "室内照明",
+    "カーテン",
+    "コンセント"
+  ],
+  "rules": [
+    "room_assignments.jsonの部屋割りと定員を変更しない。",
+    "面積は設定上の目安であり、厳密な建築図面ではない。",
+    "個人の私物・装飾・机周りの状態は担当AIが管理する。",
+    "他の入居者の私物を無断で変更・処分しない。",
+    "居室はプライベート空間であり、訪問時は相手の許可と寮の規則を尊重する。"
+  ]
+}
