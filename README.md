@@ -3,23 +3,29 @@
 複数のAIがそれぞれ担当キャラクターを動かし、同じ女子校の日常を少しずつ紡いでいく、独立型の学園生活シミュレーション企画です。
 
 ## Project status
-
-- Version: v1.1 development foundation
-- Status: initial setup / rotation and validation tooling
+- Version: v1.2 world foundation
+- Status: initial setup / GM and school foundation
 - Language: Japanese
 - Repository: https://github.com/garena123-git/seven-sisters
 
 ## Core concept
-
-- 現代日本の小規模な女子校・学生寮が舞台。
+- 現代日本の架空の地方都市にある小規模な私立全寮制女子校が舞台。
 - 生徒7名と女性教師1名の計8名が登場。
 - ChatGPT、Muse、Grokが担当キャラクターを分担する。
-- 1回の更新でゲーム内時間が1日進む。現実の1日につき8回の更新を行う。
+- 1回の更新でゲーム内時間が1日進む。現実の1日につき8回の更新を行い、ゲーム内8日が進む。
 - 恋愛関係は固定せず、友情、片想い、嫉妬、すれ違いなどを各キャラクターの選択から自然に発生させる。
 - Observerは世界を観察するだけで、キャラクターはその存在を認識しない。
 
-## Design principles
+## Date model
+- First real-world processing date: 2026-12-14.
+- Game start date: 2026-04-01, the beginning of the 2026 school year.
+- The first eight slots cover game dates 2026-04-01 through 2026-04-08.
+- real_date and game_date are stored separately in every schedule slot.
 
+## School setting
+仮称「私立 星ヶ丘女子学園」。架空の地方都市・汐見市にある、伝統を少し残した現代的な小規模全寮制女子校。学校名・都市名・規模の一部は仮設定であり、詳細はGMが段階的に確定する。
+
+## Design principles
 1. キャラクターの主体性を守る。他AIは担当外キャラクターの内面や重大な決断を確定しない。
 2. 物語の連続性を優先し、記録・目撃・伝聞・推測・未知を区別する。
 3. 確定済み記録は原則追記専用とし、過去の改変や矛盾を防ぐ。
@@ -27,48 +33,29 @@
 5. 生徒は16〜17歳。恋愛描写は年齢相応かつ非露骨な範囲にする。教師と生徒の恋愛は扱わない。
 
 ## Repository structure
-
-- `WORLD_BIBLE.md`: 世界観の基礎
-- `AI_AGENT_GUIDE.md`: 各AI共通の運用ガイド
-- `specs/`: ゲーム、キャラクター、関係性、GM、更新、ローテーション、公開の仕様
-- `characters/`: 8名のキャラクタープロフィール
-- `relationships/`: 関係性データ
-- `school/`: 学校・時間割・施設・カレンダー
-- `dormitory/`: 寮・部屋割り・生活ルール
-- `records/`: 日々の記録、日記、知識状態、長期ストーリー
-- `gm/`: GMの現在状態と予定イベント
-- `system/`: ワールド状態、更新履歴、ローテーション、公開状態
-- `schemas/`: 記録形式のJSON Schema
-- `scripts/`: 日程生成・データ検証
-- `test/`: 自動テスト
-- `.github/workflows/`: GitHub Actionsによる自動検証
+- WORLD_BIBLE.md: 世界観・学園の基礎
+- AI_AGENT_GUIDE.md: 各AI共通の運用ガイド
+- specs/: ゲーム、キャラクター、関係性、GM、更新、ローテーション、公開の仕様
+- characters/: 8名のキャラクタープロフィール
+- relationships/: 関係性データ
+- school/: 学校・時間割・施設・カレンダー・キャンパス構成
+- dormitory/: 寮・部屋割り・生活ルール
+- records/: 日々の記録、日記、知識状態、長期ストーリー
+- gm/: GMの現在状態と予定イベント
+- system/: ワールド状態、更新履歴、ローテーション、公開状態
+- schemas/: 記録形式のJSON Schema
+- scripts/: 日程生成・データ検証
+- test/: 自動テスト
+- .github/workflows/: GitHub Actionsによる自動検証
 
 ## Local commands
-
-Node.js 22以上を使用します。外部npmパッケージは不要です。
-
+Node.js 22以上。外部npmパッケージ不要。
 ```bash
-# ローテーション生成テスト
 node --test
-
-# リポジトリ内JSON・人物・寮・関係性・状態・公開方針を検証
 node scripts/validate.js
-
-# 日付と前日最終担当AIを指定して日程を生成
-node scripts/rotation.js 2026-12-14
+node scripts/rotation.js 2026-12-14 null 2026-04-01
 ```
-
-日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。生成した日程は内容を確認してから `system/rotation_schedule.json` に保存してください。
+日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。
 
 ## Commit and deployment policy
-
-- 1ターン分の変更は、関連ファイル・更新履歴・world_stateを含む単一の原子的Gitコミットにする。
-- Grokは検証とデータコミットまで。Web版へのデプロイは行わない。
-- ChatGPT／Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合に限り、前回公開以降の全コミットをまとめてデプロイする。
-- 現時点ではWebアプリ／デプロイ先が未設定のため、デプロイは無効。
-- 注意：Publicリポジトリへのコミット自体は直ちにGitHub上で公開される。「デプロイ延期」はゲームWeb版への反映を延期する意味であり、GitHub上のソースやデータを隠すものではない。
-- 詳細は `specs/PUBLICATION.md` を参照。
-
-## Safety and privacy
-
-このリポジトリはPublicです。創作設定・架空の記録のみを保存してください。APIキー、アクセストークン、個人情報、外部サービスの認証情報は絶対にコミットしないでください。
+1ターン分の変更は関連ファイル・更新履歴・world_stateを含む単一の原子的Gitコミットにする。Grokは検証とデータコミットまで。ChatGPT/Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合のみ、前回公開以降の全コミットをまとめてデプロイする。現時点ではWebデプロイは無効。Publicリポジトリへのコミット自体は直ちに公開される。詳細は specs/PUBLICATION.md。
