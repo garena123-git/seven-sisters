@@ -6,5 +6,70 @@
     "first_owner_differs_from_previous_day_last_owner": true,
     "deterministic_seed": true
   },
-  "schedule_by_real_date": {}
+  "schedule_by_real_date": {
+    "2026-04-01": {
+      "game_date": "2026-04-01",
+      "algorithm_version": "1.0",
+      "seed": 2487469365,
+      "previous_day_last_owner": null,
+      "slots": [
+        {
+          "slot_index": 0,
+          "turn_id": "2026-04-01:slot-01",
+          "character_id": "student_D",
+          "owner_ai": "Muse",
+          "status": "pending"
+        },
+        {
+          "slot_index": 1,
+          "turn_id": "2026-04-01:slot-02",
+          "character_id": "student_B",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 2,
+          "turn_id": "2026-04-01:slot-03",
+          "character_id": "teacher_T1",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 3,
+          "turn_id": "2026-04-01:slot-04",
+          "character_id": "student_F",
+          "owner_ai": "Muse",
+          "status": "pending"
+        },
+        {
+          "slot_index": 4,
+          "turn_id": "2026-04-01:slot-05",
+          "character_id": "student_E",
+          "owner_ai": "Muse",
+          "status": "pending"
+        },
+        {
+          "slot_index": 5,
+          "turn_id": "2026-04-01:slot-06",
+          "character_id": "student_A",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 6,
+          "turn_id": "2026-04-01:slot-07",
+          "character_id": "student_C",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 7,
+          "turn_id": "2026-04-01:slot-08",
+          "character_id": "student_G",
+          "owner_ai": "Grok",
+          "status": "pending"
+        }
+      ]
+    }
+  }
 }
