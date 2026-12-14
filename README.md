@@ -4,8 +4,8 @@
 
 ## Project status
 
-- Version: v1.0 starter
-- Status: initial setup
+- Version: v1.1 development foundation
+- Status: initial setup / rotation and validation tooling
 - Language: Japanese
 - Repository: https://github.com/garena123-git/seven-sisters
 
@@ -28,17 +28,37 @@
 
 ## Repository structure
 
-- `WORLD_BIBLE.md`: 世界観の基礎
-- `AI_AGENT_GUIDE.md`: 各AI共通の運用ガイド
-- `specs/`: ゲーム、キャラクター、関係性、GM、更新、ローテーションの仕様
-- `characters/`: 8名のキャラクタープロフィール
-- `relationships/`: 関係性データ
-- `school/`: 学校・時間割・施設・カレンダー
-- `dormitory/`: 寮・部屋割り・生活ルール
-- `records/`: 日々の記録、日記、知識状態、長期ストーリー
-- `gm/`: GMの現在状態と予定イベント
-- `system/`: ワールド状態、更新履歴、ローテーション
-- `schemas/`: 記録形式のJSON Schema
+- \`WORLD_BIBLE.md\`: 世界観の基礎
+- \`AI_AGENT_GUIDE.md\`: 各AI共通の運用ガイド
+- \`specs/\`: ゲーム、キャラクター、関係性、GM、更新、ローテーションの仕様
+- \`characters/\`: 8名のキャラクタープロフィール
+- \`relationships/\`: 関係性データ
+- \`school/\`: 学校・時間割・施設・カレンダー
+- \`dormitory/\`: 寮・部屋割り・生活ルール
+- \`records/\`: 日々の記録、日記、知識状態、長期ストーリー
+- \`gm/\`: GMの現在状態と予定イベント
+- \`system/\`: ワールド状態、更新履歴、ローテーション
+- \`schemas/\`: 記録形式のJSON Schema
+- \`scripts/\`: 日程生成・データ検証
+- \`test/\`: 自動テスト
+- \`.github/workflows/\`: GitHub Actionsによる自動検証
+
+## Local commands
+
+Node.js 22以上を使用します。外部npmパッケージは不要です。
+
+\`\`\`bash
+# 90日分の条件を含むローテーション生成テスト
+node --test
+
+# リポジトリ内JSON・人物・寮・関係性・保存済み日程を検証
+node scripts/validate.js
+
+# 日付と前日最終担当AIを指定して日程を生成
+node scripts/rotation.js 2026-12-14 Grok
+\`\`\`
+
+日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。生成した日程は内容を確認してから \`system/rotation_schedule.json\` に保存してください。
 
 ## Safety and privacy
 
