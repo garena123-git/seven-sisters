@@ -16,8 +16,11 @@
   "story_focus": "高校2年生のクラスと学生寮",
   "scale": {
     "high_school_students": "少人数制。全校規模は今後GMが設定",
-    "story_class": "高校2年生の1クラスを中心に描く",
-    "class_size_status": "未確定"
+    "story_class": "高校2年A組（18名）",
+    "class_size_status": "confirmed",
+    "class_size": 18,
+    "main_characters_in_class": 7,
+    "background_students": 11
   },
   "educational_policy": [
     "学力だけでなく、自主性・協調性・表現力を重視する。",
@@ -35,11 +38,12 @@
       "story_focus",
       "official_name_ja",
       "official_name_en",
-      "short_name"
+      "short_name",
+      "scale.class_size",
+      "scale.story_class"
     ],
     "provisional_fields": [
-      "location",
-      "scale"
+      "location"
     ],
     "change_authority": "ChatGPT GMのみが共有設定の正式変更を確定できる。",
     "proposals_allowed": true
