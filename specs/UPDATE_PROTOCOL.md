@@ -44,3 +44,8 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 
 ## Failure
 検証・コミットに失敗した場合はゲーム内日付・slotを進めない。同じturn_idを維持し、最新mainから安全に再試行する。
+
+
+## 6a. AI update diary (required)
+各キャラクター更新でrecords/diary_index.jsonのai_update_diariesへ1件追記する。real_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを記録する。これはメタ視点の制作ログであり、作中の出来事・キャラクターの知識とは分離する。逐語的な内部思考ではなく、更新結果・判断の要約・引継ぎを記す。
+学園日誌と個人日記も同ファイルのschool_diaries、character_diariesへ追記する。個人日記は担当AIのみが更新する。既存エントリーは上書き・削除しない。今回の記録をターンの他の変更と同じ原子的コミットに含める。
