@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "observer-console-diary-room",
+  "turn_id": "observer-console-diary-room-records-deploy",
   "game_date": "2026-04-01",
-  "note": "Publish the Observer Console Diary Room and the unified diary index.",
+  "note": "Trigger a fresh deployment after adding records to the Pages artifact.",
   "requested_at": "2026-12-14"
 }
