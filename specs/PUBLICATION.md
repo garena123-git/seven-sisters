@@ -1,26 +1,36 @@
 # PUBLICATION AND DEPLOYMENT POLICY
 
 ## Purpose
-データ更新（正史のコミット）と、プレイ可能なWeb版への公開（デプロイ）を分離する。Grokの計算資源を節約し、公開処理をChatGPT／Museの通常更新にまとめる。
+Observer ConsoleをGitHub Pagesで公開し、Observerがスマートフォンのブラウザから学園の状態を確認できるようにする。データ更新（正史のコミット）とWeb公開は分離する。
 
 ## Important distinction
-このGitHubリポジトリはPublicである。mainにコミットされたデータはその時点でGitHub上に公開される。ここでいう「公開作業」は、将来用意するゲームWebフロントエンドへのビルド・デプロイを指す。Grokのコミット自体を非公開にしたり、GitHub上で隠したりする仕組みではない。
+このGitHubリポジトリはPublicである。mainにコミットされたデータはその時点でGitHub上に公開される。GitHub Pagesは、Observer Consoleをブラウザで閲覧するための静的Web画面である。
 
 ## Ownership
-- Grok: student_Gのデータ更新、全体検証、原子的なGitコミットまで。デプロイや公開状態の変更はしない。
-- ChatGPT／Muse: 自分の通常更新をコミットした後、main全体を検証し、デプロイが有効な場合は保留中の全コミットをまとめて公開する。
-- デプロイ対象は特定AIの更新だけでなく、前回公開以降にmainへ入った全ての検証済みコミットとする。
+- Grok: student_Gのデータ更新、全体検証、原子的なGitコミットまで。デプロイ要求ファイルは変更しない。
+- ChatGPT／Muse: 自分の更新コミットにデプロイ要求を含める。GitHub Actionsが最新main全体を検証して公開する。
+- 公開対象は特定AIの更新だけでなく、その時点のmainに含まれる全てのデータとする。
 
-## Gate state
-`system/publication_state.json` は公開機能の設定を保持する。`system/deploy_request.json` はChatGPT/MuseのターンからGitHub Actionsを起動するための要求記録。Grokはこの要求ファイルを変更しない。
+## Deployment request
+- `system/publication_state.json` は公開機能の設定を保持する。
+- `system/deploy_request.json` はChatGPT/MuseのターンからGitHub Actionsを起動する要求記録。
+- ChatGPT/Museは自分の更新と同じ原子的コミットで、requested_by、turn_id、game_dateを更新する。
+- Grokはこのファイルを変更しないため、GrokのコミットだけではWeb公開workflowは起動しない。
 
-## Deployment procedure (when enabled)
-1. ChatGPTまたはMuseのターンであることを確認する。
-2. 最新mainを取得し、`node --test` と `node scripts/validate.js` を実行する。
-3. mainのhead SHAと `last_deployed_commit` を比較する。
-4. 差分があれば、最新mainの全内容を一度にビルド・デプロイする。
-5. デプロイ成功を確認してから `last_deployed_commit` をデプロイ済みSHAへ更新する。
-6. 失敗時は公開済みSHAを進めない。次のChatGPT／Muse更新で再試行する。
+## Deployment workflow
+1. `.github/workflows/deploy-pages.yml` がデプロイを管理する。
+2. 初期設定時はworkflowファイル追加で起動し、その後はdeploy_request.jsonの更新またはworkflow_dispatchで起動する。
+3. workflow内で `node --test` と `node scripts/validate.js` を実行する。
+4. 検証成功時、Observer Consoleと必要なJSONデータをGitHub Pagesへデプロイする。
+5. 検証・デプロイに失敗しても、正史のデータコミットはロールバックしない。次のChatGPT/Muse更新時に再試行する。
 
-## Current limitation
-現在のリポジトリにはプレイ可能なWebアプリとデプロイworkflowがまだ存在しない。そのため現段階ではデプロイを実行しない。フロントエンドと公開先ができた段階で、Grok以外の更新タイミングに連動するGitHub Actions等を実装する。
+## One-time repository setting
+GitHub Pagesを初めて使う場合、リポジトリの Settings → Pages → Build and deployment → Source で **GitHub Actions** を選択する。Pagesの初期作成はリポジトリ所有者の設定権限が必要な場合がある。
+
+## Observer Console
+- Entry point: `index.html`
+- Hosting: GitHub Pages
+- Data source: same-repository JSON files
+- Refresh: page load and 60-second interval
+- No login, database, server, or third-party runtime dependency
+- The repository and published site are public. Do not place secrets, tokens, or private personal data in the data files.

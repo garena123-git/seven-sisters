@@ -32,4 +32,5 @@ const roomLines=(rooms.rooms||[]).map(r=>r.id.replace("room_","ROOM ")+"： "+r.
 const env=gm.confirmed_environment||{};const eventLines=(events.events||[]).filter(e=>e.status==="scheduled").map(e=>safe(e.date)+"："+safe(e.title));$("notes").innerHTML='<div class="empty">GM状態：'+safe(gm.status)+'<br>学園状況：'+safe(env.school_status)+'<br>天候：'+safe(env.weather)+'<br>予定イベント：'+(events.events||[]).length+'件<br>'+eventLines.join("<br>")+'<br><br>'+roomLines.map(safe).join("<br>")+'</div>';
 }catch(e){$("status").textContent="ERROR";$("next").innerHTML='<div class="empty">データ読み込み失敗：'+safe(e.message)+'<br>GitHub Pagesの公開設定とファイルパスを確認してください。</div>'}}
 init();
+setInterval(init,60000);
 </script></body></html>
