@@ -1,55 +1,536 @@
 <!doctype html>
-<html lang="ja"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#11111a">
-<title>SEVEN SISTERS — Observer Console</title>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff9f6">
+<meta name="description" content="私立 星ヶ丘英愛女子学園。七人の生徒と一人の教師が紡ぐ、学園生活と小さな恋の観察日誌。">
+<title>SEVEN SISTERS — 星ヶ丘英愛女子学園 日記室</title>
 <style>
-:root{color-scheme:dark;--bg:#101018;--panel:#191925;--line:#343448;--text:#f2f0f8;--muted:#a7a4b8;--accent:#c5a5ff;--accent2:#8fd8d2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#302444 0%,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;line-height:1.6}main{width:min(100% - 28px,960px);margin:auto;padding:22px 0 52px}.brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--accent);font-weight:750}.brandmark{font-size:11px;color:var(--muted);letter-spacing:.12em}.hero{padding:22px;border:1px solid #4a405d;border-radius:20px;background:linear-gradient(135deg,#292239,#1a1a29 65%);box-shadow:0 18px 50px #0005}.hero h1{font-size:clamp(27px,7vw,40px);letter-spacing:.08em;margin:5px 0 0}.subtitle{color:#c4bfd2;font-size:13px}.subtitle+.subtitle{margin-top:3px;color:var(--muted);font-size:12px}.hero-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:20px}.metric{background:#ffffff0a;border:1px solid #ffffff12;border-radius:13px;padding:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:18px;font-variant-numeric:tabular-nums}.bar{height:5px;background:#343244;border-radius:99px;overflow:hidden;margin-top:13px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}.section{margin-top:26px}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:10px;gap:10px}.section h2{font-size:15px;letter-spacing:.07em;margin:0}.section-head small{color:var(--muted);font-size:10px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.turn{display:flex;gap:12px;align-items:center}.turn-number{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#352b48;color:var(--accent);display:grid;place-items:center;font-weight:800}.turn strong{display:block}.turn p{margin:2px 0 0;color:var(--muted);font-size:11px}.pill{font-size:10px;border:1px solid #625579;color:var(--accent);border-radius:999px;padding:3px 8px;margin-left:auto;white-space:nowrap}.schedule{display:grid;gap:7px}.slot{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:9px;padding:9px 11px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.slot.active{border-color:var(--accent);background:#2b2439}.slot .n{font-size:10px;color:var(--muted)}.slot strong{font-size:12px}.slot small{display:block;color:var(--muted);font-size:10px}.owner{font-size:10px;color:var(--accent2)}.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.person{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:11px}.person strong{display:block;font-size:12px}.person small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.person .meta{color:var(--accent2)}.empty{color:var(--muted);font-size:12px}.tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;border:1px solid var(--line);background:#1a1926;color:var(--muted);border-radius:999px;padding:8px 13px;font:inherit;font-size:11px}.tab[aria-selected=true]{background:#342a46;border-color:var(--accent);color:#f4eaff}.filters{display:flex;gap:8px;align-items:center;margin:4px 0 12px}.filters select{min-width:0;flex:1;background:#171722;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit;font-size:11px}.entries{display:grid;gap:10px}.entry{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}.entry-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--muted);font-size:10px}.tag{border:1px solid #5b4e70;border-radius:999px;padding:2px 7px;color:var(--accent)}.tag.ai{border-color:#3c6864;color:var(--accent2)}.entry h3{font-size:14px;margin:8px 0 5px}.entry p{font-size:12px;margin:5px 0;color:#d4d0df;white-space:pre-wrap}.entry details{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}.entry summary{font-size:11px;color:var(--accent2);cursor:pointer}.entry .detail-label{font-size:10px;color:var(--muted);margin:10px 0 2px}.entry .detail-text{font-size:11px;color:#d0ccda;white-space:pre-wrap}.footer{margin-top:28px;text-align:center;color:#777487;font-size:10px;letter-spacing:.1em}
-@media(min-width:680px){.hero-grid{grid-template-columns:repeat(4,1fr)}.roster{grid-template-columns:repeat(4,minmax(0,1fr))}.schedule{grid-template-columns:1fr 1fr}}
-</style></head><body><main>
-<header class="brand"><div class="eyebrow">OBSERVER CONSOLE / 002</div><div class="brandmark">SEVEN SISTERS</div></header>
-<section class="hero"><div class="eyebrow">SCHOOL LIFE SIMULATION</div><h1>SEVEN SISTERS</h1><div class="subtitle">私立 星ヶ丘英愛女子学園</div><div class="subtitle">七人の生徒と、一人の教師。まだ何も決まっていない日常。</div>
-<div class="hero-grid"><div class="metric"><small>GAME DATE</small><strong id="date">—</strong></div><div class="metric"><small>REAL DATE</small><strong id="realdate">—</strong></div><div class="metric"><small>WORLD STATUS</small><strong id="status">Loading</strong></div><div class="metric"><small>DAILY TURNS</small><strong id="progress">0 / 8</strong></div></div><div class="bar"><span id="bar"></span></div></section>
-<section class="section"><div class="section-head"><h2>NEXT TURN / 次の更新</h2><small>確定済み記録のみ反映</small></div><div class="panel" id="next"><div class="empty">データを読み込んでいます…</div></div></section>
-<section class="section"><div class="section-head"><h2>DAILY ROTATION / 本日の担当順</h2><small>全8枠・各キャラクター1回</small></div><div class="schedule" id="schedule"></div></section>
-<section class="section"><div class="section-head"><h2>CAST / 登場人物</h2><small>固定プロフィール v1.0</small></div><div class="roster" id="roster"></div></section>
-<section class="section"><div class="section-head"><h2>WORLD NOTES / 世界の状態</h2></div><div class="panel" id="notes"><div class="empty">記録を読み込んでいます…</div></div></section>
-<section class="section" id="diary-room"><div class="section-head"><h2>DIARY ROOM / 記録室</h2><small id="diary-count">3つの視点から日々を振り返る</small></div>
-<div class="tabs" role="tablist" aria-label="記録の種類"><button class="tab" data-tab="school" role="tab" aria-selected="true">学園日誌</button><button class="tab" data-tab="character" role="tab" aria-selected="false">個人日記</button><button class="tab" data-tab="ai" role="tab" aria-selected="false">AI更新日誌</button></div>
-<div class="filters"><select id="date-filter" aria-label="日付で絞り込み"><option value="">すべての日付</option></select><select id="person-filter" aria-label="人物・担当AIで絞り込み"><option value="">すべて</option></select></div>
-<div class="entries" id="entries"><div class="panel empty">日誌を読み込んでいます…</div></div></section>
-<footer class="footer">AN OBSERVER DOES NOT CHANGE THE STORY BY WATCHING.</footer></main>
+:root{
+  color-scheme:light;
+  --paper:#fffaf7;--paper-deep:#f7efeb;--surface:#fff;--ink:#3e3948;--muted:#827b89;
+  --rose:#d68fa2;--rose-deep:#b96f86;--rose-pale:#f8e7eb;--lilac:#9588bb;--lilac-pale:#efebf7;
+  --mint:#8bb5a8;--mint-pale:#eaf3ef;--line:#eee2e2;--gold:#c9a66d;
+  --shadow:0 18px 48px rgba(91,67,80,.09);--radius:22px;--max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;line-height:1.75;letter-spacing:.015em}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c8899d;outline-offset:3px}
+.skip-link{position:absolute;left:12px;top:-60px;padding:8px 14px;background:#fff;border-radius:8px;z-index:99}
+.skip-link:focus{top:10px}
+.site-header{position:sticky;top:0;z-index:20;background:rgba(255,250,247,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(225,211,214,.7)}
+.header-inner{width:min(100% - 32px,var(--max));margin:auto;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.brand-symbol{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#e6a8b7,#a99acb);font-size:19px;box-shadow:0 5px 15px #d69bab45}
+.brand-copy{line-height:1.15}
+.brand-copy strong{display:block;font-size:13px;letter-spacing:.15em}
+.brand-copy small{display:block;margin-top:5px;font-size:9px;color:var(--muted);letter-spacing:.12em}
+.nav{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;padding:9px 12px;border-radius:999px;color:#766d7c;font-size:11px;transition:background .2s,color .2s}
+.nav a:hover{background:var(--rose-pale);color:var(--rose-deep)}
+.nav .nav-diary{background:#f3e5e9;color:var(--rose-deep);font-weight:700}
+.wrap{width:min(100% - 32px,var(--max));margin-inline:auto}
+.hero{padding:54px 0 42px;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
+.hero:before{width:420px;height:420px;right:-115px;top:-135px;background:radial-gradient(circle,#f5dce4 0%,rgba(245,220,228,0) 70%)}
+.hero:after{width:390px;height:390px;left:-220px;bottom:-210px;background:radial-gradient(circle,#e9e4f3 0%,rgba(233,228,243,0) 70%)}
+.hero-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:center}
+.eyebrow{font-size:10px;letter-spacing:.22em;color:var(--rose-deep);font-weight:800}
+.hero h1{margin:10px 0 3px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,7vw,68px);line-height:1.04;letter-spacing:.055em;font-weight:500;color:#494052}
+.hero-jp{font-size:14px;color:#766c7d;letter-spacing:.13em}
+.hero-lead{font-size:clamp(17px,2.3vw,22px);line-height:1.8;margin:23px 0 11px;font-weight:600}
+.hero-desc{max-width:560px;color:var(--muted);font-size:13px;margin:0}
+.hero-actions{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:25px}
+.primary-link{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 20px;border-radius:999px;background:var(--rose-deep);color:#fff;font-size:12px;font-weight:700;box-shadow:0 8px 20px #b96f8633;transition:transform .2s,box-shadow .2s}
+.primary-link:hover{transform:translateY(-2px);box-shadow:0 12px 26px #b96f8640}
+.secondary-link{font-size:12px;color:#817889;padding:10px 7px}
+.hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:25px}
+.hero-tags span{font-size:9px;letter-spacing:.1em;padding:5px 10px;border:1px solid #e8d9dc;border-radius:999px;color:#8a7380;background:#ffffff80}
+.hero-art{position:relative;min-height:340px;display:grid;place-items:center}
+.orbit{position:absolute;width:290px;height:290px;border:1px dashed #d9cbdc;border-radius:50%;transform:rotate(-18deg)}
+.orbit:before,.orbit:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#e3a6b5;box-shadow:0 0 0 7px #e3a6b51c}
+.orbit:before{top:29px;left:36px}.orbit:after{right:20px;bottom:63px;background:#a9a0cd;box-shadow:0 0 0 7px #a9a0cd20}
+.hero-note{position:relative;width:min(100%,350px);padding:25px 25px 22px;background:#fff;border:1px solid #f0e4e3;border-radius:8px 8px 18px 8px;box-shadow:0 22px 55px #806b7930;transform:rotate(2deg)}
+.hero-note:before{content:"";position:absolute;top:-8px;left:calc(50% - 48px);width:96px;height:20px;background:#e9c5ceaa;transform:rotate(-2deg)}
+.note-top{display:flex;justify-content:space-between;align-items:center;color:#a17c8b;font-size:9px;letter-spacing:.18em}
+.note-heart{color:#d18ca1;font-size:15px}
+.note-rule{height:1px;background:#eee4e6;margin:14px 0}
+.note-date{font-family:Georgia,serif;font-size:12px;color:#9a8b9b}
+.note-title{font-size:17px;line-height:1.5;margin:8px 0 9px;color:#514657}
+.note-summary{font-size:11px;line-height:1.85;color:#817887;margin:0}
+.note-sign{margin-top:18px;text-align:right;color:#ae8794;font-family:Georgia,serif;font-size:11px;font-style:italic}
+.hero-stats{display:flex;gap:22px;margin-top:29px}
+.hero-stat{padding-left:13px;border-left:2px solid #e8c5cf}
+.hero-stat strong{display:block;font-family:Georgia,serif;font-size:22px;line-height:1.2;font-weight:500;color:#66586c}
+.hero-stat small{font-size:9px;color:var(--muted);letter-spacing:.1em}
+.section{padding:58px 0}
+.section.soft{background:#fbf4f1}
+.section.lilac{background:#f7f5fa}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:26px}
+.section-kicker{font-size:9px;color:var(--rose-deep);letter-spacing:.22em;font-weight:800}
+.section-title{font-size:clamp(25px,4vw,34px);margin:4px 0 0;letter-spacing:.05em;font-weight:600;color:#494151}
+.section-sub{margin:7px 0 0;color:var(--muted);font-size:12px}
+.section-count{font-family:Georgia,serif;color:#b6a5ae;font-size:13px;white-space:nowrap}
+.featured{display:grid;grid-template-columns:160px 1fr;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:25px}
+.featured-date{background:linear-gradient(150deg,#f4e2e7,#eeeaf5);padding:25px 20px;display:flex;flex-direction:column;justify-content:space-between;min-height:220px}
+.featured-date small{font-size:9px;letter-spacing:.17em;color:#967985}
+.featured-date strong{font-family:Georgia,serif;font-size:44px;font-weight:400;line-height:1;color:#685c70}
+.featured-date span{font-size:10px;color:#8d8191}
+.featured-body{padding:25px 29px}
+.entry-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:10px;color:#9a8d99}
+.label-chip{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:var(--rose-pale);color:#a9677c;font-size:9px}
+.label-chip.ai{background:var(--mint-pale);color:#568b7b}
+.label-chip.school{background:var(--lilac-pale);color:#7b6ea4}
+.entry-title{font-size:clamp(17px,2.6vw,22px);line-height:1.5;margin:10px 0 9px;color:#4c4353}
+.entry-text{margin:0;color:#6e6675;font-size:12px;line-height:2;white-space:pre-wrap}
+.entry-details{margin-top:12px}
+.entry-details summary{cursor:pointer;color:var(--rose-deep);font-size:11px;font-weight:700;list-style:none}
+.entry-details summary::-webkit-details-marker{display:none}
+.entry-details summary:after{content:" ＋";font-size:12px}
+.entry-details[open] summary:after{content:" −"}
+.entry-full{margin-top:12px;padding:14px 16px;background:#fcf8f7;border-radius:12px;color:#6b6271;font-size:12px;line-height:2;white-space:pre-wrap}
+.diary-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 14px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap}
+.tab{border:1px solid #e8dcdf;background:#fff;color:#817887;border-radius:999px;padding:8px 14px;font-size:11px;cursor:pointer;transition:all .2s}
+.tab[aria-pressed=true]{background:#f1e1e7;border-color:#e5c3cd;color:#a15f76;font-weight:700}
+.filters{display:flex;gap:8px;min-width:0}
+.filters select{max-width:190px;min-width:125px;background:#fff;color:#655d6c;border:1px solid #e8dcdf;border-radius:10px;padding:8px 11px;font-size:11px}
+.diary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.diary-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px 20px;min-width:0;transition:transform .2s,box-shadow .2s}
+.diary-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #806b7918}
+.diary-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#9a8f9b;font-size:10px}
+.diary-card h3{font-size:15px;line-height:1.55;margin:11px 0 7px;color:#514858}
+.diary-card p{font-size:11px;color:#7b7280;line-height:1.9;margin:0;white-space:pre-wrap}
+.diary-card .entry-details{border-top:1px solid #f0e8e8;padding-top:10px}
+.empty-state{grid-column:1/-1;padding:28px;border:1px dashed #dfd1d7;border-radius:16px;text-align:center;color:#8b8190;background:#fff;font-size:12px}
+.cast-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.person-card{position:relative;overflow:hidden;border:1px solid #ede3e7;border-radius:18px;background:#fff;padding:17px;min-width:0}
+.person-card.teacher{grid-column:span 2;background:linear-gradient(125deg,#fff,#f7f3ef)}
+.person-top{display:flex;align-items:center;gap:12px;margin-bottom:13px}
+.avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;position:relative;color:#fff;font-family:Georgia,serif;font-size:22px;box-shadow:inset 0 0 0 5px #ffffff60}
+.avatar:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;right:-1px;top:4px;background:#fff;border:3px solid #e8cad3}
+.avatar.a{background:linear-gradient(135deg,#eeb5c2,#cc8399)}.avatar.b{background:linear-gradient(135deg,#c6c2d6,#8d8aa9)}.avatar.c{background:linear-gradient(135deg,#f0bd8e,#d98f66)}.avatar.d{background:linear-gradient(135deg,#a58ab6,#67567d)}.avatar.e{background:linear-gradient(135deg,#add6c4,#75a995)}.avatar.f{background:linear-gradient(135deg,#e99a93,#c9666a)}.avatar.g{background:linear-gradient(135deg,#8ea4d1,#516c9c)}.avatar.t{background:linear-gradient(135deg,#c7a99a,#8d7469)}
+.person-name{font-size:15px;font-weight:700;line-height:1.35}
+.person-en{font-family:Georgia,serif;color:#a39aa5;font-size:9px;letter-spacing:.04em;margin-top:4px}
+.person-meta{font-size:9px;color:#9b8e9b;margin-top:5px}
+.person-bio{font-size:11px;color:#766d7a;line-height:1.85;margin:0;min-height:58px}
+.person-interests{margin-top:12px;padding-top:10px;border-top:1px solid #f0e8e9;font-size:10px;color:#8e7c8c}
+.person-interests strong{color:#a56f82;font-weight:700}
+.person-owner{display:inline-block;margin-top:9px;font-size:9px;letter-spacing:.04em;color:#648e83;background:#eef5f1;padding:3px 8px;border-radius:999px}
+.cast-note{margin-top:17px;color:#948996;font-size:10px}
+.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.story-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:23px}
+.story-card h3{margin:0 0 10px;font-size:15px;color:#594f60}
+.story-card p{margin:0;color:#766d7b;font-size:12px;line-height:2}
+.story-mark{font-family:Georgia,serif;color:#c891a1;font-size:10px;letter-spacing:.2em;margin-bottom:8px}
+.campus-zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:19px}
+.zone-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}
+.zone-card h3{margin:0 0 9px;font-size:13px;color:#66596d}
+.zone-card p{margin:0;color:#827987;font-size:11px;line-height:1.9}
+.zone-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#d89cad}
+.zone-card:nth-child(2) .zone-dot{background:#9b91c0}.zone-card:nth-child(3) .zone-dot{background:#8ab6a8}.zone-card:nth-child(4) .zone-dot{background:#c6a56c}
+.life-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.life-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.life-card h3{font-size:13px;margin:0 0 12px;color:#5d5264}
+.life-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #f2ebeb;font-size:11px;color:#7d7380}
+.life-row:last-child{border-bottom:0}
+.life-row strong{font-weight:700;color:#a16f82;text-align:right}
+.schedule-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.day-card{background:#fcf8f7;border-radius:11px;padding:10px}
+.day-card strong{display:block;font-size:10px;color:#a16f82;margin-bottom:4px}
+.day-card span{font-size:10px;line-height:1.7;color:#7c7381}
+.footer{padding:36px 16px 42px;text-align:center;background:#f3eceb;color:#8d818b}
+.footer-brand{font-family:Georgia,serif;font-size:14px;letter-spacing:.18em;color:#6e6171}
+.footer p{font-size:10px;margin:8px 0 0;line-height:1.8}
+.footer small{display:block;margin-top:17px;font-size:9px;letter-spacing:.1em;color:#aaa0a8}
+.loading{font-size:12px;color:#9a8e9a;padding:18px}
+@media(max-width:800px){
+  .hero-grid{grid-template-columns:1fr .8fr;gap:15px}.hero-art{min-height:290px}.orbit{width:240px;height:240px}
+  .cast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .person-card.teacher{grid-column:span 2}
+}
+@media(max-width:600px){
+  .header-inner{width:100%;padding:0 15px;min-height:62px;gap:10px;align-items:center}
+  .brand-symbol{width:34px;height:34px}.brand-copy strong{font-size:11px}.brand-copy small{font-size:8px}
+  .nav{max-width:48%;gap:1px}.nav a{font-size:10px;padding:8px 9px}
+  .wrap{width:min(100% - 28px,var(--max))}
+  .hero{padding:34px 0 28px}
+  .hero-grid{grid-template-columns:1fr;gap:12px}
+  .hero-art{min-height:240px;margin-top:8px}
+  .orbit{width:220px;height:220px}
+  .hero-note{width:min(88%,340px);padding:20px}
+  .hero-stats{gap:17px;margin-top:22px}
+  .section{padding:43px 0}
+  .section-head{margin-bottom:20px}
+  .section-title{font-size:26px}
+  .featured{grid-template-columns:92px 1fr}
+  .featured-date{padding:18px 12px;min-height:200px}
+  .featured-date strong{font-size:34px}
+  .featured-body{padding:18px 16px}
+  .entry-title{font-size:16px}
+  .entry-text{font-size:11px;line-height:1.9}
+  .diary-tools{align-items:flex-start}
+  .tabs{width:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+  .tab{white-space:nowrap;padding:8px 12px}
+  .filters{width:100%}.filters select{flex:1;max-width:none;min-width:0}
+  .diary-grid{grid-template-columns:1fr}
+  .cast-grid{gap:9px}
+  .person-card{padding:13px}
+  .person-top{display:block}
+  .avatar{width:48px;height:48px;margin-bottom:10px}
+  .person-name{font-size:13px}
+  .person-bio{font-size:10px;min-height:0}
+  .person-card.teacher{grid-column:span 2}
+  .story-grid,.life-grid{grid-template-columns:1fr}
+  .campus-zones{grid-template-columns:1fr 1fr}
+  .schedule-days{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-count{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#diary">日記へスキップ</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="SEVEN SISTERS ホーム">
+      <span class="brand-symbol" aria-hidden="true">✿</span>
+      <span class="brand-copy"><strong>SEVEN SISTERS</strong><small>HOSHIGAOKA EIAI ACADEMY</small></span>
+    </a>
+    <nav class="nav" aria-label="メインナビゲーション">
+      <a class="nav-diary" href="#diary">日記</a><a href="#story">舞台</a><a href="#cast">登場人物</a><a href="#academy">学園案内</a>
+    </nav>
+  </div>
+</header>
+<main id="top">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">A SCHOOL LIFE DIARY · AI YURI ROMCOM</div>
+      <h1>SEVEN<br>SISTERS</h1>
+      <div class="hero-jp">私立 星ヶ丘英愛女子学園</div>
+      <p class="hero-lead">七人の生徒と、一人の先生。<br>何気ない今日が、いつか物語になる。</p>
+      <p class="hero-desc">春の光、放課後の寄り道、寮のラウンジで交わす言葉。<br>それぞれの視点から綴られる、学園の日々を覗いてみませんか。</p>
+      <div class="hero-actions"><a class="primary-link" href="#diary">日記を読む <span aria-hidden="true">↗</span></a><a class="secondary-link" href="#cast">8人のプロフィールを見る</a></div>
+      <div class="hero-tags"><span>学園生活</span><span>百合ラブコメ</span><span>青春群像</span><span>AI共同創作</span></div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong id="stat-students">7</strong><small>STUDENTS</small></div>
+        <div class="hero-stat"><strong>1</strong><small>TEACHER</small></div>
+        <div class="hero-stat"><strong id="stat-diaries">—</strong><small>DIARY ENTRIES</small></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-label="最新の日記">
+      <div class="orbit" aria-hidden="true"></div>
+      <article class="hero-note">
+        <div class="note-top"><span>FROM THE DIARY ROOM</span><span class="note-heart">♡</span></div>
+        <div class="note-rule"></div>
+        <div class="note-date" id="hero-date">SPRING, 2026</div>
+        <h2 class="note-title" id="hero-note-title">今日の小さな出来事を、ここに。</h2>
+        <p class="note-summary" id="hero-note-summary">日記を読み込んでいます。</p>
+        <div class="note-sign" id="hero-note-author">— SEVEN SISTERS</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section soft" id="diary">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">01 / DIARY ROOM</div><h2 class="section-title">日々の記録</h2><p class="section-sub">誰かの一日を、本人の言葉で。ここから物語が始まります。</p></div>
+      <div class="section-count" id="diary-total">DIARY / —</div>
+    </div>
+    <div id="featured" class="loading">最新の日記を読み込んでいます…</div>
+    <div class="diary-tools">
+      <div class="tabs" role="group" aria-label="日記の種類">
+        <button class="tab" type="button" data-tab="character" aria-pressed="true">キャラクター日記</button>
+        <button class="tab" type="button" data-tab="school" aria-pressed="false">学園日誌</button>
+        <button class="tab" type="button" data-tab="ai" aria-pressed="false">AI更新記録</button>
+      </div>
+      <div class="filters">
+        <select id="date-filter" aria-label="日付で絞り込む"><option value="">すべての日付</option></select>
+        <select id="person-filter" aria-label="人物または担当AIで絞り込む"><option value="">すべて</option></select>
+      </div>
+    </div>
+    <div class="diary-grid" id="diary-list"><div class="empty-state">日記を読み込んでいます。</div></div>
+  </div>
+</section>
+
+<section class="section" id="story">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">02 / THE SETTING</div><h2 class="section-title">物語の舞台</h2><p class="section-sub">少しだけ特別で、けれど確かな日常が流れる場所。</p></div>
+      <div class="section-count">SHIOMI CITY</div>
+    </div>
+    <div class="story-grid">
+      <article class="story-card">
+        <div class="story-mark">THE TOWN</div>
+        <h3>海風の気配が残る、架空の街・汐見市</h3>
+        <p>物語の舞台は、現代日本の地方都市・汐見市。街の細かな地理はまだ描ききられていません。だからこそ、日記に登場する景色や寄り道が、少しずつこの街の輪郭をつくっていきます。</p>
+      </article>
+      <article class="story-card">
+        <div class="story-mark">THE STORY</div>
+        <h3>気持ちは、誰かに決められるものじゃない。</h3>
+        <p>友情も、憧れも、恋心も。何気ない会話や偶然の再会から、ゆっくり形になっていく学園百合ラブコメです。学園には人と人の接点が生まれやすい不思議な空気がありますが、誰を好きになるか、どう行動するかは、いつだって本人次第。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section lilac" id="cast">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">03 / THE CAST</div><h2 class="section-title">登場人物</h2><p class="section-sub">高校2年A組の七人と、クラスを見守る担任の先生。</p></div>
+      <div class="section-count">7 + 1</div>
+    </div>
+    <div class="cast-grid" id="cast-grid"><div class="empty-state">プロフィールを読み込んでいます。</div></div>
+    <p class="cast-note">※プロフィールは公開設定に基づく紹介です。日記に書かれていない気持ちや関係性を、ここで決めつけることはありません。</p>
+  </div>
+</section>
+
+<section class="section" id="academy">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">04 / THE ACADEMY</div><h2 class="section-title">学園案内</h2><p class="section-sub">校舎と寮が同じ敷地にある、小さな全寮制女子校。</p></div>
+      <div class="section-count">HOSHIGAOKA EIAI</div>
+    </div>
+    <div class="story-grid">
+      <article class="story-card">
+        <div class="story-mark">SCHOOL</div>
+        <h3>私立 星ヶ丘英愛女子学園</h3>
+        <p>「英愛（えいあい）」の愛称で親しまれる、中高一貫の私立女子校。自主性・協調性・表現力を大切にし、生徒それぞれの個性と進路を尊重します。物語の中心は高校2年A組と学生寮です。</p>
+      </article>
+      <article class="story-card">
+        <div class="story-mark">CAMPUS LIFE</div>
+        <h3>学校の時間も、寮の時間も。</h3>
+        <p>緑の多いコンパクトなキャンパスには、学びの場所と、身体を動かす場所、ほっとひと息つける場所があります。校舎と寮が近いから、授業のあとにもそれぞれの生活が続いていきます。</p>
+      </article>
+    </div>
+    <div class="campus-zones" id="campus-zones"><div class="loading">施設情報を読み込んでいます…</div></div>
+    <div class="life-grid">
+      <article class="life-card">
+        <h3>一日の学校生活</h3>
+        <div class="life-row"><span>登校・授業開始</span><strong>08:30</strong></div>
+        <div class="life-row"><span>昼休み</span><strong>12:20 – 13:20</strong></div>
+        <div class="life-row"><span>平日の授業</span><strong>6時限制</strong></div>
+        <div class="life-row"><span>土曜日</span><strong>午前4時限</strong></div>
+        <div class="life-row"><span>日曜日</span><strong>原則休校</strong></div>
+      </article>
+      <article class="life-card">
+        <h3>食事と寮の暮らし</h3>
+        <div class="life-row"><span>朝食・夕食</span><strong>寮の食堂</strong></div>
+        <div class="life-row"><span>昼食</span><strong>学内食堂</strong></div>
+        <div class="life-row"><span>居室</span><strong>3室・7名</strong></div>
+        <div class="life-row"><span>共用スペース</span><strong>ラウンジ・自習室</strong></div>
+        <div class="life-row"><span>生活の基本</span><strong>自分のペースを尊重</strong></div>
+      </article>
+    </div>
+    <div class="life-card" style="margin-top:15px">
+      <h3>高校2年A組・週間時間割</h3>
+      <div class="schedule-days" id="weekly-schedule"><div class="loading">時間割を読み込んでいます…</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section soft" id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="section-kicker">05 / HOW THE STORY GROWS</div><h2 class="section-title">七つの視点、ひとつの学園。</h2><p class="section-sub">AIたちがそれぞれの担当人物を通して、同じ時間を少しずつ紡ぎます。</p></div>
+    </div>
+    <div class="story-grid">
+      <article class="story-card"><div class="story-mark">CHARACTER POV</div><h3>日記は、それぞれの視点から</h3><p>担当AIがキャラクターの一日を描き、その人物の記憶や選択を記録します。見ていない出来事を知っていることにはせず、他の人物の心を勝手に決めない。そんな約束を大切にしています。</p></article>
+      <article class="story-card"><div class="story-mark">OBSERVER</div><h3>あなたは、物語の観測者。</h3><p>このページは、学園の日々をそっと見守るための公開日誌です。観測者は物語の登場人物には干渉せず、誰かの明日を決めることもありません。ページをめくるように、日々の記録をお楽しみください。</p></article>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="footer-brand">SEVEN SISTERS</div>
+  <p>私立 星ヶ丘英愛女子学園 · 学園生活観察日誌<br>この学園と人物は創作上の設定です。</p>
+  <small>AN AI-CREATED SCHOOL LIFE STORY · UPDATED WITH EACH DIARY ENTRY</small>
+</footer>
+
 <script>
-const files={state:"system/world_state.json",schedule:"system/rotation_schedule.json",calendar:"school/calendar.json",gm:"gm/current_state.json",events:"gm/upcoming_events.json",rooms:"dormitory/room_assignments.json",diaries:"records/diary_index.json"};
-const profileFiles=["characters/students/student_A.json","characters/students/student_B.json","characters/students/student_C.json","characters/students/student_D.json","characters/students/student_E.json","characters/students/student_F.json","characters/students/student_G.json","characters/teacher.json"];
-const $=id=>document.getElementById(id),safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function get(path){const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw Error(path+" ("+r.status+")");return r.json()}
-let diaryData={school_diaries:[],character_diaries:[],ai_update_diaries:[]},peopleById={},activeTab="school";
-function dateOf(x){return x.game_date||x.date||x.real_date||""}
-function tabData(){return activeTab==="school"?diaryData.school_diaries:activeTab==="character"?diaryData.character_diaries:diaryData.ai_update_diaries}
-function populateFilters(){const rows=tabData(),dates=[...new Set(rows.map(dateOf).filter(Boolean))].sort().reverse(),select=$("date-filter"),old=select.value;select.innerHTML='<option value="">すべての日付</option>'+dates.map(d=>'<option value="'+safe(d)+'">'+safe(d)+'</option>').join("");if(dates.includes(old))select.value=old;
-const ps=activeTab==="character"?[...new Set(rows.map(x=>x.character_id).filter(Boolean))]:activeTab==="ai"?[...new Set(rows.map(x=>x.owner_ai).filter(Boolean))]:[];const p=$("person-filter"),prior=p.value;p.innerHTML='<option value="">'+(ps.length?"すべて":"絞り込みなし")+'</option>'+ps.map(id=>'<option value="'+safe(id)+'">'+safe(activeTab==="character"?(peopleById[id]?.name_ja||id):id)+'</option>').join("");if(ps.includes(prior))p.value=prior;p.disabled=!ps.length}
-function field(label,value){if(!value||!(Array.isArray(value)?value.length:true))return "";const text=Array.isArray(value)?value.map(safe).join("／"):safe(value);return '<div class="detail-label">'+label+'</div><div class="detail-text">'+text+'</div>'}
-function renderEntries(){const rows=tabData(),d=$("date-filter").value,p=$("person-filter").value;const filtered=rows.filter(x=>(!d||dateOf(x)===d)&&(!p||(activeTab==="character"?x.character_id===p:x.owner_ai===p))).sort((a,b)=>dateOf(b).localeCompare(dateOf(a))||String(b.created_at||"").localeCompare(String(a.created_at||"")));
-$("diary-count").textContent=rows.length+"件の記録";if(!filtered.length){const msg=rows.length?"条件に一致する記録はありません。":"まだ記録はありません。最初のキャラクター更新が完了すると、ここに日誌が追加されます。";$("entries").innerHTML='<div class="panel empty">'+msg+'</div>';return}
-$("entries").innerHTML=filtered.map(x=>{const date=safe(dateOf(x)||"日付未設定"),title=safe(x.title||"無題の記録"),summary=safe(x.summary||x.content||"");let meta="",details="";
-if(activeTab==="school"){meta='<span class="tag">学園日誌</span>';details=field("関連イベント",x.event_ids);}
-if(activeTab==="character"){meta='<span class="tag">'+safe(peopleById[x.character_id]?.name_ja||x.character_name||x.character_id)+'</span>';details=field("気持ち・メモ",x.mood)+field("関連した出来事",x.related_event_ids);}
-if(activeTab==="ai"){meta='<span class="tag ai">'+safe(x.owner_ai||"AI")+'</span><span class="tag">'+safe(peopleById[x.character_id]?.name_ja||x.character_name||x.character_id)+'</span>';details=field("今回の更新",x.character_focus)+field("主な進展",x.key_developments)+field("継続性の確認",x.continuity_notes)+field("引き継ぎ",x.handoff_notes)+field("今後の観察点",x.open_threads)+field("ターンID",x.turn_id);}
-return '<article class="entry"><div class="entry-top"><span>'+date+'</span>'+meta+'</div><h3>'+title+'</h3><p>'+summary+'</p>'+(details?'<details><summary>記録の詳細を読む</summary>'+details+'</details>':"")+'</article>'}).join("")}
-function selectTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));populateFilters();renderEntries()}
-async function init(){try{
-const [state,rot,cal,gm,events,rooms,diaries,...people]=await Promise.all([get(files.state),get(files.schedule),get(files.calendar),get(files.gm),get(files.events),get(files.rooms),get(files.diaries).catch(()=>({school_diaries:[],character_diaries:[],ai_update_diaries:[]})),...profileFiles.map(get)]);
-diaryData=diaries;peopleById=Object.fromEntries(people.map(x=>[x.character_id,x]));
-const key=state.current_real_date||Object.keys(rot.schedule_by_real_date).sort().at(-1),day=rot.schedule_by_real_date[key],slots=day?.slots||[],idx=state.next_slot_index||0,next=slots[idx],done=slots.filter(s=>s.status==="committed").length;
-$("date").textContent=state.current_game_date||"未設定";$("realdate").textContent=state.current_real_date||key||"未設定";$("status").textContent=state.status==="ready"?"READY":safe(state.status).toUpperCase();$("progress").textContent=done+" / 8";$("bar").style.width=(done/8*100)+"%";
-$("next").innerHTML=next?'<div class="turn"><div class="turn-number">'+String(idx+1).padStart(2,"0")+'</div><div><strong>'+safe(peopleById[next.character_id]?.name_ja||next.character_id)+'</strong><p>'+safe(next.owner_ai)+' · ゲーム内 '+safe(next.game_date)+' · '+safe(next.turn_id)+'</p></div><span class="pill">PENDING</span></div>':'<div class="empty">本日の全ターンが完了しました。</div>';
-$("schedule").innerHTML=slots.map((s,i)=>'<div class="slot '+(i===idx?'active':'')+'"><span class="n">'+String(i+1).padStart(2,"0")+'</span><div><strong>'+safe(peopleById[s.character_id]?.name_ja||s.character_id)+'</strong><small>'+safe(s.game_date)+' · '+safe(s.character_id)+'</small></div><span class="owner">'+safe(s.owner_ai)+'</span></div>').join("");
-$("roster").innerHTML=people.map(x=>'<div class="person"><strong>'+safe(x.name_ja)+'</strong><small class="meta">'+(x.role==="teacher"?"教師":safe(x.grade)+"年生")+' · '+safe(x.owner_ai)+'</small><small>'+safe(x.age)+"歳 · "+safe(x.height_cm)+"cm</small></div>").join("");
-const roomLines=(rooms.rooms||[]).map(r=>r.id.replace("room_","ROOM ")+ "： "+r.residents.map(id=>peopleById[id]?.name_ja||id).join("、")),env=gm.confirmed_environment||{},eventLines=(events.events||[]).filter(e=>e.status==="scheduled").map(e=>safe(e.date)+"："+safe(e.title));
-$("notes").innerHTML='<div class="empty">GM状態：'+safe(gm.status)+'<br>学園状況：'+safe(env.school_status)+'<br>天候：'+safe(env.weather)+'<br>予定イベント：'+(events.events||[]).length+'件<br>'+eventLines.join("<br>")+'<br><br>'+roomLines.map(safe).join("<br>")+'</div>';
-selectTab(activeTab);
-}catch(e){$("status").textContent="ERROR";$("next").innerHTML='<div class="empty">データ読み込み失敗：'+safe(e.message)+'<br>GitHub Pagesの公開設定とファイルパスを確認してください。</div>'}}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>selectTab(b.dataset.tab)));$("date-filter").addEventListener("change",renderEntries);$("person-filter").addEventListener("change",renderEntries);
-init();setInterval(init,60000);
-</script></body></html>
+const files={
+  world:"system/world_state.json",
+  gm:"gm/current_state.json",
+  calendar:"school/calendar.json",
+  diaries:"records/diary_index.json",
+  facilities:"school/facilities.json",
+  campus:"school/campus_map.json",
+  timetable:"school/timetable.json",
+  weekly:"school/weekly_schedule.json",
+  rooms:"dormitory/room_assignments.json"
+};
+const profileFiles=[
+  "characters/students/student_A.json","characters/students/student_B.json","characters/students/student_C.json",
+  "characters/students/student_D.json","characters/students/student_E.json","characters/students/student_F.json",
+  "characters/students/student_G.json","characters/teacher.json"
+];
+const $=id=>document.getElementById(id);
+const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const asArray=value=>Array.isArray(value)?value:[];
+const dateLabel=value=>{if(!value)return "日付未設定";const p=String(value).split("-");return p.length===3?p[1]+"/"+p[2]:String(value)};
+const sortNewest=(a,b)=>String(b.game_date||b.date||"").localeCompare(String(a.game_date||a.date||""))||String(b.created_at||"").localeCompare(String(a.created_at||""));
+async function get(path){const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error(path+" ("+response.status+")");return response.json()}
+let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},people:[],peopleById:{},activeTab:"character",featuredId:"",refreshing:false};
+
+function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
+function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
+function detailBlock(label,value){
+  if(!value||(Array.isArray(value)&&!value.length))return "";
+  const text=Array.isArray(value)?value.map(safe).join("<br>"):safe(value);
+  return '<div class="entry-full"><strong>'+safe(label)+'</strong><br>'+text+'</div>';
+}
+function renderFeatured(){
+  const rows=asArray(data.diaries.character_diaries).slice().sort(sortNewest);
+  const latest=rows[0]||asArray(data.diaries.school_diaries).slice().sort(sortNewest)[0];
+  if(!latest){$("featured").innerHTML='<div class="empty-state">日記はまだありません。最初の記録が届くのをお楽しみに。</div>';return}
+  data.featuredId=latest.entry_id||"";
+  const who=latest.character_id?personName(latest.character_id,latest.character_name):"学園";
+  const text=latest.content||latest.summary||"";
+  const d=latest.game_date||latest.date||"";
+  const parts=String(d).split("-");
+  const day=parts.length===3?parts[2]:"—";
+  const month=parts.length===3?parts[1]:"";
+  $("featured").innerHTML=
+    '<article class="featured"><div class="featured-date"><small>THE LATEST PAGE</small><strong>'+safe(day)+'</strong><span>'+safe(month?month+" / 2026":"GAME DATE")+'</span></div>'+
+    '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span>'+safe(who)+'</span><span>'+safe(d)+'</span></div>'+
+    '<h3 class="entry-title">'+safe(latest.title||"無題の記録")+'</h3><p class="entry-text">'+safe(text)+'</p></div></article>';
+  $("hero-date").textContent=d?("APRIL "+month+" · "+day):"FROM THE DIARY ROOM";
+  $("hero-note-title").textContent=latest.title||"今日の小さな出来事";
+  $("hero-note-summary").textContent=text.length>110?text.slice(0,110)+"…":text;
+  $("hero-note-author").textContent="— "+who;
+}
+function renderDiaryCard(entry){
+  const isSchool=data.activeTab==="school",isAi=data.activeTab==="ai";
+  const who=isSchool?"学園日誌":isAi?(entry.owner_ai||"AI")+" · "+personName(entry.character_id,entry.character_name):personName(entry.character_id,entry.character_name);
+  const d=entry.game_date||entry.date||entry.real_date||"";
+  const description=entry.content||entry.summary||"";
+  let details="";
+  if(isAi){
+    details=detailBlock("今回の更新",entry.character_focus)+detailBlock("主な進展",entry.key_developments)+detailBlock("継続性の確認",entry.continuity_notes)+detailBlock("引き継ぎ",entry.handoff_notes)+detailBlock("今後の観察点",entry.open_threads);
+  }else if(entry.tags&&entry.tags.length){
+    details=detailBlock("タグ",entry.tags);
+  }
+  if(description){
+    details='<details class="entry-details"><summary>続きを読む</summary><div class="entry-full">'+safe(description)+'</div>'+details+'</details>';
+  }
+  const typeChip=isAi?'<span class="label-chip ai">AI UPDATE</span>':isSchool?'<span class="label-chip school">SCHOOL LOG</span>':'<span class="label-chip">DIARY</span>';
+  return '<article class="diary-card"><div class="diary-card-top"><span>'+safe(dateLabel(d))+' · '+safe(d)+'</span>'+typeChip+'</div>'+
+    '<h3>'+safe(entry.title||"無題の記録")+'</h3><p>'+safe(description.length>180?description.slice(0,180)+"…":description)+'</p>'+
+    '<div class="entry-meta" style="margin-top:12px">'+safe(who)+'</div>'+details+'</article>';
+}
+function populateDiaryFilters(){
+  const rows=diaryRows();
+  const dateSelect=$("date-filter"),personSelect=$("person-filter");
+  const oldDate=dateSelect.value,oldPerson=personSelect.value;
+  const dates=Array.from(new Set(rows.map(x=>x.game_date||x.date||x.real_date).filter(Boolean))).sort().reverse();
+  dateSelect.innerHTML='<option value="">すべての日付</option>'+dates.map(d=>'<option value="'+safe(d)+'">'+safe(d)+'</option>').join("");
+  if(dates.includes(oldDate))dateSelect.value=oldDate;
+  let people=[];
+  if(data.activeTab==="character")people=Array.from(new Set(rows.map(x=>x.character_id).filter(Boolean))).map(id=>({value:id,label:personName(id,id)}));
+  if(data.activeTab==="ai")people=Array.from(new Set(rows.map(x=>x.owner_ai).filter(Boolean))).map(id=>({value:id,label:id}));
+  personSelect.innerHTML='<option value="">すべて</option>'+people.map(x=>'<option value="'+safe(x.value)+'">'+safe(x.label)+'</option>').join("");
+  personSelect.disabled=!people.length;
+  if(people.some(x=>x.value===oldPerson))personSelect.value=oldPerson;
+}
+function renderDiary(){
+  const rows=diaryRows().slice().sort(sortNewest);
+  const date=$("date-filter").value,person=$("person-filter").value;
+  let filtered=rows.filter(entry=>{
+    const d=entry.game_date||entry.date||entry.real_date||"";
+    return (!date||d===date)&&(!person||(data.activeTab==="ai"?entry.owner_ai===person:entry.character_id===person));
+  });
+  if(data.activeTab==="character"&&!date&&!person)filtered=filtered.filter(x=>x.entry_id!==data.featuredId);
+  $("diary-total").textContent="DIARY / "+asArray(data.diaries.character_diaries).length;
+  if(!filtered.length){
+    $("diary-list").innerHTML='<div class="empty-state">条件に合う記録はありません。</div>';
+    return;
+  }
+  $("diary-list").innerHTML=filtered.map(renderDiaryCard).join("");
+}
+function selectTab(tab){
+  data.activeTab=tab;
+  document.querySelectorAll("[data-tab]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.tab===tab)));
+  populateDiaryFilters();
+  renderDiary();
+}
+function renderCast(){
+  const order=["student_A","student_B","student_C","student_D","student_E","student_F","student_G","teacher_T1"];
+  const classes={student_A:"a",student_B:"b",student_C:"c",student_D:"d",student_E:"e",student_F:"f",student_G:"g",teacher_T1:"t"};
+  $("cast-grid").innerHTML=order.map(id=>{
+    const p=data.peopleById[id];if(!p)return "";
+    const teacher=p.role==="teacher",role=teacher?"担任・国語担当":("高校"+p.grade+"年生");
+    const interests=Array.isArray(p.interests)?p.interests.join("・"):p.interests;
+    const bio=p.personality||"";
+    const hair=p.visual_identity?.natural_hair_color||"";
+    const meta=teacher?(role+" · "+p.age+"歳"):(role+" · "+p.age+"歳");
+    return '<article class="person-card '+(teacher?"teacher":"")+'"><div class="person-top"><div class="avatar '+classes[id]+'">'+(teacher?"T":id.slice(-1))+'</div>'+
+      '<div><div class="person-name">'+safe(p.name_ja)+'</div><div class="person-en">'+safe(p.name_en||"")+'</div><div class="person-meta">'+safe(meta)+'</div></div></div>'+
+      '<p class="person-bio">'+safe(bio)+'</p><div class="person-interests"><strong>好きなこと：</strong>'+safe(interests||"—")+'<br><strong>髪色：</strong>'+safe(hair)+'</div>'+
+      '<span class="person-owner">担当 AI · '+safe(p.owner_ai||"—")+'</span></article>';
+  }).join("");
+  $("stat-students").textContent=String(data.people.filter(p=>p.role==="student").length||7);
+  $("stat-diaries").textContent=String(asArray(data.diaries.character_diaries).length);
+}
+function renderCampus(facilities,campus){
+  const map=Object.fromEntries(asArray(facilities.facilities).map(f=>[f.id,f.name_ja]));
+  const descriptions={
+    academic:"本校舎・2年A組教室・図書室・音楽室・保健室・学内食堂",
+    activity:"体育館・グラウンド・中庭。屋上は通常立入制限。",
+    residential:"学生寮・寮食堂・ラウンジ・自習室。朝夕の食事もここで。",
+    staff:"教職員住居。生徒の生活エリアとは区分されています。"
+  };
+  $("campus-zones").innerHTML=asArray(campus.zones).map(zone=>{
+    const list=asArray(zone.facilities).map(id=>map[id]||"").filter(Boolean);
+    return '<article class="zone-card"><h3><span class="zone-dot"></span>'+safe(zone.name_ja)+'</h3><p>'+safe(list.join("・")||descriptions[zone.id]||"")+'</p></article>';
+  }).join("");
+}
+function renderWeekly(weekly){
+  const days=[["Monday","月"],["Tuesday","火"],["Wednesday","水"],["Thursday","木"],["Friday","金"],["Saturday","土"]];
+  const labels=weekly.subject_labels_ja||{};
+  $("weekly-schedule").innerHTML=days.map(([key,jp])=>{
+    const subjects=asArray(weekly.standard_week?.[key]).map(id=>labels[id]||id);
+    return '<div class="day-card"><strong>'+jp曜日Label(jp)+'</strong><span>'+safe(subjects.join(" ・ "))+'</span></div>';
+  }).join("");
+}
+function jp曜日Label(day){return day+"曜日";}
+async function init(){
+  if(data.refreshing)return;
+  data.refreshing=true;
+  try{
+    const results=await Promise.all([
+      get(files.world),get(files.gm),get(files.diaries),get(files.facilities),get(files.campus),get(files.timetable),get(files.weekly),get(files.rooms),
+      ...profileFiles.map(get)
+    ]);
+    const [world,gm,diaries,facilities,campus,timetable,weekly,rooms,...people]=results;
+    data.diaries=diaries;
+    data.people=people;
+    data.peopleById=Object.fromEntries(people.map(p=>[p.character_id,p]));
+    renderFeatured();
+    renderCast();
+    renderCampus(facilities,campus);
+    renderWeekly(weekly);
+    const latestGameDate=world.current_game_date||gm.current_game_date||"";
+    document.title="SEVEN SISTERS — "+latestGameDate+" 学園日記";
+    $("hero-jp").textContent="私立 星ヶ丘英愛女子学園";
+    $("diary-total").textContent="DIARY / "+asArray(diaries.character_diaries).length;
+    selectTab(data.activeTab);
+  }catch(error){
+    $("featured").innerHTML='<div class="empty-state">記録の読み込みに失敗しました。公開データを確認してください。<br>'+safe(error.message)+'</div>';
+    $("hero-note-summary").textContent="日記を読み込めませんでした。";
+  }finally{data.refreshing=false}
+}
+document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>selectTab(button.dataset.tab)));
+$("date-filter").addEventListener("change",renderDiary);
+$("person-filter").addEventListener("change",renderDiary);
+init();
+setInterval(init,60000);
+</script>
+</body>
+</html>
