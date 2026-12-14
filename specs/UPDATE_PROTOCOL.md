@@ -1,10 +1,17 @@
 # UPDATE PROTOCOL
 
-## 1. Read
-最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、公開状態を読む。
+## 0. Date model
+- real_dateは現実世界の処理日。8枠をまとめるスケジュールキー。
+- game_dateは物語内の日付。1つのslotはゲーム内の1日だけを担当する。
+- 1現実日につき8枠、ゲーム内8日を進める。slot 01〜08の日付は連続する。
+- ターンIDはREAL_DATE:slot-NN。各slotにreal_dateとgame_dateを両方記録する。
+- ゲーム内日付は検証済みコミット成功後にのみ次slotの日付へ進む。失敗時は同じturn_idとgame_dateを維持する。
 
-## 2. Validate turn
-ターンID、担当者、ゲーム内日付、未確定状態を確認する。既に確定済みなら重複実行しない。
+## 1. Read
+最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、関係性、GM状態、学園設定を読む。
+
+## 2. Validate turn and GM preflight
+現在のreal_date、game_date、slot、担当者、未確定状態を確認する。ChatGPTは担当キャラクター更新前にGM preflightを行い、曜日、授業、時間割、天候、施設、行事、継続イベントを確認する。Muse/Grokは確定済みGM設定を使い、共有設定を独自に確定しない。
 
 ## 3. Reconstruct past (optional)
 前回担当日以降などの未記録期間について、自然で矛盾しない日常を追加できる。必須ではない。
@@ -13,29 +20,25 @@
 授業・休日・場所・既存イベント・目撃者・知識境界・他キャラ記録を確認する。矛盾があれば修正または破棄する。
 
 ## 5. Current-day action
-現在の日付の行動を作成する。担当キャラクターの内面と意思決定を更新する。
+現在のgame_dateの行動を作成する。担当キャラクターの行動・発言・内面・意思決定を更新する。他キャラクターの内面や重大な選択を代行しない。
 
-## 6. Record
-学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。
+## 6. Record and continuity check
+学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
 
-## 7. Validate whole change
-JSON構文、ID、日付、担当権限、重複、時系列、関係性の根拠、記録参照を検証する。基本検証は `node scripts/validate.js` で実行する。
+## 7. Daily GM review
+slot 08の後処理で、そのreal_dateに属する8ゲーム日をレビューする。カレンダー、長期イベント、未回収の伏線、次の8ゲーム日分の環境計画を更新する。これは追加ターンではない。
 
-## 8. Atomic commit
-検証成功後、今回のターンに属する全ファイル、`system/update_history.json`、`system/world_state.json` を**1つのGitコミット**に含める。Git Data APIを使う場合は次の順で行う。
+## 8. Validate whole change
+JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関係性の根拠、記録参照を検証する。基本検証はnode scripts/validate.jsで実行する。
 
-1. mainの現在のrefとhead SHAを取得する。
-2. 変更ファイルのblobを作成し、既存treeを基に新しいtreeを作成する。
-3. そのtreeを指す単一commitを作成する。
-4. refを更新し、期待head SHAが一致する場合のみ成功とする。
+## 9. Atomic commit
+検証成功後、今回のターンに属する全ファイル、system/update_history.json、system/world_state.json、必要なGM状態を1つのGitコミットに含める。Git Data APIでmain ref取得→blob作成→tree作成→commit作成→期待head SHA付きref更新の順で行う。複数ファイルを個別コミットして途中状態を露出させない。コミット成功後にのみ次slotへ進む。
 
-複数ファイルをContents APIで個別コミットして、途中状態をmainへ露出させてはならない。コミット成功後にのみ日付・slotを進める。競合時は最新mainから再構築し、force pushは禁止。
-
-## 9. Deployment gate
-- Grokのターン：データコミットと完了報告で終了。デプロイ、Pages公開、公開状態ファイルの変更は禁止。
-- ChatGPTまたはMuseのターン：自分のデータコミット後にmain全体を再検証する。デプロイ先が有効で、保留中のコミットがある場合に限り、Grokを含む全ての検証済みコミットをまとめてデプロイする。
-- デプロイ失敗はデータコミットのロールバック理由にしない。データはmainに保持し、公開状態は未反映のまま再試行する。
-- 現在はプレイ可能なWebフロントエンド／デプロイ先が未設定のため、デプロイ操作は無効。将来の公開設定時にこのゲートを有効化する。
+## 10. Deployment gate
+- Grokのターン：データ検証・コミット・完了報告で終了。デプロイ、Pages公開、公開状態ファイルの変更は禁止。
+- ChatGPTまたはMuseのターン：自分のデータコミット後にmain全体を再検証する。デプロイ先が有効で、保留中の変更がある場合に限り、Grokを含む全検証済みコミットをまとめてデプロイする。
+- デプロイ失敗はデータコミットのロールバック理由にしない。
+- Publicリポジトリへのコミットは直ちに公開される。Webデプロイ延期はGitHub上のデータを隠すものではない。
 
 ## Failure
-検証・コミットに失敗した場合はゲーム内日付を進めない。同じturn_idを維持し、最新mainを取得して安全に再試行する。途中生成の未確定ファイルを正史として扱わない。
+検証・コミットに失敗した場合はゲーム内日付・slotを進めない。同じturn_idを維持し、最新mainから安全に再試行する。
