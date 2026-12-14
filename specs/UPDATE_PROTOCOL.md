@@ -6,6 +6,7 @@
 - 1現実日につき8枠、ゲーム内8日を進める。slot 01〜08の日付は連続する。
 - ターンIDはREAL_DATE:slot-NN。各slotにreal_dateとgame_dateを両方記録する。
 - ゲーム内日付は検証済みコミット成功後にのみ次slotの日付へ進む。失敗時は同じturn_idとgame_dateを維持する。
+- 次のreal_date用スケジュールを作る際は、直前スケジュールのlast_game_dateの翌日をfirst_game_dateに指定する。real_dateをgame_dateの代用にしてはならない。
 
 ## 1. Read
 最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、関係性、GM状態、学園設定を読む。
@@ -26,7 +27,7 @@
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
 
 ## 7. Daily GM review
-slot 08の後処理で、そのreal_dateに属する8ゲーム日をレビューする。カレンダー、長期イベント、未回収の伏線、次の8ゲーム日分の環境計画を更新する。これは追加ターンではない。
+slot 08のコミット完了後、ChatGPT GMが8ゲーム日分をレビューする。slot 08の担当AIが誰でも、これはChatGPTによるGM後処理であり、キャラクター更新ターン・第9ターンではない。追加の日付進行は行わない。Grokは自分のコミット後に終了し、GMレビューを行わない。
 
 ## 8. Validate whole change
 JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関係性の根拠、記録参照を検証する。基本検証はnode scripts/validate.jsで実行する。
