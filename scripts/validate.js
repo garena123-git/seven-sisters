@@ -56,7 +56,7 @@ if(privateMessages){
   check(ids.has(msg.sender_id),"プライベート連絡の送信者が不明です: "+msg.sender_id);
   check(ids.has(msg.recipient_id),"プライベート連絡の宛先が不明です: "+msg.recipient_id);
   check(msg.sender_id!==msg.recipient_id,"自分宛てのプライベート連絡は禁止です: "+msg.message_id);
-  check(typeof msg.game_date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(msg.game_date),"プライベート連絡のgame_dateが不正です: "+msg.message_id);
+  check(typeof msg.game_date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(msg.game_date),"プライベート連絡のgame_dateが不正です: "+msg.message_id);
   check(typeof msg.turn_id==="string"&&msg.turn_id.length>0,"プライベート連絡のturn_idがありません: "+msg.message_id);
   check(typeof msg.body==="string"&&msg.body.trim().length>0,"プライベート連絡の本文が空です: "+msg.message_id);
  }

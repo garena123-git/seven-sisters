@@ -4,5 +4,5 @@
   "turn_id": "2026-12-15:slot-02",
   "game_date": "2026-04-10",
   "requested_at": "2026-12-15",
-  "note": "Deploy the validated SEVEN SISTERS update after Sumire's character turn, including all validated main commits since the previous deployment."
+  "note": "Deploy the validated SEVEN SISTERS update after Sumire's character turn, including all validated main commits since the previous deployment. Includes a fix to the private-message date regex in scripts/validate.js (double-escaped \\d rejected every valid game_date)."
 }
