@@ -42,3 +42,8 @@ school/school_profile.jsonは学園の基本設定、school/campus_map.jsonは�
 Grokはデータコミットまでで終了し、デプロイ要求ファイルを変更しない。ChatGPT/Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合は、同じ原子的コミット内で system/deploy_request.json を今回のturn_id・担当AI・game_dateに更新する。これを受けてGitHub Actionsが全検証済みmainをGitHub Pagesへ公開する。
 Publicリポジトリへのコミットは直ちに公開される。APIキー、アクセストークン、個人情報、認証情報をコミットしない。
 force pushは禁止。競合時は最新mainから再構築する。検証またはコミットに失敗した場合は日付・slotを進めない。
+
+
+## 日記・AI更新日誌
+records/diary_index.jsonはObserver Consoleの記録室が読む公開用インデックスである。各更新で、担当AIはai_update_diariesに今回の更新メタ日誌を必ず1件追記する。記録にはreal_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを含める。これは作中の記録ではなく、キャラクターの知識に含めない。内部の逐語的な思考過程ではなく、実施内容・判断結果の要約・継続性・引継ぎを記す。
+学園日誌はschool_diaries、個人日記はcharacter_diariesに追加する。個人日記は担当AIのみが作成・更新できる。すべての配列は追記専用とし、既存エントリーを上書き・削除しない。今回のAI更新日誌も、キャラクター更新・状態・更新履歴と同じ原子的コミットに含める。
