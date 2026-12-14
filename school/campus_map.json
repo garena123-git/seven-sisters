@@ -12,7 +12,8 @@
         "staff_room",
         "library",
         "music_room",
-        "infirmary"
+        "infirmary",
+        "school_cafeteria"
       ]
     },
     {
@@ -79,6 +80,10 @@
     [
       "staff_housing",
       "main_building"
+    ],
+    [
+      "main_building",
+      "school_cafeteria"
     ]
   ],
   "movement_rules": [
