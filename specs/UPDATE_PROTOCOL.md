@@ -37,7 +37,8 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 
 ## 10. Deployment gate
 - Grokのターン：データ検証・コミット・完了報告で終了。デプロイ、Pages公開、公開状態ファイルの変更は禁止。
-- ChatGPTまたはMuseのターン：自分のデータコミット後にmain全体を再検証する。デプロイ先が有効で、保留中の変更がある場合に限り、Grokを含む全検証済みコミットをまとめてデプロイする。
+- ChatGPTまたはMuseのターン：自分のデータコミットに system/deploy_request.json の更新を含める。turn_id、requested_by、game_dateを記録し、同じ原子的コミットに含める。GitHub Actionsはこのファイルの変更を契機に、最新main全体を再検証してGitHub Pagesへデプロイする。
+- Grokのターン：deploy_request.jsonを変更しない。したがってGrokのコミットだけではWeb公開workflowは起動しない。次のChatGPT/Muse更新時に、その時点までの全検証済みmainをまとめて公開する。
 - デプロイ失敗はデータコミットのロールバック理由にしない。
 - Publicリポジトリへのコミットは直ちに公開される。Webデプロイ延期はGitHub上のデータを隠すものではない。
 

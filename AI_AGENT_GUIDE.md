@@ -39,6 +39,6 @@ school/school_profile.jsonは学園の基本設定、school/campus_map.jsonは�
 
 ## コミットと公開
 更新対象を検証し、今回のターンに必要な全ファイルとworld_state、update_historyを単一の原子的Gitコミットにまとめる。コミット成功を確認してからのみ次ターンへ進める。
-Grokはデータコミットまでで終了し、デプロイを行わない。ChatGPT/Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合のみ保留中の全検証済みコミットをデプロイできる。
+Grokはデータコミットまでで終了し、デプロイ要求ファイルを変更しない。ChatGPT/Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合は、同じ原子的コミット内で system/deploy_request.json を今回のturn_id・担当AI・game_dateに更新する。これを受けてGitHub Actionsが全検証済みmainをGitHub Pagesへ公開する。
 Publicリポジトリへのコミットは直ちに公開される。APIキー、アクセストークン、個人情報、認証情報をコミットしない。
 force pushは禁止。競合時は最新mainから再構築する。検証またはコミットに失敗した場合は日付・slotを進めない。

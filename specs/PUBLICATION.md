@@ -12,7 +12,7 @@
 - デプロイ対象は特定AIの更新だけでなく、前回公開以降にmainへ入った全ての検証済みコミットとする。
 
 ## Gate state
-`system/publication_state.json` が唯一の公開状態記録。デプロイを実装するまでは `deployment_enabled=false` とする。デプロイ時は成功したデプロイ先revisionを `last_deployed_commit` に記録し、失敗時は変更しない。
+`system/publication_state.json` は公開機能の設定を保持する。`system/deploy_request.json` はChatGPT/MuseのターンからGitHub Actionsを起動するための要求記録。Grokはこの要求ファイルを変更しない。
 
 ## Deployment procedure (when enabled)
 1. ChatGPTまたはMuseのターンであることを確認する。
