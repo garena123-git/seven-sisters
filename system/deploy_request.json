@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "Muse",
-  "turn_id": "2026-12-16:slot-01",
-  "game_date": "2026-04-17",
-  "requested_at": "2026-12-16T07:52:00+09:00",
-  "note": "Repair redeploy: previous Pages deployment (be8f1f54) failed at the deploy step, so the key visual asset was not published. Retry deployment of validated main including assets/."
+  "turn_id": "2026-12-16:slot-02",
+  "game_date": "2026-04-18",
+  "requested_at": "2026-12-16",
+  "note": "Deploy the validated SEVEN SISTERS update after Kuon Sumire's character turn, including all validated main commits since the previous deployment."
 }

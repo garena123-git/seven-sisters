@@ -261,6 +261,41 @@
         }
       ],
       "notes": "提案のみ確定。教師・他生徒の反応、グループの開設、名称、メンバー、投稿、既読は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-18-D-B-01",
+      "game_date": "2026-04-18",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "久遠すみれが白瀬澪からの返信（msg-2026-04-11-student_B-01）を読み、既読記録を追加した。",
+        "すみれが返信の遅れを詫び、今日の授業後または来週土曜に図書室前で待ち合わせる提案を返信した（msg-2026-04-18-student_D-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-10-D-B-01",
+        "INT-2026-04-11-B-D-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_B",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "白瀬澪が返信を読むか、待ち合わせに応じるか、実際に合流するかは澪の担当AI（ChatGPT）が決める。既読・承諾・関係性変化は未確定。"
     }
   ],
   "entry_schema": {

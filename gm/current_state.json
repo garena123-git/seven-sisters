@@ -1,11 +1,11 @@
 {
   "status": "ready",
   "current_real_date": "2026-12-16",
-  "current_game_date": "2026-04-18",
-  "next_slot_index": 1,
-  "current_turn_id": "2026-12-16:slot-02",
-  "last_committed_turn_id": "2026-12-16:slot-01",
-  "gm_phase": "awaiting_next_slot",
+  "current_game_date": "2026-04-19",
+  "next_slot_index": 2,
+  "current_turn_id": "2026-12-16:slot-03",
+  "last_committed_turn_id": "2026-12-16:slot-02",
+  "gm_phase": "awaiting_gm_preflight",
   "confirmed_environment": {
     "game_date": "2026-04-18",
     "weekday": "土曜日",
@@ -50,7 +50,8 @@
     "次のreal_dateは2026-12-16、次のgame_dateは2026-04-17。次回slot-01の環境preflight待ち。",
     "2026-04-17（金）のGM preflightを実施。通常授業日として金曜日の時間割（地理歴史・公民、理科、英語、数学、国語、音楽）を確認。天候は薄雲と晴れ間のある穏やかな春の日、弱い風、降雨なしと確定。",
     "slot-01（2026-04-17）の桜庭乃々花の更新を確定。千紗からの前日の質問に回答し、放課後のクラス連絡方法相談で共有手段を提案。グループ開設や他者の反応は未確定。関係性数値の変更なし。",
-    "slot-01後のcontinuity checkを実施。曜日・時間割・所在・交流記録・知識境界・日誌を照合。次slot-02（2026-04-18）は土曜午前4時限、12:20授業終了として引き継ぐ。"
+    "slot-01後のcontinuity checkを実施。曜日・時間割・所在・交流記録・知識境界・日誌を照合。次slot-02（2026-04-18）は土曜午前4時限、12:20授業終了として引き継ぐ。",
+    "slot-02（2026-04-18）のすみれの更新を確定。澪からの紅茶の待ち合わせ提案への返信に気づき、詫びと改めての提案を返信（INT-2026-04-18-D-B-01、返答待ち）。関係性変化なし。次slot-03（2026-04-19）は白瀬澪の担当として準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。"
   ],
   "pending_corrections": []
 }

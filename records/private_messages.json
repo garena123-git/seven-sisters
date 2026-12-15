@@ -41,6 +41,15 @@
       "turn_id": "2026-12-15:slot-07",
       "reply_to_message_id": "msg-2026-04-14-student_C-01",
       "body": "いいよ、撮って！ 放課後に素振りしてるから、都合のいい日に声かけて。へなちょこな姿は見せられないから、こっちも本気でいくね"
+    },
+    {
+      "message_id": "msg-2026-04-18-student_D-01",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-04-18",
+      "turn_id": "2026-12-16:slot-02",
+      "reply_to_message_id": "msg-2026-04-11-student_B-01",
+      "body": "返信が遅れてしまってごめんなさい。図書室前、ぜひ。もしよければ今日の授業後に、都合が悪ければ来週の土曜でも大丈夫です"
     }
   ],
   "read_receipts": [
@@ -59,6 +68,14 @@
       "game_date": "2026-04-15",
       "read_at": "2026-04-15",
       "turn_id": "2026-12-15:slot-07"
+    },
+    {
+      "receipt_id": "receipt-2026-04-18-student_D-01",
+      "message_id": "msg-2026-04-11-student_B-01",
+      "reader_id": "student_D",
+      "game_date": "2026-04-18",
+      "read_at": "2026-04-18",
+      "turn_id": "2026-12-16:slot-02"
     }
   ]
 }
