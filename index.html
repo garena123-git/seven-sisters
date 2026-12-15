@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .secondary-link{font-size:12px;color:#817889;padding:10px 7px}
 .hero-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:25px}
 .hero-tags span{font-size:9px;letter-spacing:.1em;padding:5px 10px;border:1px solid #e8d9dc;border-radius:999px;color:#8a7380;background:#ffffff80}
-.hero-art{position:relative;min-height:340px;display:grid;place-items:center}
+.hero-art{position:relative;min-height:0;display:block}.hero-key-visual{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;box-shadow:0 22px 55px #806b7930;border:1px solid #f0e4e3}
 .orbit{position:absolute;width:290px;height:290px;border:1px dashed #d9cbdc;border-radius:50%;transform:rotate(-18deg)}
 .orbit:before,.orbit:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#e3a6b5;box-shadow:0 0 0 7px #e3a6b51c}
 .orbit:before{top:29px;left:36px}.orbit:after{right:20px;bottom:63px;background:#a9a0cd;box-shadow:0 0 0 7px #a9a0cd20}
@@ -150,7 +150,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .footer small{display:block;margin-top:17px;font-size:9px;letter-spacing:.1em;color:#aaa0a8}
 .loading{font-size:12px;color:#9a8e9a;padding:18px}
 @media(max-width:800px){
-  .hero-grid{grid-template-columns:1fr .8fr;gap:15px}.hero-art{min-height:290px}.orbit{width:240px;height:240px}
+  .hero-grid{grid-template-columns:1fr .8fr;gap:15px}.hero-art{min-height:0}.orbit{width:240px;height:240px}
   .cast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .person-card.teacher{grid-column:span 2}
 }
@@ -161,7 +161,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
   .wrap{width:min(100% - 28px,var(--max))}
   .hero{padding:34px 0 28px}
   .hero-grid{grid-template-columns:1fr;gap:12px}
-  .hero-art{min-height:240px;margin-top:8px}
+  .hero-art{min-height:0;margin-top:8px}
   .orbit{width:220px;height:220px}
   .hero-note{width:min(88%,340px);padding:20px}
   .hero-stats{gap:17px;margin-top:22px}
@@ -275,16 +275,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
         <div class="hero-stat"><strong id="stat-diaries">—</strong><small>DIARY ENTRIES</small></div>
       </div>
     </div>
-    <div class="hero-art" aria-label="最新の日記">
-      <div class="orbit" aria-hidden="true"></div>
-      <article class="hero-note">
-        <div class="note-top"><span>FROM THE DIARY ROOM</span><span class="note-heart">♡</span></div>
-        <div class="note-rule"></div>
-        <div class="note-date" id="hero-date">SPRING, 2026</div>
-        <h2 class="note-title" id="hero-note-title">今日の小さな出来事を、ここに。</h2>
-        <p class="note-summary" id="hero-note-summary">日記を読み込んでいます。</p>
-        <div class="note-sign" id="hero-note-author">— SEVEN SISTERS</div>
-      </article>
+    <div class="hero-art">
+      <img class="hero-key-visual" src="assets/key-visuals/seven_sisters_key_visual_v1.webp" alt="桜咲く英愛女子学園に集まる7人の生徒たち">
     </div>
   </div>
 </section>
