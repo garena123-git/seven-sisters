@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "purpose": "共同シーンの参加者が自分の担当slotで記録する非公開の内面返信。作中のメッセージや日記閲覧を意味しない。",
+  "visibility_policy": "author_and_observer",
+  "entries": [],
+  "rules": [
+    "entriesはappend-only。既存entryの削除・上書きをしない。",
+    "返信は返信者本人の担当AIだけが作成し、本人自身の内面だけを記録する。",
+    "reply_to_entry_idは共同シーン主催者の個人日記entryを参照する。",
+    "related_interaction_idは返信者と日記主催者の双方が参加した共同シーンのinteraction_log event_idを参照する。",
+    "返信は作中のメッセージではなく、返信者が相手の日記を読んだことも意味しない。",
+    "作中で閲覧できるのは返信者本人のみ。オブザーバーは観察記録として閲覧できる。他キャラクター担当AIは本文をキャラクターの知識・記憶・判断に利用しない。",
+    "リポジトリとObserver ConsoleはPublicであるため、visibilityは物語・AI運用上の論理的な境界であり、現実のアクセス制御ではない。"
+  ]
+}

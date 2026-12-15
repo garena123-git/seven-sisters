@@ -71,6 +71,38 @@ if(privateMessages){
   check(typeof receipt.game_date==="string"&&typeof receipt.turn_id==="string","既読記録に日付またはturn_idがありません。");
  }
 }
+const privateDiaryReplies=docs.get("records/private_diary_replies.json");
+if(privateDiaryReplies){
+ check(privateDiaryReplies.schema_version==="1.0","private_diary_replies.schema_versionが不正です。");
+ check(privateDiaryReplies.visibility_policy==="author_and_observer","private_diary_replies.visibility_policyが不正です。");
+ check(Array.isArray(privateDiaryReplies.entries),"private_diary_replies.entriesは配列である必要があります。");
+ const profileById=new Map(profiles.map(p=>[p.character_id,p]));
+ const diaryIndex=docs.get("records/diary_index.json")||{};
+ const diaryById=new Map((diaryIndex.character_diaries||[]).map(d=>[d.entry_id,d]));
+ const interactionLog=docs.get("records/interaction_log.json")||{};
+ const interactionById=new Map((interactionLog.entries||[]).map(e=>[e.event_id,e]));
+ const replyIds=new Set();
+ for(const reply of privateDiaryReplies.entries||[]){
+  check(typeof reply.reply_id==="string"&&reply.reply_id.length>0&&!replyIds.has(reply.reply_id),"非公開内面返信IDがないか重複しています。");
+  if(reply.reply_id)replyIds.add(reply.reply_id);
+  const author=profileById.get(reply.author_character_id);
+  check(!!author,"非公開内面返信の記録者が不明です: "+reply.author_character_id);
+  if(author)check(author.owner_ai===reply.owner_ai,"非公開内面返信のowner_aiがプロフィールと一致しません: "+reply.reply_id);
+  check(reply.visibility==="author_and_observer","非公開内面返信のvisibilityはauthor_and_observerに固定してください: "+reply.reply_id);
+  check(typeof reply.game_date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(reply.game_date),"非公開内面返信のgame_dateが不正です: "+reply.reply_id);
+  check(typeof reply.recorded_at==="string"&&typeof reply.turn_id==="string","非公開内面返信にrecorded_atまたはturn_idがありません: "+reply.reply_id);
+  check(typeof reply.content==="string"&&reply.content.trim().length>0,"非公開内面返信の本文が空です: "+reply.reply_id);
+  const target=diaryById.get(reply.reply_to_entry_id);
+  check(!!target,"非公開内面返信が存在しない個人日記entryを参照しています: "+reply.reply_id);
+  if(target)check(target.character_id!==reply.author_character_id,"非公開内面返信の記録者と日記主催者は別キャラクターである必要があります: "+reply.reply_id);
+  const interaction=interactionById.get(reply.related_interaction_id);
+  check(!!interaction,"非公開内面返信が存在しない共同シーンを参照しています: "+reply.reply_id);
+  if(interaction&&target){
+   const participants=interaction.participant_character_ids||[];
+   check(participants.includes(reply.author_character_id)&&participants.includes(target.character_id),"非公開内面返信の記録者と日記主催者が共同シーン参加者に含まれていません: "+reply.reply_id);
+  }
+ }
+}
 const history=docs.get("system/update_history.json");
 if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){const ids=[...history.committed_turns,...history.skipped_turns].map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}

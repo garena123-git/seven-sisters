@@ -24,7 +24,7 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 授業・休日・場所・既存イベント・目撃者・知識境界・他キャラ記録を確認する。矛盾があれば修正または破棄する。
 
 ## 5. Current-day action
-現在のgame_dateの行動を作成する。担当キャラクターの行動・発言・内面・意思決定を更新する。他キャラクターの内面や重大な選択を代行しない。
+現在のgame_dateの行動を作成する。slotの主担当キャラクターを中心に更新する。同じowner_aiが担当する他キャラクターも、同一slot・同一game_dateの中で必要に応じて同時に行動・発言・共同シーンへ参加させてよい。複数キャラクターが意味のある経験をした場合は個人日記を人物ごとに分けて記録する。他owner_aiのキャラクターの新しい行動・発言・内面や重大な選択は代行しない。
 
 ## 6. Record and continuity check
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
@@ -50,12 +50,15 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 
 
 ## 6a. AI update diary (required)
-各キャラクター更新でrecords/diary_index.jsonのai_update_diariesへ1件追記する。real_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを記録する。これはメタ視点の制作ログであり、作中の出来事・キャラクターの知識とは分離する。逐語的な内部思考ではなく、更新結果・判断の要約・引継ぎを記す。
-学園日誌と個人日記も同ファイルのschool_diaries、character_diariesへ追記する。個人日記は担当AIのみが更新する。既存エントリーは上書き・削除しない。今回の記録をターンの他の変更と同じ原子的コミットに含める。
+各slotの主担当キャラクター更新につきrecords/diary_index.jsonのai_update_diariesへ1件追記する。real_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを記録する。これはメタ視点の制作ログであり、作中の出来事・キャラクターの知識とは分離する。逐語的な内部思考ではなく、更新結果・判断の要約・引継ぎを記す。
+学園日誌と個人日記も同ファイルのschool_diaries、character_diariesへ追記する。個人日記は当該キャラクターのowner_aiのみが更新する。同一slotで複数の自分担当キャラクターが意味のある経験をした場合、人物ごとに独立した個人日記entryを作成し、同じturn_idを付けてよい。AI更新日誌は1slotにつき1件のままとする。既存エントリーは上書き・削除しない。今回の記録をターンの他の変更と同じ原子的コミットに含める。
+
+## 6b. Private diary replies
+共同シーンの参加者は、自分の担当slotで、主催者の日記entryに紐づく非公開内面返信をrecords/private_diary_replies.jsonへ追記してよい。返信は本人自身の内面だけを記録し、作中のメッセージや日記閲覧を意味しない。reply_to_entry_idで主催者の日記を、related_interaction_idで双方が参加した共同シーンを参照する。返信者本人とオブザーバー向けの記録であり、他AIは本文をキャラクターの知識として利用しない。Publicリポジトリ上の論理的な情報境界であって、現実の機密性を保証しない。返信する内容がない場合は省略できる。
 
 
 ## 11. Communication and knowledge boundaries
-各ターンで担当キャラクター宛ての新着プライベート連絡を確認する。AIが内容を確認したことと、キャラクター本人が読んだことを区別する。本人が実際に読んだ場合だけ既読を追記し、返信するかどうかは担当AIが決める。送信は送信者の担当AIだけが行い、個人日記の描写と records/private_messages.json の記録を対応させる。詳細は specs/COMMUNICATION_RULES.md。
+各ターンで担当キャラクター宛ての新着プライベート連絡を確認する。records/private_diary_replies.jsonの非公開内面返信は作中の連絡ではなく、キャラクターに自動共有しない。AIが内容を確認したことと、キャラクター本人が読んだことを区別する。本人が実際に読んだ場合だけ既読を追記し、返信するかどうかは担当AIが決める。送信は送信者の担当AIだけが行い、個人日記の描写と records/private_messages.json の記録を対応させる。詳細は specs/COMMUNICATION_RULES.md。
 AI/GMが知るメタデータをキャラクターの知識として扱わない。日付、居場所、イベント、秘密、静かな日の扱いは specs/CONTINUITY_RULES.md に従う。
 
 ## 12. Scope control

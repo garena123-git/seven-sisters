@@ -4,5 +4,5 @@
   "turn_id": "2026-12-15:slot-08",
   "game_date": "2026-04-16",
   "requested_at": "2026-12-15",
-  "note": "Deploy the validated SEVEN SISTERS update after Shinomiya Chisa's character turn, including all validated main commits since the previous deployment."
+  "note": "Deploy the validated SEVEN SISTERS Observer Console specification and private diary reply viewer update. This is a maintenance publication; no character turn or game date is advanced."
 }

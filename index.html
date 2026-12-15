@@ -214,6 +214,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .reading-entry details summary:after{content:" ＋"}
 .reading-entry details[open] summary:after{content:" −"}
 .reading-entry .entry-full{max-width:680px;background:#fcf8f7;padding:13px 15px;font-size:11px;line-height:1.9;overflow-wrap:anywhere}
+.private-replies{margin-top:16px;padding:14px 16px;background:#f8f6fb;border:1px solid #e9e3f1;border-radius:13px}
+.private-replies-heading{font-size:10px;font-weight:750;color:#81739a;letter-spacing:.04em;margin-bottom:9px}
+.private-reply{padding:10px 0;border-top:1px solid #e9e3f1}
+.private-reply:first-of-type{border-top:0;padding-top:0}
+.private-reply-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#9489a0;font-size:9px;margin-bottom:5px}
+.private-reply-body{margin:0;color:#655d70;font-size:12px;line-height:1.95;white-space:pre-wrap;overflow-wrap:anywhere}
 .reading-entry.ai-entry{border-left:3px solid #a6c6b8}
 .reading-entry.school-entry{border-left:3px solid #b8aed2}
 .pagination{max-width:820px;margin:16px auto;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -405,6 +411,7 @@ const files={
   gm:"gm/current_state.json",
   calendar:"school/calendar.json",
   diaries:"records/diary_index.json",
+  privateReplies:"records/private_diary_replies.json",
   facilities:"school/facilities.json",
   campus:"school/campus_map.json",
   timetable:"school/timetable.json",
@@ -422,7 +429,7 @@ const asArray=value=>Array.isArray(value)?value:[];
 const dateLabel=value=>{if(!value)return "日付未設定";const p=String(value).split("-");return p.length===3?p[1]+"/"+p[2]:String(value)};
 const sortNewest=(a,b)=>String(b.game_date||b.date||"").localeCompare(String(a.game_date||a.date||""))||String(b.created_at||"").localeCompare(String(a.created_at||""));
 async function get(path){const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error(path+" ("+response.status+")");return response.json()}
-let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},people:[],peopleById:{},activeTab:"character",featuredId:"",page:0,refreshing:false};
+let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",featuredId:"",page:0,refreshing:false};
 
 function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
 function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
@@ -466,10 +473,12 @@ function renderDiaryCard(entry){
     details=detailBlock("記録タグ",entry.tags);
   }
   const detailsMarkup=details?'<details><summary>記録メモ・関連情報</summary>'+details+'</details>':"";
+  const replies=!isSchool&&!isAi?asArray(data.privateDiaryReplies).filter(reply=>reply.reply_to_entry_id===entry.entry_id).slice().sort((a,b)=>String(a.game_date||"").localeCompare(String(b.game_date||""))):[];
+  const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span>'+safe(personName(reply.author_character_id))+' · 本人の内面記録</span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
   const className=isAi?" ai-entry":isSchool?" school-entry":"";
   return '<article class="reading-entry'+className+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta">'+safe(who)+'</span></div>'+
     '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
-    detailsMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
+    detailsMarkup+replyMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }
 function renderPageControls(hostId,totalPages,totalItems,startIndex,endIndex){
   const host=$(hostId);if(!host)return;
@@ -592,11 +601,12 @@ async function init(){
   data.refreshing=true;
   try{
     const results=await Promise.all([
-      get(files.world),get(files.gm),get(files.diaries),get(files.facilities),get(files.campus),get(files.timetable),get(files.weekly),get(files.rooms),
+      get(files.world),get(files.gm),get(files.diaries),get(files.privateReplies),get(files.facilities),get(files.campus),get(files.timetable),get(files.weekly),get(files.rooms),
       ...profileFiles.map(get)
     ]);
-    const [world,gm,diaries,facilities,campus,timetable,weekly,rooms,...people]=results;
+    const [world,gm,diaries,privateReplies,facilities,campus,timetable,weekly,rooms,...people]=results;
     data.diaries=diaries;
+    data.privateDiaryReplies=asArray(privateReplies.entries);
     data.people=people;
     data.peopleById=Object.fromEntries(people.map(p=>[p.character_id,p]));
     renderFeatured();

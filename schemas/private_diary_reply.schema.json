@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS Private Diary Reply",
+  "type": "object",
+  "required": [
+    "reply_id",
+    "reply_to_entry_id",
+    "related_interaction_id",
+    "author_character_id",
+    "owner_ai",
+    "game_date",
+    "recorded_at",
+    "turn_id",
+    "visibility",
+    "content",
+    "created_at"
+  ],
+  "properties": {
+    "reply_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reply_to_entry_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "related_interaction_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author_character_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_ai": {
+      "enum": [
+        "ChatGPT",
+        "Muse",
+        "Grok"
+      ]
+    },
+    "game_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "turn_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visibility": {
+      "const": "author_and_observer"
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "additionalProperties": false
+}
