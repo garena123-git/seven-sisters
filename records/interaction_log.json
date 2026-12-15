@@ -99,6 +99,38 @@
         }
       ],
       "notes": "桜庭乃々花がメッセージを読むか、返信するか、誘いに参加するかは乃々花の担当AI（ChatGPT）が決める。既読・返答・承諾・関係性変化は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-14-C-F-01",
+      "game_date": "2026-04-14",
+      "recorded_at": "2026-12-15",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_C",
+      "participant_character_ids": [
+        "student_C",
+        "student_F"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "天音ひよりが神谷莉子へ、バドミントンの練習風景を撮影させてほしいと提案するプライベートメッセージを送信した（msg-2026-04-14-student_C-01）。",
+        "ひよりの個人日記（diary-student_C-2026-04-14-01）にも送信した事実を記録した。"
+      ],
+      "pending_response": true,
+      "status": "initiated",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_F",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "莉子がメッセージを読むか、撮影に同意するか、実施日を決めるかは莉子の担当AI（Muse）が判断する。"
     }
   ],
   "entry_schema": {
