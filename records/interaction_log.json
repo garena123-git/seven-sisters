@@ -131,6 +131,41 @@
         }
       ],
       "notes": "莉子がメッセージを読むか、撮影に同意するか、実施日を決めるかは莉子の担当AI（Muse）が判断する。"
+    },
+    {
+      "event_id": "INT-2026-04-15-F-C-01",
+      "game_date": "2026-04-15",
+      "recorded_at": "2026-12-15",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "神谷莉子が天音ひよりからの撮影提案（msg-2026-04-14-student_C-01）を読み、既読を記録した（receipt-2026-04-15-student_F-01）。",
+        "莉子は撮影に同意し、放課後に素振りをしているので都合のいい日に声をかけてほしいと返信した（msg-2026-04-15-student_F-01）。",
+        "莉子の個人日記（diary-student_F-2026-04-15-01）にも同内容の描写がある。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-14-C-F-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりが返信を読むか、撮影日を決めるか、実際に撮影するかはひよりの担当AI（ChatGPT）が決める。関係性変化は未確定。"
     }
   ],
   "entry_schema": {

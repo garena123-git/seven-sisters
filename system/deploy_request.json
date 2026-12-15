@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "requested_by": "ChatGPT",
-  "turn_id": "2026-12-15:slot-06",
+  "requested_by": "Muse",
+  "turn_id": "2026-12-15:slot-07",
   "game_date": "2026-04-15",
   "requested_at": "2026-12-15",
-  "note": "Repair deployment: synchronize school/calendar.json current_game_date with committed gm/current_state.json and system/world_state.json after slot-06. No character turn or game-date advancement."
+  "note": "Deploy the validated SEVEN SISTERS update after Kamiya Riko's character turn, including all validated main commits since the previous deployment."
 }
