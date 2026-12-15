@@ -6,6 +6,8 @@ on:
     paths:
       - ".github/workflows/deploy-pages.yml"
       - "system/deploy_request.json"
+      - "index.html"
+      - "assets/**"
   workflow_dispatch:
 
 permissions:
@@ -47,6 +49,7 @@ jobs:
           mkdir -p dist
           cp index.html dist/
           cp -R characters dormitory gm school records system dist/
+          if [ -d assets ]; then cp -R assets dist/; fi
           touch dist/.nojekyll
 
       - name: Upload Pages artifact
