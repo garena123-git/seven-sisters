@@ -197,6 +197,70 @@
         }
       ],
       "notes": "授業内容に関連した教師としての問いかけ。乃々花の返答・感情・意思は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-17-A-T1-01",
+      "game_date": "2026-04-17",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "teacher_T1"
+      ],
+      "interaction_type": "follow_up",
+      "location": "classroom_2a",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "桜庭乃々花が、前日に篠宮千紗から尋ねられた写真に添える言葉の選び方について、「そのとき自分が気づいたことを一つだけ残す言葉が好き」と答えた。"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-04-16-T1-A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "teacher_T1",
+          "basis": "heard"
+        }
+      ],
+      "notes": "乃々花本人の返答のみ確定。教師側の内面・評価・追加発言は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-04-17-A-T1-02",
+      "game_date": "2026-04-17",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "teacher_T1"
+      ],
+      "interaction_type": "consultation",
+      "location": "classroom_2a",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "クラス連絡方法の相談機会に、乃々花が持ち物や行事の連絡を一か所で確認できる共有方法があると便利だと提案した。"
+      ],
+      "pending_response": true,
+      "status": "initiated",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "teacher_T1",
+          "basis": "heard"
+        }
+      ],
+      "notes": "提案のみ確定。教師・他生徒の反応、グループの開設、名称、メンバー、投稿、既読は未確定。"
     }
   ],
   "entry_schema": {

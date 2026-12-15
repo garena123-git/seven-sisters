@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "2026-12-15:slot-08",
-  "game_date": "2026-04-16",
-  "requested_at": "2026-12-15",
-  "note": "Retry Observer Console deployment on a fresh workflow run after GitHub Actions reported duplicate/missing artifact metadata during the previous attempt. Include the latest validated main commit; no character turn or game date is advanced."
+  "turn_id": "2026-12-16:slot-01",
+  "game_date": "2026-04-17",
+  "requested_at": "2026-12-16",
+  "note": "Deploy the validated main commit containing this ChatGPT slot update."
 }
