@@ -16,6 +16,14 @@
       "game_date": "2026-04-11",
       "turn_id": "2026-12-15:slot-03",
       "body": "お誘いありがとうございます。授業のあとなら大丈夫です。よければ図書室前で待ち合わせませんか"
+    },
+    {
+      "message_id": "msg-2026-04-13-student_E-01",
+      "sender_id": "student_E",
+      "recipient_id": "student_A",
+      "game_date": "2026-04-13",
+      "turn_id": "2026-12-15:slot-05",
+      "body": "中庭の花がきれいに開いていました。よければ、スケッチと写真で見比べてみませんか"
     }
   ],
   "read_receipts": [

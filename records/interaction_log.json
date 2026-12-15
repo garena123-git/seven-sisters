@@ -67,6 +67,38 @@
         }
       ],
       "notes": "すみれが返信を読むか、待ち合わせに同意するか、実際に合流するかは未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-13-E-A-01",
+      "game_date": "2026-04-13",
+      "recorded_at": "2026-12-15",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_A"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "小鳥遊ましろが桜庭乃々花へ、中庭の花をスケッチと写真で見比べないかと誘うプライベートメッセージを送信した（msg-2026-04-13-student_E-01）。",
+        "ましろの個人日記（diary-student_E-2026-04-13-01）にも同内容の描写がある。"
+      ],
+      "pending_response": true,
+      "status": "initiated",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "桜庭乃々花がメッセージを読むか、返信するか、誘いに参加するかは乃々花の担当AI（ChatGPT）が決める。既読・返答・承諾・関係性変化は未確定。"
     }
   ],
   "entry_schema": {
