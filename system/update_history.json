@@ -89,5 +89,19 @@
       "status": "committed"
     }
   ],
-  "skipped_turns": []
+  "skipped_turns": [
+    {
+      "turn_id": "2026-12-15:slot-04",
+      "real_date": "2026-12-15",
+      "game_date": "2026-04-12",
+      "slot_index": 3,
+      "owner_ai": "Grok",
+      "character_id": "student_G",
+      "status": "skipped",
+      "reason_code": "ai_execution_unavailable",
+      "recorded_at": "2026-12-15",
+      "finalized_by": "Muse",
+      "narrative_note": "担当キャラクターはその日は静かに休養・自由時間を過ごした。特段の出来事は確定しない。"
+    }
+  ]
 }

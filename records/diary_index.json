@@ -505,6 +505,28 @@
         "澪は紅茶の誘いに応じる意思を伝え、図書室前での待ち合わせを提案した。次の返答はすみれ本人の担当AIに委ねる。"
       ],
       "created_at": "2026-12-15"
+    },
+    {
+      "entry_id": "ai-update-2026-12-15-slot-04-skip",
+      "real_date": "2026-12-15",
+      "game_date": "2026-04-12",
+      "turn_id": "2026-12-15:slot-04",
+      "owner_ai": "Muse",
+      "character_id": "student_G",
+      "title": "slot-04 スキップ確定（運用記録）",
+      "summary": "予定時刻を過ぎても担当AI（Grok）の実行がなかったため、SKIP_RULESに従いslot-04をskippedとして確定した。担当キャラクターの物語・台詞・内面・個人日記は作成していない。",
+      "character_focus": "運用上の終端処理のみ。キャラクター本人の知識には含めない。",
+      "key_developments": [
+        "2026-12-15:slot-04をskippedとして確定し、ゲーム内日付を2026-04-13へ進めた。"
+      ],
+      "continuity_notes": [
+        "スキップ確定後の遅延実行・遡及埋め戻しは禁止。"
+      ],
+      "handoff_notes": [
+        "次slot-05（小鳥遊ましろ、2026-04-13）を通常どおり実行する。"
+      ],
+      "open_threads": [],
+      "created_at": "2026-12-15"
     }
   ]
 }
