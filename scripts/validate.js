@@ -89,7 +89,7 @@ if(privateDiaryReplies){
   check(!!author,"非公開内面返信の記録者が不明です: "+reply.author_character_id);
   if(author)check(author.owner_ai===reply.owner_ai,"非公開内面返信のowner_aiがプロフィールと一致しません: "+reply.reply_id);
   check(reply.visibility==="author_and_observer","非公開内面返信のvisibilityはauthor_and_observerに固定してください: "+reply.reply_id);
-  check(typeof reply.game_date==="string"&&/^\\d{4}-\\d{2}-\\d{2}$/.test(reply.game_date),"非公開内面返信のgame_dateが不正です: "+reply.reply_id);
+  check(typeof reply.game_date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(reply.game_date),"非公開内面返信のgame_dateが不正です: "+reply.reply_id);
   check(typeof reply.recorded_at==="string"&&typeof reply.turn_id==="string","非公開内面返信にrecorded_atまたはturn_idがありません: "+reply.reply_id);
   check(typeof reply.content==="string"&&reply.content.trim().length>0,"非公開内面返信の本文が空です: "+reply.reply_id);
   const target=diaryById.get(reply.reply_to_entry_id);
