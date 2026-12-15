@@ -166,6 +166,37 @@
         }
       ],
       "notes": "ひよりが返信を読むか、撮影日を決めるか、実際に撮影するかはひよりの担当AI（ChatGPT）が決める。関係性変化は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-16-T1-A-01",
+      "game_date": "2026-04-16",
+      "recorded_at": "2026-12-15",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "teacher_T1",
+      "participant_character_ids": [
+        "teacher_T1",
+        "student_A"
+      ],
+      "interaction_type": "conversation",
+      "location": "classroom_2a",
+      "time_window": "lunch",
+      "confirmed_facts": [
+        "篠宮千紗が国語授業後、桜庭乃々花に写真へ短い言葉を添えるときの工夫について尋ねた。"
+      ],
+      "pending_response": true,
+      "status": "initiated",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "teacher_T1",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "heard"
+        }
+      ],
+      "notes": "授業内容に関連した教師としての問いかけ。乃々花の返答・感情・意思は未確定。"
     }
   ],
   "entry_schema": {
