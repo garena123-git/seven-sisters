@@ -20,8 +20,10 @@
   ],
   "read_receipts": [
     {
+      "receipt_id": "receipt-2026-04-11-student_B-01",
       "message_id": "msg-2026-04-10-student_D-01",
       "reader_id": "student_B",
+      "game_date": "2026-04-11",
       "read_at": "2026-04-11",
       "turn_id": "2026-12-15:slot-03"
     }
