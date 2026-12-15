@@ -445,10 +445,11 @@ function renderFeatured(){
     '<article class="featured"><div class="featured-date"><small>THE LATEST PAGE</small><strong>'+safe(day)+'</strong><span>'+safe(month?month+" / 2026":"GAME DATE")+'</span></div>'+
     '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span>'+safe(who)+'</span><span>'+safe(d)+'</span></div>'+
     '<h3 class="entry-title">'+safe(latest.title||"無題の記録")+'</h3><p class="entry-text">'+safe(text)+'</p></div></article>';
-  $("hero-date").textContent=d?("APRIL "+month+" · "+day):"FROM THE DIARY ROOM";
-  $("hero-note-title").textContent=latest.title||"今日の小さな出来事";
-  $("hero-note-summary").textContent=text.length>110?text.slice(0,110)+"…":text;
-  $("hero-note-author").textContent="— "+who;
+  const heroDate=$("hero-date"),heroTitle=$("hero-note-title"),heroSummary=$("hero-note-summary"),heroAuthor=$("hero-note-author");
+  if(heroDate)heroDate.textContent=d?("APRIL "+month+" · "+day):"FROM THE DIARY ROOM";
+  if(heroTitle)heroTitle.textContent=latest.title||"今日の小さな出来事";
+  if(heroSummary)heroSummary.textContent=text.length>110?text.slice(0,110)+"…":text;
+  if(heroAuthor)heroAuthor.textContent="— "+who;
 }
 
 function diaryPageSize(){return 5;}
@@ -612,7 +613,7 @@ async function init(){
     selectTab(data.activeTab);
   }catch(error){
     $("featured").innerHTML='<div class="empty-state">記録の読み込みに失敗しました。公開データを確認してください。<br>'+safe(error.message)+'</div>';
-    $("hero-note-summary").textContent="日記を読み込めませんでした。";
+    const heroSummary=$("hero-note-summary");if(heroSummary)heroSummary.textContent="日記を読み込めませんでした。";
   }finally{data.refreshing=false}
 }
 document.querySelectorAll("[data-tab]").forEach(button=>button.addEventListener("click",()=>selectTab(button.dataset.tab)));
