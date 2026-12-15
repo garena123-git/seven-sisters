@@ -1,0 +1,54 @@
+name: SEVEN SISTERS — Slot 04 (Grok / 水瀬透子)
+
+on:
+  schedule:
+    - cron: '0 12 * * *'
+      timezone: 'Asia/Tokyo'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  slot-04-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest main
+        uses: actions/checkout@v4
+
+      - name: Show current JST time
+        run: echo "Current time (Asia/Tokyo): $(TZ='Asia/Tokyo' date '+%Y-%m-%d %H:%M:%S %Z')"
+
+      - name: Check Slot 04 status
+        run: |
+          node -e '
+          const fs = require("fs");
+          const schedule = JSON.parse(fs.readFileSync("system/rotation_schedule.json", "utf8"));
+          const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
+          console.log("Today (JST):", today);
+          const day = schedule.schedule_by_real_date[today];
+          if (!day) {
+            console.log("No schedule entry for", today);
+            process.exit(0);
+          }
+          const slot = day.slots.find(s => s.turn_id && s.turn_id.endsWith(":slot-04"));
+          if (!slot) {
+            console.log("Slot-04 not found in schedule for", today);
+            process.exit(0);
+          }
+          console.log("Turn ID:", slot.turn_id);
+          console.log("Game date:", slot.game_date);
+          console.log("Character:", slot.character_id, "(水瀬透子)");
+          console.log("Owner AI:", slot.owner_ai);
+          console.log("Status:", slot.status);
+          console.log("Scheduled time: 12:00 JST");
+          if (slot.status === "pending") {
+            console.log("");
+            console.log(">>> ACTION REQUIRED: Slot-04 is still pending.");
+            console.log(">>> Invoke the Grok agent with the Slot 04 prompt to process skips (if any) and execute 水瀬透子\'s turn.");
+            console.log(">>> Do not modify deploy_request.json. Commit data only.");
+          } else {
+            console.log("");
+            console.log("Slot-04 is already", slot.status + ". No further action needed for this slot.");
+          }
+          '
