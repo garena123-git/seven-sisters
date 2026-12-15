@@ -8,7 +8,22 @@
       "game_date": "2026-04-10",
       "turn_id": "2026-12-15:slot-02",
       "body": "明日の午前授業のあと、よければ紅茶でもいかがですか"
+    },
+    {
+      "message_id": "msg-2026-04-11-student_B-01",
+      "sender_id": "student_B",
+      "recipient_id": "student_D",
+      "game_date": "2026-04-11",
+      "turn_id": "2026-12-15:slot-03",
+      "body": "お誘いありがとうございます。授業のあとなら大丈夫です。よければ図書室前で待ち合わせませんか"
     }
   ],
-  "read_receipts": []
+  "read_receipts": [
+    {
+      "message_id": "msg-2026-04-10-student_D-01",
+      "reader_id": "student_B",
+      "read_at": "2026-04-11",
+      "turn_id": "2026-12-15:slot-03"
+    }
+  ]
 }

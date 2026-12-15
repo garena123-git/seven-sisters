@@ -180,7 +180,7 @@
           "time_jst": "10:00",
           "owner_ai": "ChatGPT",
           "character_id": "student_B",
-          "status": "pending"
+          "status": "committed"
         },
         {
           "slot_index": 3,
