@@ -85,6 +85,14 @@
       "turn_id": "2026-12-17:slot-01",
       "reply_to_message_id": "msg-2026-04-20-student_G-01",
       "body": "メッセージありがとう。中庭の光、どんなふうに写ったのか気になるな。よかったら今度その写真を見せてね。見られたら、私が気づいたところをひとつ伝えたいな。"
+    },
+    {
+      "message_id": "msg-2026-04-26-student_D-01",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-04-26",
+      "turn_id": "2026-12-17:slot-02",
+      "body": "先週の件、急ぎません。もしよければ、都合のよい土曜の授業後に図書室前で。無理のない範囲で大丈夫です"
     }
   ],
   "read_receipts": [

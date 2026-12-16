@@ -467,6 +467,75 @@
         }
       ],
       "notes": "乃々花は写真自体をまだ見ていない。透子の返答・写真共有・対面交流は未確定。関係性変化なし。"
+    },
+    {
+      "event_id": "INT-2026-04-26-D-E-01",
+      "game_date": "2026-04-26",
+      "recorded_at": "2026-12-17",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_E"
+      ],
+      "interaction_type": "conversation",
+      "location": "lounge",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "久遠すみれが寮ラウンジで小鳥遊ましろに紅茶を勧め、二人で飲んだ。",
+        "すみれは返事を待っていることがあるとだけ話し、相手や内容は開示しなかった。",
+        "ましろは「待ってる時間まで、予定表に入れなくてもいいんじゃないかな」と言い、すみれは頷いた。"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "同一owner_ai（Muse）担当キャラクター同士の共同シーン。関係性数値の変更なし。"
+    },
+    {
+      "event_id": "INT-2026-04-26-D-B-01",
+      "game_date": "2026-04-26",
+      "recorded_at": "2026-12-17",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "evening",
+      "confirmed_facts": [
+        "久遠すみれが白瀬澪へ、急がない旨と、都合のよい土曜の授業後に図書室前で待ち合わせる提案を送信した（msg-2026-04-26-student_D-01）。",
+        "すみれの個人日記（diary-student_D-2026-04-26-01）にも同内容の描写がある。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-10-D-B-01",
+        "INT-2026-04-11-B-D-01",
+        "INT-2026-04-18-D-B-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_B",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "白瀬澪がメッセージを読むか、返信するか、待ち合わせに応じるかは澪の担当AI（ChatGPT）が決める。既読・承諾・関係性変化は未確定。"
     }
   ],
   "entry_schema": {
@@ -542,6 +611,18 @@
       "status": "awaiting_response",
       "related_message_id": "msg-2026-04-25-student_A-01",
       "created_at": "2026-04-25"
+    },
+    {
+      "event_id": "INT-2026-04-26-D-B-01",
+      "game_date": "2026-04-26",
+      "turn_id": "2026-12-17:slot-02",
+      "initiator_id": "student_D",
+      "target_id": "student_B",
+      "type": "message",
+      "summary": "久遠すみれが白瀬澪へ、急がない旨を添えて都合のよい土曜の授業後に図書室前で待ち合わせる提案を再連絡。返答は未確定。",
+      "status": "awaiting_response",
+      "related_message_id": "msg-2026-04-26-student_D-01",
+      "created_at": "2026-04-26"
     }
   ]
 }

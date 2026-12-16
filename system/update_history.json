@@ -187,6 +187,15 @@
       "character_id": "student_A",
       "owner_ai": "ChatGPT",
       "status": "committed"
+    },
+    {
+      "turn_id": "2026-12-17:slot-02",
+      "real_date": "2026-12-17",
+      "game_date": "2026-04-26",
+      "slot_index": 1,
+      "character_id": "student_D",
+      "owner_ai": "Muse",
+      "status": "committed"
     }
   ],
   "skipped_turns": [
