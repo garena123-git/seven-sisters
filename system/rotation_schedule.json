@@ -319,6 +319,95 @@
           "time_jst": "20:00",
           "owner_ai": "ChatGPT",
           "character_id": "teacher_T1",
+          "status": "committed"
+        }
+      ]
+    },
+    "2026-12-17": {
+      "real_date": "2026-12-17",
+      "first_game_date": "2026-04-25",
+      "last_game_date": "2026-05-02",
+      "algorithm_version": "2.0-fixed-order",
+      "timezone": "Asia/Tokyo",
+      "slots": [
+        {
+          "slot_index": 0,
+          "turn_id": "2026-12-17:slot-01",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-25",
+          "time_jst": "06:00",
+          "character_id": "student_A",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 1,
+          "turn_id": "2026-12-17:slot-02",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-26",
+          "time_jst": "08:00",
+          "character_id": "student_D",
+          "owner_ai": "Muse",
+          "status": "pending"
+        },
+        {
+          "slot_index": 2,
+          "turn_id": "2026-12-17:slot-03",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-27",
+          "time_jst": "10:00",
+          "character_id": "student_B",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 3,
+          "turn_id": "2026-12-17:slot-04",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-28",
+          "time_jst": "12:00",
+          "character_id": "student_G",
+          "owner_ai": "Grok",
+          "status": "pending"
+        },
+        {
+          "slot_index": 4,
+          "turn_id": "2026-12-17:slot-05",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-29",
+          "time_jst": "14:00",
+          "character_id": "student_E",
+          "owner_ai": "Muse",
+          "status": "pending"
+        },
+        {
+          "slot_index": 5,
+          "turn_id": "2026-12-17:slot-06",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-30",
+          "time_jst": "16:00",
+          "character_id": "student_C",
+          "owner_ai": "ChatGPT",
+          "status": "pending"
+        },
+        {
+          "slot_index": 6,
+          "turn_id": "2026-12-17:slot-07",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-31",
+          "time_jst": "18:00",
+          "character_id": "student_F",
+          "owner_ai": "Muse",
+          "status": "pending"
+        },
+        {
+          "slot_index": 7,
+          "turn_id": "2026-12-17:slot-08",
+          "real_date": "2026-12-17",
+          "game_date": "2026-04-32",
+          "time_jst": "20:00",
+          "character_id": "teacher_T1",
+          "owner_ai": "ChatGPT",
           "status": "pending"
         }
       ]

@@ -401,6 +401,40 @@
         }
       ],
       "notes": "ひよりが返信を読んだか、放課後に来訪して撮影したかは未確定。ひより担当枠での確定に委ねる。"
+    },
+    {
+      "event_id": "INT-2026-04-24-T1-A-01",
+      "game_date": "2026-04-24",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "teacher_T1",
+      "participant_character_ids": [
+        "teacher_T1",
+        "student_A"
+      ],
+      "interaction_type": "follow_up",
+      "location": "classroom_2a",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "篠宮千紗が桜庭乃々花に、4月17日のクラス連絡方法の提案への謝意を伝えた。",
+        "千紗は、学校で利用可能な連絡方法や運用上の決まりを確認し、必要であればクラスで相談する方針を伝えた。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-17-A-T1-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "teacher_T1",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "heard"
+        }
+      ],
+      "notes": "教師側の返答のみ確定。乃々花の反応、他生徒の意見、学校の承認、共有グループの開設・名称・参加・投稿は未確定。"
     }
   ],
   "entry_schema": {
