@@ -50,6 +50,14 @@
       "turn_id": "2026-12-16:slot-02",
       "reply_to_message_id": "msg-2026-04-11-student_B-01",
       "body": "返信が遅れてしまってごめんなさい。図書室前、ぜひ。もしよければ今日の授業後に、都合が悪ければ来週の土曜でも大丈夫です"
+    },
+    {
+      "message_id": "msg-2026-04-20-student_G-01",
+      "sender_id": "student_G",
+      "recipient_id": "student_A",
+      "game_date": "2026-04-20",
+      "turn_id": "2026-12-16:slot-04",
+      "body": "中庭の光がきれいでした。よければ、写真の感想を聞かせてもらえませんか"
     }
   ],
   "read_receipts": [

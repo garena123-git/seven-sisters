@@ -279,7 +279,7 @@
           "time_jst": "12:00",
           "owner_ai": "Grok",
           "character_id": "student_G",
-          "status": "pending"
+          "status": "committed"
         },
         {
           "slot_index": 4,
