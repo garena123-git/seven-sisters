@@ -11,73 +11,19 @@ permissions:
 
 jobs:
   slot-04-check:
+    name: Check Grok slot-04 eligibility
     runs-on: ubuntu-latest
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Show current JST time
-        run: echo "Current time (Asia/Tokyo): $(TZ='Asia/Tokyo' date '+%Y-%m-%d %H:%M:%S %Z')"
+        run: TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M:%S %Z'
 
       - name: Check Slot 04 status
-        run: |
-          node -e '
-          const fs = require("fs");
-          const schedule = JSON.parse(fs.readFileSync("system/rotation_schedule.json", "utf8"));
-          const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" });
-          console.log("Today (JST):", today);
-          const day = schedule.schedule_by_real_date[today];
-          if (!day) {
-            console.log("No schedule entry for", today);
-            process.exit(0);
-          }
-          const slot = day.slots.find(s => s.turn_id && s.turn_id.endsWith(":slot-04"));
-          if (!slot) {
-            console.log("Slot-04 not found in schedule for", today);
-            process.exit(0);
-          }
-          console.log("Turn ID:", slot.turn_id);
-          console.log("Game date:", slot.game_date);
-          console.log("Character:", slot.character_id, "(水瀬透子)");
-          console.log("Owner AI:", slot.owner_ai);
-          console.log("Status:", slot.status);
-          const policy = schedule.slot_execution_window;
-          if (!policy || policy.timezone !== "Asia/Tokyo" ||
-              policy.minutes_before !== 60 || policy.minutes_after !== 60 ||
-              policy.start_inclusive !== true || policy.end_exclusive !== true) {
-            throw new Error("Shared slot_execution_window policy is missing or invalid.");
-          }
-          const scheduled = slot.time_jst || "12:00";
-          const [scheduledHour, scheduledMinute] = scheduled.split(":").map(Number);
-          const nowText = new Date().toLocaleTimeString("en-GB", {
-            timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false
-          });
-          const [nowHour, nowMinute] = nowText.split(":").map(Number);
-          const now = nowHour * 60 + nowMinute;
-          const start = scheduledHour * 60 + scheduledMinute - policy.minutes_before;
-          const end = scheduledHour * 60 + scheduledMinute + policy.minutes_after;
-          console.log("Turn ID:", slot.turn_id);
-          console.log("Game date:", slot.game_date);
-          console.log("Character:", slot.character_id, "(水瀬透子)");
-          console.log("Owner AI:", slot.owner_ai);
-          console.log("Status:", slot.status);
-          console.log("Scheduled time:", scheduled, "JST");
-          console.log("Execution window:", "11:00–13:00 JST (start inclusive, end exclusive)");
-          console.log("Current time:", nowText, "JST");
-          if (slot.status !== "pending") {
-            console.log("");
-            console.log("Slot-04 is already", slot.status + ". No further action needed for this slot.");
-          } else if (now < start) {
-            console.log("");
-            console.log("Slot-04 execution window has not opened. Do not execute early.");
-          } else if (now >= end) {
-            console.log("");
-            console.log("Slot-04 execution window has closed. Do not backfill this slot.");
-            console.log("The next eligible AI must finalize it as skipped under specs/SKIP_RULES.md.");
-          } else {
-            console.log("");
-            console.log(">>> ACTION REQUIRED: Slot-04 is pending and inside its execution window.");
-            console.log(">>> Invoke the Grok agent with the Slot 04 prompt to resolve earlier expired slots (if any) and execute the turn for 水瀬透子.");
-            console.log(">>> Do not modify deploy_request.json. Commit data only.");
-          }
-          '
+        run: node scripts/check-slot-04.js
