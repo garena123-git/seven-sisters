@@ -4,5 +4,5 @@
   "turn_id": "2026-12-16:slot-08",
   "game_date": "2026-04-24",
   "requested_at": "2026-12-16",
-  "note": "Retry deployment for the validated 2026-12-16:slot-08 update after repairing the next-day schedule date sequence. Include all validated main commits."
+  "note": "Fresh Pages deployment run for the validated 2026-12-16:slot-08 update. A previous job retry duplicated the github-pages artifact; this new run must upload exactly one artifact."
 }
