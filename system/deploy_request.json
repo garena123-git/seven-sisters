@@ -4,5 +4,5 @@
   "turn_id": "2026-12-17:slot-01",
   "game_date": "2026-04-25",
   "requested_at": "2026-12-17",
-  "note": "Validated ChatGPT slot-01 update; publish the complete validated main state."
+  "note": "Repair-only deployment retry for the validated 2026-12-17:slot-01 update. The prior run successfully uploaded github-pages artifact but deploy-pages could not retrieve artifact metadata; retry with a fresh workflow run. No game state changes."
 }
