@@ -296,6 +296,39 @@
         }
       ],
       "notes": "白瀬澪が返信を読むか、待ち合わせに応じるか、実際に合流するかは澪の担当AI（ChatGPT）が決める。既読・承諾・関係性変化は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-21-E-F-01",
+      "game_date": "2026-04-21",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_F"
+      ],
+      "interaction_type": "conversation",
+      "location": "courtyard",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "小鳥遊ましろが放課後、中庭の花壇のそばで花のスケッチをしていた。",
+        "練習帰りの神谷莉子が足を止めてスケッチを覗き込み、色が半分ほどしか置かれていない絵について「余白があると、風が通るみたいだね」と感想を伝えた。",
+        "ましろの個人日記（diary-student_E-2026-04-21-01）と莉子の個人日記（diary-student_F-2026-04-21-01）にも同内容の描写がある。"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "同一owner_ai（Muse）担当キャラクター同士の共同シーン。短い日常会話のみで、約束・関係性変化・恋愛感情の確定はない。"
     }
   ],
   "entry_schema": {

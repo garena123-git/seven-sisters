@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "Muse",
-  "turn_id": "2026-12-16:slot-02",
-  "game_date": "2026-04-18",
+  "turn_id": "2026-12-16:slot-05",
+  "game_date": "2026-04-21",
   "requested_at": "2026-12-16",
-  "note": "Deploy the validated SEVEN SISTERS update after Kuon Sumire's character turn, including all validated main commits since the previous deployment."
+  "note": "Deploy the validated SEVEN SISTERS update after Takanashi Mashiro's character turn, including all validated main commits since the previous deployment."
 }
