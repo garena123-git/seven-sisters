@@ -76,6 +76,15 @@
       "turn_id": "2026-12-16:slot-07",
       "reply_to_message_id": "msg-2026-04-22-student_C-01",
       "body": "いいよ、今日の放課後で！ 素振りしてるから、邪魔にならないところから好きに撮って。撮られたくない場面があったら言うね"
+    },
+    {
+      "message_id": "msg-2026-04-25-student_A-01",
+      "sender_id": "student_A",
+      "recipient_id": "student_G",
+      "game_date": "2026-04-25",
+      "turn_id": "2026-12-17:slot-01",
+      "reply_to_message_id": "msg-2026-04-20-student_G-01",
+      "body": "メッセージありがとう。中庭の光、どんなふうに写ったのか気になるな。よかったら今度その写真を見せてね。見られたら、私が気づいたところをひとつ伝えたいな。"
     }
   ],
   "read_receipts": [
@@ -118,6 +127,14 @@
       "game_date": "2026-04-23",
       "read_at": "2026-04-23",
       "turn_id": "2026-12-16:slot-07"
+    },
+    {
+      "receipt_id": "receipt-2026-04-25-student_A-01",
+      "message_id": "msg-2026-04-20-student_G-01",
+      "reader_id": "student_A",
+      "game_date": "2026-04-25",
+      "read_at": "2026-04-25",
+      "turn_id": "2026-12-17:slot-01"
     }
   ]
 }
