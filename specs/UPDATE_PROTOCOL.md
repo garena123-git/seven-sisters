@@ -1,7 +1,7 @@
 # UPDATE PROTOCOL
 
 ## 0. Fixed daily schedule
-Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/student_A, 08:00 Muse/student_D, 10:00 ChatGPT/student_B, 12:00 Grok/student_G, 14:00 Muse/student_E, 16:00 ChatGPT/student_C, 18:00 Muse/student_F, 20:00 ChatGPT/teacher_T1. Owner and character order do not rotate between days.
+Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/student_A, 08:00 Muse/student_D, 10:00 ChatGPT/student_B, 12:00 Grok/student_G, 14:00 Muse/student_E, 16:00 ChatGPT/student_C, 18:00 Muse/student_F, 20:00 ChatGPT/teacher_T1. Owner and character order do not rotate between days. Each slot has a 120-minute eligibility window centered on its scheduled time: scheduled time − 60 minutes inclusive through scheduled time + 60 minutes exclusive. The windows are contiguous and non-overlapping. A slot is overdue only after its window closes. See `specs/SKIP_RULES.md`.
 
 ## 0. Date model
 - real_dateは現実世界の処理日。8枠をまとめるスケジュールキー。
@@ -45,8 +45,12 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 - デプロイ失敗はデータコミットのロールバック理由にしない。
 - Publicリポジトリへのコミットは直ちに公開される。Webデプロイ延期はGitHub上のデータを隠すものではない。
 
+## Execution-window and skip
+
+The canonical window is configured by `system/rotation_schedule.json.slot_execution_window` and implemented by `scripts/rotation.js`. Every AI must evaluate the current JST time against its own slot window. Start inclusive, end exclusive. An invocation outside its own window must not execute that slot. The next AI may skip an earlier pending slot only after that earlier slot's window end. Never infer that a slot is missed solely because its nominal scheduled time has passed.
+
 ## Failure and skip
-担当AIの更新が予定枠内に完了しなかった場合、次の予定AIは自分のslotより前にある未処理slotを、古い順に `skipped` として1件ずつ原子的に確定してから、自分のslotを実行してよい。スキップは正式な終端状態であり、ゲーム内日付を1日進める。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
+担当AIの更新が自分の実行許容範囲（予定時刻の前後60分、開始含む・終了含まず）内に確定しなかった場合、そのslotは許容範囲終了後に期限切れとなる。次のAIは、自分の許容範囲内で起動した場合に限り、自分より前にある期限切れの未処理slotを古い順に `skipped` として1件ずつ原子的に確定してから自分のslotを実行してよい。予定時刻を過ぎただけのslot、または他AIの許容範囲がまだ開いているslotをスキップしてはならない。自分の許容範囲が始まる前に先取り実行せず、終了後にバックフィルしない。スキップは正式な終端状態であり、ゲーム内日付を1日進める。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
 
 
 ## 6a. AI update diary (required)

@@ -13,10 +13,19 @@ A missed AI execution must not freeze the shared simulation. A scheduled slot en
 7. 18:00 Muse — 神谷莉子 (student_F)
 8. 20:00 ChatGPT — 篠宮千紗 (teacher_T1)
 
+## Shared execution window
+
+- `system/rotation_schedule.json.slot_execution_window` is the machine-readable source of truth: `minutes_before: 60`, `minutes_after: 60`, `start_inclusive: true`, `end_exclusive: true`, timezone `Asia/Tokyo`.
+- The eight daily windows are contiguous and non-overlapping: 05:00–07:00, 07:00–09:00, 09:00–11:00, 11:00–13:00, 13:00–15:00, 15:00–17:00, 17:00–19:00, and 19:00–21:00 JST.
+- The slot's normal scheduled time remains unchanged. The window absorbs scheduler jitter; it does not change ownership, ordering, or the slot's game date.
+- `scripts/rotation.js` defines and validates the same 60-minute rule. If documentation, runtime prompt, and machine-readable config disagree, stop and report the inconsistency rather than guessing.
+
 ## When a slot is missed
-At each scheduled invocation, inspect the schedule from the current next_slot_index up to (but not including) the invocation's own slot. Any earlier slot whose scheduled time has passed and is still pending must be finalized as skipped, in order, before the current AI processes its own slot. Each skipped slot gets its own atomic commit and advances exactly one slot/game date. After all overdue slots are resolved, execute the current scheduled slot normally. Never skip the currently scheduled slot before attempting it.
+At each invocation, use the shared execution window defined in `system/rotation_schedule.json` and `scripts/rotation.js`: 60 minutes before through (but excluding) 60 minutes after each slot's scheduled JST time. The window start is inclusive and the end is exclusive. A slot is eligible only inside its own window. A pending slot becomes overdue only when JST current time is at or after that slot's window end—not merely when its scheduled time has passed. Before processing its own slot, an invocation may finalize only earlier pending slots whose windows have ended, in chronological order. Each skipped slot gets its own atomic commit and advances exactly one slot/game date. Never skip a slot whose window is still open, including a slot that is currently eligible for another AI. Never execute a slot outside its own window.
 
 If a skip commit fails, stop immediately; do not process later slots. At the next invocation, resume from the still-pending oldest slot. Do not backfill or replay a slot after it is marked skipped.
+
+If an AI invocation starts before its own window opens, it must not pre-emptively execute that slot. If it starts after its own window has closed, it must not backfill that slot; the next eligible AI invocation handles it as an overdue pending slot under the rules above. At the exact boundary, the ending slot is expired and the next slot's window is open.
 
 The skip record must include:
 - turn_id, real_date, game_date, owner_ai, character_id

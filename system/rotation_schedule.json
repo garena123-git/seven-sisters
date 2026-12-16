@@ -323,5 +323,12 @@
         }
       ]
     }
+  },
+  "slot_execution_window": {
+    "minutes_before": 60,
+    "minutes_after": 60,
+    "start_inclusive": true,
+    "end_exclusive": true,
+    "timezone": "Asia/Tokyo"
   }
 }

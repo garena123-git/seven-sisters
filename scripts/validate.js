@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
-const {CHARACTERS,DAILY_SCHEDULE,addDays,validateSchedule}=require("./rotation");
+const {CHARACTERS,DAILY_SCHEDULE,SLOT_WINDOW_MINUTES,getSlotWindow,addDays,validateSchedule}=require("./rotation");
 const ROOT=path.resolve(__dirname,".."),errors=[],jsonFiles=[];
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith(".json"))jsonFiles.push(full);}}
 function check(ok,message){if(!ok)errors.push(message);}
@@ -22,6 +22,8 @@ if(matrix){check(Array.isArray(matrix.directional_relationships),"関係性はdi
 const state=docs.get("system/world_state.json"),rotation=docs.get("system/rotation_schedule.json");
 if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===8,"1日8ターンの設定が一致しません。");check(state.date_advances_after_commit_or_skip===true,"成功コミットまたはスキップ確定後のみ日付を進める設定が必要です。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
 if(rotation){
+ check(rotation.slot_execution_window&&rotation.slot_execution_window.minutes_before===60&&rotation.slot_execution_window.minutes_after===60&&rotation.slot_execution_window.start_inclusive===true&&rotation.slot_execution_window.end_exclusive===true,"slot_execution_windowは前後60分・開始含む・終了含まずである必要があります。");
+ check(SLOT_WINDOW_MINUTES===60,"rotation.jsのslot許容幅は60分である必要があります。");
  check(rotation.constraints.fixed_owner_and_character_order===true,"固定担当順の制約がありません。");
  check(rotation.constraints.one_game_day_per_slot===true,"1slot=1ゲーム日設定がありません。");
  const entries=Object.entries(rotation.schedule_by_real_date||{}).sort(([a],[b])=>a.localeCompare(b));
@@ -29,6 +31,7 @@ if(rotation){
  for(const [realDate,entry] of entries){
   for(const msg of validateSchedule(entry,realDate))errors.push(realDate+": "+msg);
   if(entry.timezone!=="Asia/Tokyo")errors.push(realDate+": timezoneがAsia/Tokyoではありません。");
+  for(let i=1;i<DAILY_SCHEDULE.length;i++){const a=getSlotWindow(DAILY_SCHEDULE[i-1].time),b=getSlotWindow(DAILY_SCHEDULE[i].time);if(a.end_minute!==b.start_minute)errors.push(realDate+": slot実行許容範囲が連続していません（slot "+(i+1)+"）。");}
   if(priorGameDate){try{if(entry.first_game_date!==addDays(priorGameDate,1))errors.push(realDate+": 前日程からgame_dateが連続していません。");}catch(e){errors.push(realDate+": "+e.message);}}
 
   priorGameDate=entry.last_game_date||null;
