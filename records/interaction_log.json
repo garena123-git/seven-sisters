@@ -364,6 +364,43 @@
         }
       ],
       "notes": "ひよりからの具体的な日時提案への莉子の返答・撮影実施は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-23-F-C-01",
+      "game_date": "2026-04-23",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "神谷莉子が天音ひよりからの撮影日時提案（msg-2026-04-22-student_C-01）を本人として読み、既読記録を追加した（receipt-2026-04-23-student_F-01）。",
+        "莉子は当日の放課後の素振り時間に撮影してよいと返信し、撮られたくない場面があれば言うと伝えた（msg-2026-04-23-student_F-01）。",
+        "莉子は放課後に素振りをした。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-14-C-F-01",
+        "INT-2026-04-15-F-C-01",
+        "INT-2026-04-22-C-F-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりが返信を読んだか、放課後に来訪して撮影したかは未確定。ひより担当枠での確定に委ねる。"
     }
   ],
   "entry_schema": {
