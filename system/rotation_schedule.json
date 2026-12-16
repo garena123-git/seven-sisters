@@ -93,6 +93,7 @@
           "owner_ai": "ChatGPT",
           "status": "committed"
         },
+        {
           "slot_index": 3,
           "turn_id": "2026-12-14:slot-04",
           "real_date": "2026-12-14",

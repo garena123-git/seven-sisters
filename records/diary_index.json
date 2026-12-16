@@ -784,6 +784,30 @@
         "INT-2026-04-18-D-B-01: すみれから澪への改めての待ち合わせ提案、返答待ち。"
       ],
       "created_at": "2026-12-16"
+    },
+    {
+      "entry_id": "ai-update-2026-12-16-slot-03-skip",
+      "real_date": "2026-12-16",
+      "game_date": "2026-04-19",
+      "turn_id": "2026-12-16:slot-03",
+      "owner_ai": "Grok",
+      "character_id": "student_B",
+      "title": "スキップ確定：白瀬澪の枠",
+      "summary": "予定時刻を過ぎた未処理のslot-03（白瀬澪、2026-04-19）をSKIP_RULESに従いskippedとして確定。物語・交流・関係性の変更なし。",
+      "character_focus": "運用上のスキップ処理。キャラクターの行動・内面は確定しない。",
+      "key_developments": [
+        "slot-03をskippedとして確定。",
+        "ゲーム内日付を2026-04-20へ進めた。"
+      ],
+      "continuity_notes": [
+        "2026-04-19は日曜日。通常授業なしの自由日として扱う。スキップのため具体的な出来事は確定しない。",
+        "最終確定者はGrok。"
+      ],
+      "handoff_notes": [
+        "次はslot-04（水瀬透子、2026-04-20）の通常ターンを処理する。"
+      ],
+      "open_threads": [],
+      "created_at": "2026-12-16"
     }
   ]
 }
