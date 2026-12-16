@@ -77,7 +77,7 @@ jobs:
           } else {
             console.log("");
             console.log(">>> ACTION REQUIRED: Slot-04 is pending and inside its execution window.");
-            console.log(">>> Invoke the Grok agent with the Slot 04 prompt to resolve earlier expired slots (if any) and execute 水瀬透子's turn.");
+            console.log(">>> Invoke the Grok agent with the Slot 04 prompt to resolve earlier expired slots (if any) and execute the turn for 水瀬透子.");
             console.log(">>> Do not modify deploy_request.json. Commit data only.");
           }
           '
