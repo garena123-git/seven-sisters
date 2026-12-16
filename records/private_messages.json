@@ -58,6 +58,15 @@
       "game_date": "2026-04-20",
       "turn_id": "2026-12-16:slot-04",
       "body": "中庭の光がきれいでした。よければ、写真の感想を聞かせてもらえませんか"
+    },
+    {
+      "message_id": "msg-2026-04-22-student_C-01",
+      "sender_id": "student_C",
+      "recipient_id": "student_F",
+      "game_date": "2026-04-22",
+      "turn_id": "2026-12-16:slot-06",
+      "reply_to_message_id": "msg-2026-04-15-student_F-01",
+      "body": "じゃあ、明日の放課後はどう？ 練習の邪魔にならないところから撮らせてね。撮られたくない場面があったら遠慮なく言って"
     }
   ],
   "read_receipts": [
@@ -84,6 +93,14 @@
       "game_date": "2026-04-18",
       "read_at": "2026-04-18",
       "turn_id": "2026-12-16:slot-02"
+    },
+    {
+      "receipt_id": "receipt-2026-04-22-student_C-01",
+      "message_id": "msg-2026-04-15-student_F-01",
+      "reader_id": "student_C",
+      "game_date": "2026-04-22",
+      "read_at": "2026-04-22",
+      "turn_id": "2026-12-16:slot-06"
     }
   ]
 }

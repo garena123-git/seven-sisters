@@ -329,6 +329,41 @@
         }
       ],
       "notes": "同一owner_ai（Muse）担当キャラクター同士の共同シーン。短い日常会話のみで、約束・関係性変化・恋愛感情の確定はない。"
+    },
+    {
+      "event_id": "INT-2026-04-22-C-F-01",
+      "game_date": "2026-04-22",
+      "recorded_at": "2026-12-16",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_C",
+      "participant_character_ids": [
+        "student_C",
+        "student_F"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "天音ひよりが神谷莉子からの返信（msg-2026-04-15-student_F-01）を本人として読み、既読記録を追加した（receipt-2026-04-22-student_C-01）。",
+        "ひよりは翌日の放課後に撮影したいと提案し、練習の邪魔にならないことと撮られたくない場面への配慮を伝えた（msg-2026-04-22-student_C-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-14-C-F-01",
+        "INT-2026-04-15-F-C-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_F",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりからの具体的な日時提案への莉子の返答・撮影実施は未確定。"
     }
   ],
   "entry_schema": {
@@ -380,6 +415,18 @@
       "status": "awaiting_response",
       "related_message_id": "msg-2026-04-20-student_G-01",
       "created_at": "2026-04-20"
+    },
+    {
+      "event_id": "INT-2026-04-22-C-F-01",
+      "game_date": "2026-04-22",
+      "turn_id": "2026-12-16:slot-06",
+      "initiator_id": "student_C",
+      "target_id": "student_F",
+      "type": "message",
+      "summary": "天音ひよりが莉子からの撮影同意の返信を読み、翌日の放課後に撮影したいと提案。返答待ち。",
+      "status": "awaiting_response",
+      "related_message_id": "msg-2026-04-22-student_C-01",
+      "created_at": "2026-04-22"
     }
   ]
 }

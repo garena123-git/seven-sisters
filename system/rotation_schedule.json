@@ -299,7 +299,7 @@
           "time_jst": "16:00",
           "owner_ai": "ChatGPT",
           "character_id": "student_C",
-          "status": "pending"
+          "status": "committed"
         },
         {
           "slot_index": 6,
