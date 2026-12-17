@@ -388,7 +388,7 @@
           "time_jst": "16:00",
           "character_id": "student_C",
           "owner_ai": "ChatGPT",
-          "status": "pending"
+          "status": "skipped"
         },
         {
           "slot_index": 6,

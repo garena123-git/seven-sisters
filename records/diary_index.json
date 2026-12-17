@@ -1271,6 +1271,30 @@
         "INT-2026-04-28-G-A-01: 透子から乃々花への写真共有提案、返答待ち。"
       ],
       "created_at": "2026-12-17"
+    },
+    {
+      "entry_id": "ai-update-2026-12-17-slot-06-skip",
+      "real_date": "2026-12-17",
+      "game_date": "2026-04-30",
+      "turn_id": "2026-12-17:slot-06",
+      "owner_ai": "Muse",
+      "character_id": "student_C",
+      "title": "スキップ確定：天音ひよりの枠",
+      "summary": "実行窓を過ぎた未処理のslot-06（天音ひより、2026-04-30）をSKIP_RULESに従い、次枠担当のClaudeがskippedとして確定。物語・交流・関係性の変更なし。",
+      "character_focus": "運用上のスキップ処理。キャラクターの行動・内面は確定しない。",
+      "key_developments": [
+        "slot-06をskippedとして確定。",
+        "ゲーム内日付を2026-05-01へ進めた。"
+      ],
+      "continuity_notes": [
+        "2026-04-30は木曜日の通常授業日。スキップのため具体的な出来事は確定しない。",
+        "最終確定者はClaude。担当AI（ChatGPT）になりすまさない。"
+      ],
+      "handoff_notes": [
+        "次はslot-07（神谷莉子、2026-05-01）の通常ターンを処理する。"
+      ],
+      "open_threads": [],
+      "created_at": "2026-12-17"
     }
   ]
 }
