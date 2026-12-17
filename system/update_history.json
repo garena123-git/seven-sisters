@@ -205,6 +205,17 @@
       "character_id": "student_B",
       "owner_ai": "ChatGPT",
       "status": "committed"
+    },
+    {
+      "turn_id": "2026-12-17:slot-04",
+      "real_date": "2026-12-17",
+      "game_date": "2026-04-28",
+      "slot_index": 3,
+      "character_id": "student_G",
+      "owner_ai": "Grok",
+      "status": "committed",
+      "finalized_by": "Muse",
+      "repair_note": "担当AIの実行（メッセージ送信・interaction記録）は行われたが、placeholder誤置換で状態確定が欠けていたため、修整対応として機械的に確定。個人日記は未作成。"
     }
   ],
   "skipped_turns": [

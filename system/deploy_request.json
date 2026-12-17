@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "requested_by": "ChatGPT",
-  "turn_id": "2026-12-17:slot-03",
-  "game_date": "2026-04-27",
+  "requested_by": "Muse",
+  "turn_id": "2026-12-17:slot-04",
+  "game_date": "2026-04-28",
   "requested_at": "2026-12-17",
-  "note": "Republish validated SEVEN SISTERS data after a metadata-only continuity correction to the 2026-04-27 slot-03 interaction time window."
+  "note": "Repair: restore diary_index and interaction_log history overwritten by placeholder error during slot-04, and mechanically finalize slot-04 state. No story content changed."
 }
