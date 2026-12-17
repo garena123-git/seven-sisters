@@ -83,9 +83,16 @@ GMはslot 01〜08を朝〜授業終了、slot 09〜16を放課後〜就寝とし
 - 7日を超える先の予定もstory threadとして保持するが、日付進行は最大7日単位で再評価し、予定日を飛び越えない。
 
 
-## TIME SYSTEM v2.0移行時の初回処理
-現在の旧方式最終pending枠は2026-12-17:slot-08（game_date 2026-05-02）。次回ChatGPT slot-01は旧方式のskip確定と旧方式GM日次レビューを先に完了する。その後、2026-05-03を新方式の初日としてmigrationをactiveへ切り替え、未解決の約束・予定イベント・学校カレンダーを確認したうえでday planを作成する。day plan作成後にphase 1のslot-01を実行する。移行処理自体で追加の日付やキャラクターターンを進めない。
+## TIME SYSTEM v2.0 — 現行運用
 
+- TIME SYSTEM v2.0への移行は完了済み。旧方式最終枠2026-12-17:slot-08はcommittedで閉じられ、最初の新方式game_dateは2026-05-03。移行処理や旧slotの確定を繰り返さない。
+- 実行開始前にrotation_schedule、world_state、current_state、time_progression、day_planの整合性を確認する。migration.statusはactive、pending_legacy_turn_idはnull、legacy_closed_turn_idは2026-12-17:slot-08で一致すること。不一致ならslotや物語を更新せず停止する。
+- 前半slot-01〜08は朝〜授業終了、後半slot-09〜16は放課後〜就寝。前半slot-08確定後は8枠をレビューし、次real_dateの後半phaseへ同じgame_dateで引き継ぐ。日付は進めない。
+- 後半slot-16確定後は前半・後半の16枠すべてがcommitted/skippedであることを確認し、約束・イベント・カレンダー・日誌・所在・知識境界の終日レビューを行う。
+- 終日レビュー後、current game_dateに一致するplanned day_planのnext_played_dateを適用する。適用した計画（days_until_next_played_day、skipped_game_dates、理由、保護対象）をtime_progression.progression_historyへ追記する。
+- 次game_dateの2つのphase scheduleと次のday_planを作成し、rotation_schedule、world_state、current_state、time_progression、gm/day_planの進行状態は同一の原子的コミットに含める。16枠すべてがterminalでない、day_planが不一致、または履歴に矛盾がある場合は日付進行を行わない。
+- 次のプレイ対象日までのスキップ期間は時間圧縮のみ。キャラクターの行動・内面・会話・関係性変化・個人日記を創作せず、固定カレンダー情報とGMの時間進行記録だけを扱う。
+- phase 2 slot-16が期限切れpendingとしてskipされる場合も、skip確定後に16枠全体のclose条件を満たしたときだけ日付進行を行う。skip単独ではgame_dateを進めない。
 
 ## ユーザー指定による遅延補完
 ユーザーが特定のpending slotと担当キャラクターの更新を明示した場合に限り、GMはそのslotを一度限りの遅延補完として処理できる。通常ターンと混同せず、元のturn_id・real_date・game_dateを維持し、recovery metadataをschedule・update_history・AI更新日誌に残す。他の期限切れslotはバックフィルしない。

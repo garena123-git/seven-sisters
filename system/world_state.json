@@ -12,11 +12,12 @@
   "date_model": "TIME SYSTEM v2.0 active from 2026-05-03. Each game date has 16 slots across two consecutive real dates: phase 1 morning-to-school-end and phase 2 after-school-to-sleep. The legacy pending slot 2026-12-17:slot-08 was closed as a user-authorized late recovery; all earlier legacy history remains unchanged.",
   "time_system_version": "2.0-half-day",
   "time_system_status": "active",
-  "legacy_close_turn_id": null,
+  "legacy_close_turn_id": "2026-12-17:slot-08",
   "next_game_date_after_migration": "2026-05-03",
   "slots_per_game_day": 16,
   "slots_per_phase": 8,
   "current_phase": "morning_to_school_end",
   "date_advances_after_game_day_close": true,
-  "legacy_date_advances_after_slot_terminal": true
+  "legacy_date_advances_after_slot_terminal": true,
+  "legacy_pending_turn_id": null
 }

@@ -13,7 +13,7 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 - GMは各ゲーム内日の前半開始前にgm/day_plan.jsonを作成し、days_until_next_played_day（1〜7）、next_played_date、skipped_game_dates、理由、保護対象の約束/行事を確定する。スキップ日数は設定値−1。
 - 新しい確定約束や固定行事が生じた場合、GMは計画を短縮できる。計画の延長は禁止。約束・行事を飛び越える計画は禁止。
 - スキップ日にはキャラクターターンや個人日記を作らない。固定カレンダー情報と時間進行のメタ記録のみを扱う。
-- 旧方式の確定履歴は不変。system/time_progression.jsonに記載された旧方式の最終pending slotを閉じた後、指定されたnext_game_dateから新方式を開始。
+- 旧方式の確定履歴は不変。現行リポジトリでは旧方式の最終slotは閉鎖済みで、migration.status=active、pending_legacy_turn_id=null、legacy_closed_turn_id=2026-12-17:slot-08を正とする。移行処理を再実行しない。
 
 ## 1. Read
 最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、関係性、GM状態、学園設定を読む。

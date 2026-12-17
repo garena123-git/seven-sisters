@@ -58,7 +58,7 @@
   "migration": {
     "status": "active",
     "legacy_real_date": "2026-12-17",
-    "pending_legacy_turn_id": "2026-12-17:slot-08",
+    "pending_legacy_turn_id": null,
     "pending_legacy_game_date": "2026-05-02",
     "next_game_date_after_legacy_close": "2026-05-03",
     "first_new_phase": "morning_to_school_end",

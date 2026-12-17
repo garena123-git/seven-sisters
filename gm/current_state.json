@@ -75,7 +75,8 @@
     "2026-12-17、ユーザーの明示指示により篠宮千紗（teacher_T1）の旧方式最終slot-08（game_date 2026-05-02）を一度限りの遅延補完として実行。通常の実行窓外であることをschedule・update_history・AI更新日誌のrecovery metadataに明記し、他の期限切れslotは遡及実行しない。土曜午前4時限の担任業務・学級活動・教材準備を記録。",
     "旧方式最終slot-08を確定。旧方式の最終日レビューを実施し、4月25日〜5月2日の曜日・授業区分・担当順・既存の交流と未確定事項を照合。5月2日の澪とすみれの待ち合わせは当事者間の返答待ちのまま維持し、教師の知識には含めない。",
     "TIME SYSTEM v2.0をactiveへ移行。最初のgame_dateは2026-05-03。phase 1はreal_date 2026-12-18、phase 2は2026-12-19で、両者は同じgame_dateを共有する。",
-    "GM day plan: 2026-05-03の次のプレイ対象日は2026-05-04（days_until_next_played_day=1、スキップ0日）。5月4日はみどりの日のため通常授業なしだが、休日の寮生活を描けるためプレイ対象日にする。"
+    "GM day plan: 2026-05-03の次のプレイ対象日は2026-05-04（days_until_next_played_day=1、スキップ0日）。5月4日はみどりの日のため通常授業なしだが、休日の寮生活を描けるためプレイ対象日にする。",
+    "運用同期確認（2026-12-17）：水瀬透子（student_G）の現行担当AIはMuse。2026-12-18以降のrotation_schedule、AI_AGENT_GUIDE、プロフィールを正とし、過去のGrok／Claude表記は当時の担当履歴としてのみ扱う。"
   ],
   "pending_corrections": [],
   "time_system_version": "2.0-half-day",

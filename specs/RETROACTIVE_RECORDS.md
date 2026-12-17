@@ -22,3 +22,10 @@
 
 ## 知識状態
 `direct`（本人が経験）、`witnessed`（目撃）、`told`（伝聞）、`inferred`（推測）、`unknown`（不知）を区別する。推測を確定事実として扱わない。
+
+
+## スキップ済みslotとの境界
+
+- rotation_schedule / update_historyでskippedと確定したslotを、過去補完の仕組みで通常ターンとして再実行・埋め戻してはならない。
+- 未実行slotの空白を、本人の行動・台詞・内面・個人日記で推測して埋めない。スキップは運用上のterminal状態として保つ。
+- ユーザーが特定slotと担当キャラクターを明示して遅延補完を指示した場合のみ、user_authorized_late_recoveryを一度限り適用できる。これはskipped確定後のslotには適用せず、他slotへ拡張しない。

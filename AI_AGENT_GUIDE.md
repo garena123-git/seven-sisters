@@ -29,7 +29,7 @@
 - ゲーム内日を閉じた後、GMが事前に確定したdays_until_next_played_day（1〜7）に従って次のプレイ対象日を決める。実際に飛ばす日数は値−1。スキップ期間にキャラクターターンや個人日記を作らない。
 - GMは各ゲーム内日の前半開始前に、次のプレイ対象日・経過日数・スキップ対象日・理由・未解決の約束/行事を記録する。新しい確定約束が生じた場合は既存計画を短縮できるが延長しない。
 - 旧方式の履歴・確定済みslotはそのまま保持する。新方式への移行はsystem/time_progression.jsonに記載された旧バッチ終了後の境界から開始し、過去を遡及変換しない。
-- 現在の移行境界では、次回のChatGPT slot-01が最初に旧方式pendingの2026-12-17:slot-08をSKIP_RULESに従って確定し、旧方式のslot-08後GMレビューを完了する。その後、migrationをactiveへ変更し、2026-05-03の前半用day planを約束・行事の確認後に作成してから新方式slot-01を実行する。これらの移行処理は追加キャラクターターンや追加日付進行ではない。
+- TIME SYSTEM v2.0への移行は完了済み。旧方式最終slot 2026-12-17:slot-08はcommittedで閉鎖されている。migration.status=active、pending_legacy_turn_id=null、legacy_closed_turn_id=2026-12-17:slot-08がrotation_schedule/time_progressionで一致することを確認し、旧方式のskip・レビュー・移行処理を再実行しない。不一致なら停止して報告する。
 - 詳細はspecs/UPDATE_PROTOCOL.md、specs/GM_RULES.md、specs/CONTINUITY_RULES.md、system/time_progression.jsonを参照する。
 
 ## 権限
@@ -50,7 +50,7 @@ Museは確定済みGM設定に従う。共有イベントや施設などの変�
 school/school_profile.jsonは学園の基本設定、school/class_roster.jsonはクラス所属、school/classroom_layout.jsonは固定座席、school/timetable.jsonとschool/weekly_schedule.jsonは授業時間・科目割当、school/staff_assignments.jsonは教員担当、school/facilities.jsonとschool/campus_map.jsonは施設と位置関係を定義する。食事はdormitory/meal_system.json、居室設備はdormitory/room_layouts.jsonを参照する。world/genre_and_campus_phenomenon.mdは作品ジャンルと学園の不思議な性質を定義する。固定設定を各AIが独自に変更してはならない。未確定項目は推測で断定せず、GMへの提案として残す。
 
 ## 過去補完
-担当ターンの過去の行動を追加できる。必ずevent_dateとrecorded_atを分ける。既存の確定記録、時間割、行事、目撃者、知識境界との矛盾を検査し、解消できなければ追加しない。既存記録の上書き・削除は禁止する。キャラクター本人は記録が後から作成されたことやAI担当制を認識しない。
+担当ターンの過去の行動を、既存の記録・明示された根拠に基づく非矛盾な追加としてのみ記録できる。必ずevent_dateとrecorded_atを分け、時間割、行事、目撃者、知識境界との整合性を検査する。根拠が不足する場合は追加しない。skippedまたは期限切れslotを過去補完で埋め戻してはならない。ユーザーが特定のpending slotと担当キャラクターを明示した場合のみ、user_authorized_late_recoveryを一度限り適用できる。既存記録の上書き・削除は禁止する。キャラクター本人は記録が後から作成されたことやAI担当制を認識しない。
 
 ## 記録
 - 客観的な出来事はrecords/daily/。
