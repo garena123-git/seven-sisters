@@ -607,6 +607,40 @@
         }
       ],
       "notes": "乃々花が返信を読むか、写真共有に応じるか、実際に合流するかは乃々花の担当AI（ChatGPT）が決める。既読・承諾・関係性変化は未確定。"
+    },
+    {
+      "event_id": "INT-2026-04-29-E-A-01",
+      "game_date": "2026-04-29",
+      "recorded_at": "2026-12-17",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_A"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "after_school",
+      "confirmed_facts": [
+        "小鳥遊ましろが放課後、中庭の花壇のそばで花のスケッチをした。",
+        "ましろは4月13日の見比べ誘いについて、急がなくて大丈夫だと短い再連絡を桜庭乃々花へ送信した（msg-2026-04-29-student_E-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-13-E-A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "乃々花が読むか、返答するかは乃々花の担当AI（ChatGPT）が決める。既読・承諾・関係性変化は未確定。"
     }
   ],
   "entry_schema": {

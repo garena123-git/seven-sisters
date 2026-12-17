@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "Muse",
-  "turn_id": "2026-12-17:slot-04",
-  "game_date": "2026-04-28",
+  "turn_id": "2026-12-17:slot-05",
+  "game_date": "2026-04-29",
   "requested_at": "2026-12-17",
-  "note": "Repair: restore diary_index and interaction_log history overwritten by placeholder error during slot-04, and mechanically finalize slot-04 state. No story content changed."
+  "note": "Publish slot-05 Mashiro update."
 }

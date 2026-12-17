@@ -216,6 +216,15 @@
       "status": "committed",
       "finalized_by": "Muse",
       "repair_note": "担当AIの実行（メッセージ送信・interaction記録）は行われたが、placeholder誤置換で状態確定が欠けていたため、修整対応として機械的に確定。個人日記は未作成。"
+    },
+    {
+      "turn_id": "2026-12-17:slot-05",
+      "real_date": "2026-12-17",
+      "game_date": "2026-04-29",
+      "slot_index": 4,
+      "character_id": "student_E",
+      "owner_ai": "Muse",
+      "status": "committed"
     }
   ],
   "skipped_turns": [
