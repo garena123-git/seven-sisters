@@ -641,6 +641,76 @@
         }
       ],
       "notes": "乃々花が読むか、返答するかは乃々花の担当AI（ChatGPT）が決める。既読・承諾・関係性変化は未確定。"
+    },
+    {
+      "event_id": "INT-2026-05-03-A-G-01",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-18",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "乃々花が透子からの写真共有の提案（msg-2026-04-28-student_G-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_A-G-01）。",
+        "乃々花は写真を見せてもらいたいと返信した（msg-2026-05-03-student_A-G-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-25-A-G-01",
+        "INT-2026-04-28-G-A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "透子の返信・写真共有・対面交流の日時は未確定。透子の行動や内面は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-03-A-E-01",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-18",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_E"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "乃々花がましろからのスケッチと写真の見比べの誘い（msg-2026-04-29-student_E-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_A-E-01）。",
+        "乃々花は都合の合う日に一緒に見比べたいと返信した（msg-2026-05-03-student_A-E-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-13-E-A-01",
+        "INT-2026-04-29-E-A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_E",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ましろの返信・見比べの日時・対面実施は未確定。ましろの行動や内面は確定しない。"
     }
   ],
   "entry_schema": {

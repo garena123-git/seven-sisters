@@ -2,10 +2,10 @@
   "status": "ready",
   "current_real_date": "2026-12-18",
   "current_game_date": "2026-05-03",
-  "next_slot_index": 0,
-  "current_turn_id": "2026-12-18:slot-01",
-  "last_committed_turn_id": "2026-12-17:slot-08",
-  "gm_phase": "awaiting_phase_1_slot_01_preflight",
+  "next_slot_index": 1,
+  "current_turn_id": "2026-12-18:slot-02",
+  "last_committed_turn_id": "2026-12-18:slot-01",
+  "gm_phase": "awaiting_phase_1_slot_02_preflight",
   "confirmed_environment": {
     "game_date": "2026-05-03",
     "weekday": "日曜日",
@@ -77,7 +77,8 @@
     "TIME SYSTEM v2.0をactiveへ移行。最初のgame_dateは2026-05-03。phase 1はreal_date 2026-12-18、phase 2は2026-12-19で、両者は同じgame_dateを共有する。",
     "GM day plan: 2026-05-03の次のプレイ対象日は2026-05-04（days_until_next_played_day=1、スキップ0日）。5月4日はみどりの日のため通常授業なしだが、休日の寮生活を描けるためプレイ対象日にする。",
     "運用同期確認（2026-12-17）：水瀬透子（student_G）の現行担当AIはMuse。2026-12-18以降のrotation_schedule、AI_AGENT_GUIDE、プロフィールを正とし、過去のGrok／Claude表記は当時の担当履歴としてのみ扱う。",
-    "TIME SYSTEM v2.0の運用注記：gm_notes内の「各slotは独立したゲーム内1日。8枠でゲーム内8日を進行する」という記述は、2026-05-02までの旧方式履歴を説明するもの。2026-05-03以降の現行ルールには適用しない。現行は16slot=1 game_date。"
+    "TIME SYSTEM v2.0の運用注記：gm_notes内の「各slotは独立したゲーム内1日。8枠でゲーム内8日を進行する」という記述は、2026-05-02までの旧方式履歴を説明するもの。2026-05-03以降の現行ルールには適用しない。現行は16slot=1 game_date。",
+    "2026-12-18 slot-01（game_date 2026-05-03）の桜庭乃々花の更新を確定。日曜日・憲法記念日のため通常授業なし。寮で過ごす朝に水瀬透子と小鳥遊ましろからの未読メッセージを本人として読み、それぞれ返信した。返信への相手の反応・写真共有・対面予定は未確定。次slot-02はMuse担当の久遠すみれ。"
   ],
   "pending_corrections": [],
   "time_system_version": "2.0-half-day",

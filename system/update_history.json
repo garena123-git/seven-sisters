@@ -249,6 +249,16 @@
         "authorized_at": "2026-12-17",
         "executed_outside_normal_window": true
       }
+    },
+    {
+      "turn_id": "2026-12-18:slot-01",
+      "real_date": "2026-12-18",
+      "game_date": "2026-05-03",
+      "slot_index": 0,
+      "game_day_slot_index": 1,
+      "character_id": "student_A",
+      "owner_ai": "ChatGPT",
+      "status": "committed"
     }
   ],
   "skipped_turns": [

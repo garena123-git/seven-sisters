@@ -120,6 +120,24 @@
       "turn_id": "2026-12-17:slot-05",
       "reply_to_message_id": null,
       "body": "乃々花さん、先日のスケッチと写真の見比べのお誘い、急がなくて大丈夫です。今日、中庭の花をもう一枚描きました。もし気が向いたら、いつか見せ合えたら嬉しいです。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_A-G-01",
+      "sender_id": "student_A",
+      "recipient_id": "student_G",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-01",
+      "reply_to_message_id": "msg-2026-04-28-student_G-01",
+      "body": "もちろん、ぜひ見せてほしいな。透子ちゃんが見つけた中庭の光、どんなふうに写っているのか楽しみ。お互いに都合のいいときに、ゆっくり見せてもらえたら嬉しいです。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_A-E-01",
+      "sender_id": "student_A",
+      "recipient_id": "student_E",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-01",
+      "reply_to_message_id": "msg-2026-04-29-student_E-01",
+      "body": "メッセージありがとう。私も、ましろちゃんのスケッチと写真を一緒に見比べてみたいな。急がず、都合が合う日にゆっくり見せ合おうね。"
     }
   ],
   "read_receipts": [
@@ -186,6 +204,22 @@
       "game_date": "2026-04-28",
       "read_at": "2026-04-28",
       "turn_id": "2026-12-17:slot-04"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_A-G-01",
+      "message_id": "msg-2026-04-28-student_G-01",
+      "reader_id": "student_A",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-18:slot-01"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_A-E-01",
+      "message_id": "msg-2026-04-29-student_E-01",
+      "reader_id": "student_A",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-18:slot-01"
     }
   ]
 }

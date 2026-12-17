@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "maintenance-2026-12-17-legacy-note-clarification",
+  "turn_id": "2026-12-18:slot-01",
   "game_date": "2026-05-03",
-  "requested_at": "2026-12-17",
-  "note": "Republish the Observer Console with an append-only note clarifying that legacy one-slot/one-day GM notes are historical only."
+  "requested_at": "2026-12-18",
+  "note": "Publish the committed TIME SYSTEM v2.0 phase-1 slot-01 update and append-only diary/message records."
 }
