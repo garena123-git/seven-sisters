@@ -4,7 +4,7 @@
 
 ## Project status
 - Version: v1.2 world foundation
-- Status: initial setup / GM and school foundation
+- Status: active simulation / TIME SYSTEM v2.0 operational
 - Language: Japanese
 - Repository: https://github.com/garena123-git/seven-sisters
 
@@ -26,7 +26,7 @@
 - TIME SYSTEM v2.0: 16 slots per game day, split into two phases of eight slots: morning through end of classes, then after school through bedtime.
 - The two consecutive real-world execution dates share one game_date. real_date and game_date remain separate on every slot.
 - GM decides days_until_next_played_day (1–7) before phase 1. Skipped calendar dates are time compression only; they create no character actions or diaries.
-- Historical schedules remain in their original legacy format. New mode activates only after the migration boundary in system/time_progression.json.
+- Historical schedules remain in their original legacy format. The migration boundary is already closed at 2026-12-17:slot-08 (committed); TIME SYSTEM v2.0 is active from game_date 2026-05-03 onward. Do not rerun the migration.
 
 ## School setting
 「私立 星ヶ丘英愛女子学園」。略称は「英愛」。読みは「えいあい」。架空の地方都市・汐見市にある、伝統を少し残した現代的な小規模全寮制女子校。都市名・規模の一部は仮設定であり、詳細はGMが段階的に確定する。
