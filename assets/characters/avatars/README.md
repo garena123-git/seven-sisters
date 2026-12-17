@@ -1,11 +1,21 @@
-# SEVEN SISTERS Character Avatar Atlas
+# SEVEN SISTERS Character Avatar Assets
 
-- Asset: `seven_sisters_avatar_atlas_v1.webp`
-- Format: WebP, 192 × 96 px, 4 columns × 2 rows.
-- Each tile: 48 × 48 px.
-- Intended use: small character identity marks in cast cards, diary cards, featured diary metadata, and private-reply metadata.
+## Student avatar generation
 
-## Sprite order
+The seven student avatar files are generated during the GitHub Pages build from the approved full-body reference illustrations in `assets/characters/students/standing/`.
+
+- Output directory in the deployed site: `assets/characters/avatars/`
+- Output names: `student_A_avatar_v1.webp` through `student_G_avatar_v1.webp`
+- Output format: WebP, 192 × 192 px, quality 78.
+- Source crop: centered 480 × 480 px square from the top of each approved 1024 × 1536 standing illustration.
+- The build script is `scripts/build_character_avatars.py`.
+- Original PNG reference illustrations are never modified.
+
+The top-center crop is shared because the seven approved standing illustrations use the same centered portrait framing. If a future reference illustration changes its framing, update the crop coordinates in the build script and record the adjustment here.
+
+## Teacher fallback atlas
+
+`seven_sisters_avatar_atlas_v1.webp` remains the compact fallback artwork for teacher_T1 until a dedicated approved teacher portrait is added. The atlas sprite order is:
 
 | Grid | Character ID | Name |
 |---|---|---|
@@ -18,4 +28,4 @@
 | Row 2, Col 3 | student_G | 水瀬 透子 |
 | Row 2, Col 4 | teacher_T1 | 篠宮 千紗 |
 
-The atlas is a compact display asset only. Character identity, hair, eye, age, height, and clothing rules remain governed by the character JSON profiles, `VISUAL_GUIDE.md`, and `WORLD_BIBLE.md`. When replacing artwork, preserve the sprite order or update the mapping in `index.html`, and create a new version rather than silently overwriting approved artwork.
+Character identity, hair, eye, age, height, and clothing rules remain governed by each character JSON, `VISUAL_GUIDE.md`, and `WORLD_BIBLE.md`.
