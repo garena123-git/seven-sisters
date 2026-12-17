@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "Muse",
-  "turn_id": "2026-12-17:slot-05",
-  "game_date": "2026-04-29",
+  "turn_id": "2026-12-17:slot-07",
+  "game_date": "2026-05-01",
   "requested_at": "2026-12-17",
-  "note": "Repair: remove obsolete Grok deployment policy checks from validator after ownership transfer cleanup."
+  "note": "Publish slot-07 Riko update (and preceding slot-06 skip finalization)."
 }

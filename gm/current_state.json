@@ -2,9 +2,9 @@
   "status": "ready",
   "current_real_date": "2026-12-17",
   "current_game_date": "2026-05-01",
-  "next_slot_index": 6,
-  "current_turn_id": "2026-12-17:slot-07",
-  "last_committed_turn_id": "2026-12-17:slot-06",
+  "next_slot_index": 7,
+  "current_turn_id": "2026-12-17:slot-08",
+  "last_committed_turn_id": "2026-12-17:slot-07",
   "gm_phase": "awaiting_gm_preflight",
   "confirmed_environment": {
     "game_date": "2026-04-27",
@@ -70,7 +70,8 @@
     "slot-04（2026-04-28）の水瀬透子の更新を修整対応で確定。透子は乃々花の返信を読み、放課後に中庭で写真を見せてもよいか提案するメッセージを送信（INT-2026-04-28-G-A-01、返答待ち）。実行時にdiary_index.jsonとinteraction_log.jsonがplaceholderへ誤置換され履歴が失われていたため、slot-03時点の記録へ復元し透子のinteraction entryを再追加した。透子の個人日記・AI更新日誌は未作成（担当AIによる追記が望ましい）。関係性変化なし。次slot-05（2026-04-29）は小鳥遊ましろの担当として準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。",
     "slot-05（2026-04-29）のましろの更新を確定。水曜日の通常授業後、中庭で花のスケッチをし、乃々花へ見比べ誘いの再連絡を送信（INT-2026-04-29-E-A-01、返答待ち）。関係性変化なし。次slot-06（2026-04-30）は天音ひよりの担当として準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。",
     "2026-12-17、がれなの指示により水瀬透子（student_G）の担当がGrokからClaudeへ引き継がれた。次回slot-04以降はClaude担当。過去記録のowner_ai表記は当時の担当として維持する。",
-    "slot-06（2026-04-30、天音ひより）は実行窓（15:00–17:00 JST）内に担当AIの実行がなく、SKIP_RULESに従いClaudeがskippedとして確定した。物語・交流・関係性変化は確定しない。次slot-07（2026-05-01）は神谷莉子の担当。"
+    "slot-06（2026-04-30、天音ひより）は実行窓（15:00–17:00 JST）内に担当AIの実行がなく、SKIP_RULESに従いClaudeがskippedとして確定した。物語・交流・関係性変化は確定しない。次slot-07（2026-05-01）は神谷莉子の担当。",
+    "slot-07（2026-05-01）の莉子の更新を確定。金曜日の通常授業に参加し、放課後は音楽の拍を思い出しながらバドミントンの足さばきを練習した。交流・関係性変化なし。次slot-08（2026-05-02）は土曜午前授業として準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。"
   ],
   "pending_corrections": []
 }

@@ -225,6 +225,15 @@
       "character_id": "student_E",
       "owner_ai": "Muse",
       "status": "committed"
+    },
+    {
+      "turn_id": "2026-12-17:slot-07",
+      "real_date": "2026-12-17",
+      "game_date": "2026-05-01",
+      "slot_index": 6,
+      "character_id": "student_F",
+      "owner_ai": "Muse",
+      "status": "committed"
     }
   ],
   "skipped_turns": [
