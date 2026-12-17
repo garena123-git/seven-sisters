@@ -137,7 +137,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .featured-person{color:inherit}
 .reading-author{color:#8d7181}
 .reply-author{color:#796b80}
-.reading-entry[class*="character-student_"]{border-left-width:4px;background:linear-gradient(90deg,var(--char-soft,white),#fff 25%)}
+.reading-entry[class*="character-student_"],.reading-entry.character-teacher_T1{border-left-width:4px;background:linear-gradient(90deg,var(--char-soft,white),#fff 25%)}
 .reading-entry.character-student_A{--char-accent:#d1849e;--char-soft:#fff8fa;border-left-color:#d1849e}
 .reading-entry.character-student_B{--char-accent:#9991b8;--char-soft:#faf9fd;border-left-color:#9991b8}
 .reading-entry.character-student_C{--char-accent:#dc985f;--char-soft:#fffbf6;border-left-color:#dc985f}
@@ -526,7 +526,7 @@ function renderDiaryCard(entry){
   const replies=!isSchool&&!isAi?asArray(data.privateDiaryReplies).filter(reply=>reply.reply_to_entry_id===entry.entry_id).slice().sort((a,b)=>String(a.game_date||"").localeCompare(String(b.game_date||""))):[];
   const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span class="reply-author">'+characterIdentityMarkup(reply.author_character_id,personName(reply.author_character_id),"reply-avatar")+'<span>本人の内面記録</span></span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
   const className=isAi?" ai-entry":isSchool?" school-entry":"";
-  return '<article class="reading-entry'+className+(avatarClasses[entry.character_id]?" character-"+entry.character_id:"")+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+characterIdentityMarkup(entry.character_id,who,"diary-avatar")+'</span></div>'+
+  return '<article class="reading-entry'+className+((standingPortraits[entry.character_id]||entry.character_id==="teacher_T1")?" character-"+entry.character_id:"")+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+characterIdentityMarkup(entry.character_id,who,"diary-avatar")+'</span></div>'+
     '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
     detailsMarkup+replyMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }
