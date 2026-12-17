@@ -115,15 +115,39 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;position:relative;color:#fff;font-family:Georgia,serif;font-size:22px;box-shadow:inset 0 0 0 5px #ffffff60}
 .avatar:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;right:-1px;top:4px;background:#fff;border:3px solid #e8cad3}
 .avatar.a{background:linear-gradient(135deg,#eeb5c2,#cc8399)}.avatar.b{background:linear-gradient(135deg,#c6c2d6,#8d8aa9)}.avatar.c{background:linear-gradient(135deg,#f0bd8e,#d98f66)}.avatar.d{background:linear-gradient(135deg,#a58ab6,#67567d)}.avatar.e{background:linear-gradient(135deg,#add6c4,#75a995)}.avatar.f{background:linear-gradient(135deg,#e99a93,#c9666a)}.avatar.g{background:linear-gradient(135deg,#8ea4d1,#516c9c)}.avatar.t{background:linear-gradient(135deg,#c7a99a,#8d7469)}
-.character-avatar{display:inline-block;flex:0 0 auto;width:58px;height:58px;vertical-align:middle;border:2px solid #fff;border-radius:50%;object-fit:cover;object-position:50% 5%;background:#eee8ee;box-shadow:0 3px 12px rgba(83,64,78,.12);overflow:hidden}
-.character-avatar.diary-avatar{width:30px;height:30px}
-.character-avatar.featured-avatar{width:36px;height:36px}
-.character-avatar.reply-avatar{width:22px;height:22px}
-.character-avatar.t{background-image:url("assets/characters/avatars/seven_sisters_avatar_atlas_v1.webp");background-size:400% 200%;background-position:100% 100%;}
+.avatar-frame{display:inline-block;position:relative;flex:0 0 auto;width:58px;height:58px;vertical-align:middle;border:2px solid #fff;border-radius:50%;background:#f2edf2;box-shadow:0 3px 12px rgba(83,64,78,.12);overflow:hidden}
+.avatar-frame img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:scale(2.5);transform-origin:50% 0%;image-rendering:auto}
+.avatar-frame.diary-avatar{width:42px;height:42px}
+.avatar-frame.featured-avatar{width:48px;height:48px}
+.avatar-frame.reply-avatar{width:26px;height:26px}
+.teacher-avatar{display:block;width:100%;height:100%;background-image:url("assets/characters/avatars/seven_sisters_avatar_atlas_v1.webp");background-size:400% 200%;background-position:100% 100%}
+.char-identity{--char-accent:#b18a9b;--char-soft:#f8f1f5;display:inline-flex;align-items:center;gap:9px;padding:5px 11px 5px 6px;border:1px solid var(--char-accent);border-color:color-mix(in srgb,var(--char-accent) 25%,white);border-radius:999px;background:var(--char-soft);color:#5e5261;line-height:1.25;text-align:left}
+.char-identity-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.char-identity-copy strong{font-size:11px;font-weight:750;white-space:nowrap}
+.char-identity-copy small{font-size:9px;color:#887b89;white-space:nowrap}
+.char-student_A{--char-accent:#d1849e;--char-soft:#fff1f5}
+.char-student_B{--char-accent:#9991b8;--char-soft:#f3f1fa}
+.char-student_C{--char-accent:#dc985f;--char-soft:#fff5ea}
+.char-student_D{--char-accent:#80618f;--char-soft:#f5f0f8}
+.char-student_E{--char-accent:#79a994;--char-soft:#edf7f1}
+.char-student_F{--char-accent:#cc6a70;--char-soft:#fff0f0}
+.char-student_G{--char-accent:#617daf;--char-soft:#eef3fb}
+.char-teacher_T1{--char-accent:#a58c80;--char-soft:#f8f2ed}
 .featured-person,.reading-author,.reply-author{display:inline-flex;align-items:center;gap:7px}
 .featured-person{color:inherit}
 .reading-author{color:#8d7181}
 .reply-author{color:#796b80}
+.reading-entry[class*="character-student_"]{border-left-width:4px;background:linear-gradient(90deg,var(--char-soft,white),#fff 25%)}
+.reading-entry.character-student_A{--char-accent:#d1849e;--char-soft:#fff8fa;border-left-color:#d1849e}
+.reading-entry.character-student_B{--char-accent:#9991b8;--char-soft:#faf9fd;border-left-color:#9991b8}
+.reading-entry.character-student_C{--char-accent:#dc985f;--char-soft:#fffbf6;border-left-color:#dc985f}
+.reading-entry.character-student_D{--char-accent:#80618f;--char-soft:#fbf9fc;border-left-color:#80618f}
+.reading-entry.character-student_E{--char-accent:#79a994;--char-soft:#f7fbf8;border-left-color:#79a994}
+.reading-entry.character-student_F{--char-accent:#cc6a70;--char-soft:#fff9f9;border-left-color:#cc6a70}
+.reading-entry.character-student_G{--char-accent:#617daf;--char-soft:#f8faff;border-left-color:#617daf}
+.reading-entry.character-teacher_T1{--char-accent:#a58c80;--char-soft:#fbf8f5;border-left-color:#a58c80}
+.reading-author .char-identity{margin:-2px 0}
+@media(max-width:600px){.reading-entry{padding:18px 15px}.avatar-frame.diary-avatar{width:38px;height:38px}.char-identity{gap:7px;padding-right:9px}.char-identity-copy strong{font-size:10px}.char-identity-copy small{font-size:8px}}
 .person-name{font-size:15px;font-weight:700;line-height:1.35}
 .person-en{font-family:Georgia,serif;color:#a39aa5;font-size:9px;letter-spacing:.04em;margin-top:4px}
 .person-meta{font-size:9px;color:#9b8e9b;margin-top:5px}
@@ -443,10 +467,18 @@ const standingPortraits={
 };
 function avatarMarkup(id,label,sizeClass){
   const file=standingPortraits[id];
-  const cls='character-avatar '+(sizeClass||"");
-  if(file)return '<img class="'+cls+'" src="assets/characters/students/standing/'+file+'" alt="'+safe(label||id)+'" loading="lazy">';
-  if(id==="teacher_T1")return '<span class="character-avatar t '+(sizeClass||"")+'" role="img" aria-label="'+safe(label||id)+'"></span>';
+  const cls='avatar-frame '+(sizeClass||"");
+  if(file)return '<span class="'+cls+'"><img src="assets/characters/students/standing/'+file+'" alt="'+safe(label||id)+'" loading="lazy" decoding="async"></span>';
+  if(id==="teacher_T1")return '<span class="'+cls+'"><span class="teacher-avatar" role="img" aria-label="'+safe(label||id)+'"></span></span>';
   return "";
+}
+function characterIdentityMarkup(id,label,sizeClass){
+  if(!id)return safe(label||"学園");
+  const person=data.peopleById[id];
+  const name=personName(id,label);
+  const hair=person?.visual_identity?.natural_hair_color||"";
+  const sub=hair?("自然髪色 · "+hair):(person?.role==="teacher"?"教職員":"高校2年A組");
+  return '<span class="char-identity char-'+safe(id)+'">'+avatarMarkup(id,name,sizeClass)+'<span class="char-identity-copy"><strong>'+safe(name)+'</strong><small>'+safe(sub)+'</small></span></span>';
 }
 function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
 function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
@@ -468,7 +500,7 @@ function renderFeatured(){
   const month=parts.length===3?parts[1]:"";
   $("featured").innerHTML=
     '<article class="featured"><div class="featured-date"><small>THE LATEST PAGE</small><strong>'+safe(day)+'</strong><span>'+safe(month?month+" / 2026":"GAME DATE")+'</span></div>'+
-    '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span class="featured-person">'+avatarMarkup(latest.character_id,who,"featured-avatar")+'<span>'+safe(who)+'</span></span><span>'+safe(d)+'</span></div>'+
+    '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span class="featured-person">'+characterIdentityMarkup(latest.character_id,who,"featured-avatar")+'</span><span>'+safe(d)+'</span></div>'+
     '<h3 class="entry-title">'+safe(latest.title||"無題の記録")+'</h3><p class="entry-text">'+safe(text)+'</p></div></article>';
   const heroDate=$("hero-date"),heroTitle=$("hero-note-title"),heroSummary=$("hero-note-summary"),heroAuthor=$("hero-note-author");
   if(heroDate)heroDate.textContent=d?("APRIL "+month+" · "+day):"FROM THE DIARY ROOM";
@@ -492,9 +524,9 @@ function renderDiaryCard(entry){
   }
   const detailsMarkup=details?'<details><summary>記録メモ・関連情報</summary>'+details+'</details>':"";
   const replies=!isSchool&&!isAi?asArray(data.privateDiaryReplies).filter(reply=>reply.reply_to_entry_id===entry.entry_id).slice().sort((a,b)=>String(a.game_date||"").localeCompare(String(b.game_date||""))):[];
-  const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span class="reply-author">'+avatarMarkup(reply.author_character_id,personName(reply.author_character_id),"reply-avatar")+'<span>'+safe(personName(reply.author_character_id))+' · 本人の内面記録</span></span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
+  const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span class="reply-author">'+characterIdentityMarkup(reply.author_character_id,personName(reply.author_character_id),"reply-avatar")+'<span>本人の内面記録</span></span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
   const className=isAi?" ai-entry":isSchool?" school-entry":"";
-  return '<article class="reading-entry'+className+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+avatarMarkup(entry.character_id,personName(entry.character_id,entry.character_name),"diary-avatar")+'<span>'+safe(who)+'</span></span></div>'+
+  return '<article class="reading-entry'+className+(avatarClasses[entry.character_id]?" character-"+entry.character_id:"")+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+characterIdentityMarkup(entry.character_id,who,"diary-avatar")+'</span></div>'+
     '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
     detailsMarkup+replyMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }
