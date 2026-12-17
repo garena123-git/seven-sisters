@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "time_system_version": "3.0-half-day",
+  "time_system_version": "2.0-half-day",
   "timezone": "Asia/Tokyo",
   "slots_per_game_day": 16,
   "slots_per_phase": 8,

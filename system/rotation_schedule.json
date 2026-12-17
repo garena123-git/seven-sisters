@@ -428,5 +428,6 @@
     "pending_legacy_turn_id": "2026-12-17:slot-08",
     "next_game_date_after_legacy_close": "2026-05-03",
     "new_model_starts_with": "morning_to_school_end"
-  }
+  },
+  "time_system_version": "2.0-half-day"
 }

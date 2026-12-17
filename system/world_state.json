@@ -8,13 +8,15 @@
   "game_days_per_real_day": 0.5,
   "next_slot_index": 7,
   "last_committed_turn_id": "2026-12-17:slot-07",
-  "date_advances_after_commit_or_skip": true,
+  "date_advances_after_commit_or_skip": false,
   "date_model": "Legacy schedule through 2026-12-17: each slot retains its historical game_date. After pending legacy slot 2026-12-17:slot-08 is finalized, TIME SYSTEM v2.0 starts at 2026-05-03: 16 slots share one game_date across two real dates; game_date advances only after phase 2 slot 16 closes.",
-  "time_system_version": "3.0-half-day",
+  "time_system_version": "2.0-half-day",
   "time_system_status": "migration_pending_legacy_close",
   "legacy_close_turn_id": "2026-12-17:slot-08",
   "next_game_date_after_migration": "2026-05-03",
   "slots_per_game_day": 16,
   "slots_per_phase": 8,
-  "current_phase": "legacy_close_pending"
+  "current_phase": "legacy_close_pending",
+  "date_advances_after_game_day_close": true,
+  "legacy_date_advances_after_slot_terminal": true
 }

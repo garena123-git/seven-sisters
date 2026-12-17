@@ -75,7 +75,7 @@
     "TIME SYSTEM v2.0への移行を確定。旧方式の最終枠2026-12-17:slot-08（game_date 2026-05-02）は既存ルールでterminal確定するまで変更しない。確定後、2026-05-03を新方式の最初のgame_dateとし、前半8枠・後半8枠の計16枠で構成する。"
   ],
   "pending_corrections": [],
-  "time_system_version": "3.0-half-day",
+  "time_system_version": "2.0-half-day",
   "migration_status": "awaiting_legacy_close",
   "legacy_pending_turn_id": "2026-12-17:slot-08",
   "next_game_date_after_migration": "2026-05-03"
