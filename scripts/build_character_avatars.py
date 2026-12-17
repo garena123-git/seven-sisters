@@ -19,7 +19,7 @@ CHARACTERS = {
 }
 
 AVATAR_SIZE = 192
-SOURCE_CROP_SIZE = 480
+SOURCE_CROP_SIZE = 360
 
 
 def build_avatar(source: Path, destination: Path) -> int:
@@ -34,9 +34,9 @@ def build_avatar(source: Path, destination: Path) -> int:
 
         # The approved standing sheets use a consistent centered head-and-shoulders
         # framing. A square crop from the top-center keeps the full hair silhouette
-        # while removing the torso and legs from the avatar.
+        # while keeping the face and hair prominent and excluding most of the torso.
         left = (width - SOURCE_CROP_SIZE) // 2
-        top = 0
+        top = 20
         face_crop = image.crop(
             (left, top, left + SOURCE_CROP_SIZE, top + SOURCE_CROP_SIZE)
         )
@@ -66,7 +66,7 @@ def main() -> None:
         source = args.source / filename
         if not source.is_file():
             raise FileNotFoundError(f"Missing approved standing illustration: {source}")
-        destination = args.output / f"{character_id}_avatar_v1.webp"
+        destination = args.output / f"{character_id}_avatar_v2.webp"
         size = build_avatar(source, destination)
         total_bytes += size
         print(f"{character_id}: {destination.name} ({size:,} bytes)")

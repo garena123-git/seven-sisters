@@ -457,13 +457,13 @@ async function get(path){const response=await fetch(path,{cache:"no-store"});if(
 let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",featuredId:"",page:0,refreshing:false};
 
 const standingPortraits={
-  student_A:"student_A_avatar_v1.webp",
-  student_B:"student_B_avatar_v1.webp",
-  student_C:"student_C_avatar_v1.webp",
-  student_D:"student_D_avatar_v1.webp",
-  student_E:"student_E_avatar_v1.webp",
-  student_F:"student_F_avatar_v1.webp",
-  student_G:"student_G_avatar_v1.webp"
+  student_A:"student_A_avatar_v2.webp",
+  student_B:"student_B_avatar_v2.webp",
+  student_C:"student_C_avatar_v2.webp",
+  student_D:"student_D_avatar_v2.webp",
+  student_E:"student_E_avatar_v2.webp",
+  student_F:"student_F_avatar_v2.webp",
+  student_G:"student_G_avatar_v2.webp"
 };
 function avatarMarkup(id,label,sizeClass){
   const file=standingPortraits[id];

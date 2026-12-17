@@ -5,9 +5,9 @@
 The seven student avatar files are generated during the GitHub Pages build from the approved full-body reference illustrations in `assets/characters/students/standing/`.
 
 - Output directory in the deployed site: `assets/characters/avatars/`
-- Output names: `student_A_avatar_v1.webp` through `student_G_avatar_v1.webp`
+- Output names: `student_A_avatar_v2.webp` through `student_G_avatar_v2.webp`
 - Output format: WebP, 192 × 192 px, quality 78.
-- Source crop: centered 480 × 480 px square from the top of each approved 1024 × 1536 standing illustration.
+- Source crop: centered 360 × 360 px square from 20 px below the top of each approved 1024 × 1536 standing illustration.
 - The build script is `scripts/build_character_avatars.py`.
 - Original PNG reference illustrations are never modified.
 

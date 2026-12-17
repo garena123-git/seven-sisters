@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/deploy-pages.yml"
+      - "scripts/build_character_avatars.py"
       - "system/deploy_request.json"
       - "index.html"
       - "assets/**"
