@@ -549,7 +549,7 @@
       ],
       "interaction_type": "follow_up",
       "location": "channel: private_message",
-      "time_window": "evening",
+      "time_window": "after_school",
       "confirmed_facts": [
         "白瀬澪が久遠すみれからの再連絡（msg-2026-04-26-student_D-01）を本人として読み、既読を記録した（receipt-2026-04-27-student_B-01）。",
         "澪は5月2日（土）の授業後なら図書室前へ行けそうだと返信し、授業終了後の時間でよいか確認した（msg-2026-04-27-student_B-01）。"

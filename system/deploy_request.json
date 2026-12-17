@@ -4,5 +4,5 @@
   "turn_id": "2026-12-17:slot-03",
   "game_date": "2026-04-27",
   "requested_at": "2026-12-17",
-  "note": "Deploy the validated SEVEN SISTERS update after Shirase Mio's character turn, including all validated main commits since the previous deployment."
+  "note": "Republish validated SEVEN SISTERS data after a metadata-only continuity correction to the 2026-04-27 slot-03 interaction time window."
 }
