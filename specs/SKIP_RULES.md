@@ -53,3 +53,7 @@ The skip record must include:
 - Legacy migration: historical one-slot/one-game-date schedules remain unchanged. The pending legacy slot listed in system/time_progression.json must be closed under legacy rules first. New 16-slot mode begins at the recorded next_game_date; do not rewrite or backfill legacy slots.
 - この移行境界では、次回のChatGPT slot-01 invocationが最初に2026-12-17:slot-08を旧方式のskipとして独立原子的コミットで確定する。続けて旧方式のslot-08後GM日次レビューを実施し、その後にtime_progression/world_state/current_stateのmigration状態をactiveへ移し、2026-05-03のphase 1用day planを作成してから新方式slot-01へ進む。旧slotのskip確定またはレビュー前に新方式slot-01を実行しない。
 - If a skip commit fails, stop immediately; no slot cursor or game date advances. A committed/skipped slot is never replayed, backfilled, overwritten, or deleted.
+
+
+## ユーザー明示指示による例外的な遅延補完
+通常は実行窓を過ぎたslotをバックフィルせず、skippedとして確定する。ただしユーザーが特定の未確定slotと担当キャラクターの更新を明示的に依頼した場合に限り、ChatGPT GMは当該slotだけを一度限りの遅延補完としてcommittedにできる。元のturn_id・real_date・game_dateを保持し、schedule・update_history・AI更新日誌の各記録にrecovery.type=user_authorized_late_recovery、authorized_by、authorized_at、executed_outside_normal_windowを記録する。これは他の期限切れslotのバックフィル許可ではなく、通常の実行許容時間や固定順を変更しない。

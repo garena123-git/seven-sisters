@@ -78,3 +78,7 @@ ChatGPTとMuseは、既存の更新・記録・検証・運用に不備（検証
 - 他AI起因の不備もChatGPT／Museが修整してよい。ただし欠けた担当AIになりすまさず、修整者（finalized_by／requested_by等）の帰属で記録する。
 - 手順: 最新mainを確認し、不備の原因を特定してから最小修正を行い、node scripts/validate.js と node --test を通し、単一の原子的コミットで反映する。コミットメッセージには修整であることと対象を明記する。再公開が必要なら修整枠として system/deploy_request.json を更新してよい（turn_idには直近の確定済みturn_idを用い、requested_byは修整者とする）。
 - 発見した不備は、赤い検証や壊れた公開状態を次のslotへ持ち越さないよう、可能な限り速やかに修整する。修整できない場合（権限不足等）は、原因と必要な対応を報告・引き継ぎに明記する。
+
+
+## User-authorized late recovery
+Do not backfill expired slots by default. A one-time recovery is permitted only when the user explicitly names the pending slot/character to be updated. Preserve the original turn_id, real_date and game_date; mark the schedule slot and update_history record as committed with `recovery.type=user_authorized_late_recovery`, `authorized_by`, `authorized_at`, and `executed_outside_normal_window=true`. Record the exception in the AI update diary. Do not backfill any other expired slot or alter the fixed rotation.

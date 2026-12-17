@@ -234,6 +234,21 @@
       "character_id": "student_F",
       "owner_ai": "Muse",
       "status": "committed"
+    },
+    {
+      "turn_id": "2026-12-17:slot-08",
+      "real_date": "2026-12-17",
+      "game_date": "2026-05-02",
+      "slot_index": 7,
+      "character_id": "teacher_T1",
+      "owner_ai": "ChatGPT",
+      "status": "committed",
+      "recovery": {
+        "type": "user_authorized_late_recovery",
+        "authorized_by": "user",
+        "authorized_at": "2026-12-17",
+        "executed_outside_normal_window": true
+      }
     }
   ],
   "skipped_turns": [

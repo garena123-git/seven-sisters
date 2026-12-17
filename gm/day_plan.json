@@ -1,13 +1,15 @@
 {
   "schema_version": "1.0",
-  "status": "awaiting_migration_completion",
-  "game_date": null,
-  "days_until_next_played_day": null,
-  "next_played_date": null,
+  "status": "planned",
+  "game_date": "2026-05-03",
+  "days_until_next_played_day": 1,
+  "next_played_date": "2026-05-04",
   "skipped_game_dates": [],
-  "protected_dates": [],
-  "reason": null,
+  "protected_dates": [
+    "2026-05-04"
+  ],
+  "reason": "TIME SYSTEM v2.0初日の連続性を保つ。翌日の5月4日はみどりの日で通常授業はないが、寮生活・休日の交流を描けるためスキップせずプレイ対象日にする。",
   "open_commitment_ids": [],
-  "plan_revisions": [],
-  "note": "最初の新方式game_dateのphase-1開始前にChatGPT GMが作成する。旧方式の最終slotが閉じる前に予定を先取り確定しない。"
+  "created_at": "2026-12-17",
+  "plan_revisions": []
 }

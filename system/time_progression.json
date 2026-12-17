@@ -56,13 +56,33 @@
     "apply_fixed_calendar_only": true
   },
   "migration": {
-    "status": "awaiting_legacy_close",
+    "status": "active",
     "legacy_real_date": "2026-12-17",
     "pending_legacy_turn_id": "2026-12-17:slot-08",
     "pending_legacy_game_date": "2026-05-02",
     "next_game_date_after_legacy_close": "2026-05-03",
     "first_new_phase": "morning_to_school_end",
-    "preserve_all_legacy_schedules_and_history": true
+    "preserve_all_legacy_schedules_and_history": true,
+    "legacy_closed_turn_id": "2026-12-17:slot-08",
+    "legacy_close_status": "committed",
+    "closed_at": "2026-12-17",
+    "first_new_game_date": "2026-05-03"
   },
-  "progression_history": []
+  "progression_history": [
+    {
+      "event": "legacy_migration_close",
+      "real_date": "2026-12-17",
+      "game_date": "2026-05-02",
+      "turn_id": "2026-12-17:slot-08",
+      "status": "committed",
+      "recovery_type": "user_authorized_late_recovery"
+    },
+    {
+      "event": "time_system_v2_activated",
+      "real_date": "2026-12-17",
+      "first_game_date": "2026-05-03",
+      "phase_1_real_date": "2026-12-18",
+      "phase_2_real_date": "2026-12-19"
+    }
+  ]
 }

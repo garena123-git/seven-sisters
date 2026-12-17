@@ -85,3 +85,7 @@ GMはslot 01〜08を朝〜授業終了、slot 09〜16を放課後〜就寝とし
 
 ## TIME SYSTEM v2.0移行時の初回処理
 現在の旧方式最終pending枠は2026-12-17:slot-08（game_date 2026-05-02）。次回ChatGPT slot-01は旧方式のskip確定と旧方式GM日次レビューを先に完了する。その後、2026-05-03を新方式の初日としてmigrationをactiveへ切り替え、未解決の約束・予定イベント・学校カレンダーを確認したうえでday planを作成する。day plan作成後にphase 1のslot-01を実行する。移行処理自体で追加の日付やキャラクターターンを進めない。
+
+
+## ユーザー指定による遅延補完
+ユーザーが特定のpending slotと担当キャラクターの更新を明示した場合に限り、GMはそのslotを一度限りの遅延補完として処理できる。通常ターンと混同せず、元のturn_id・real_date・game_dateを維持し、recovery metadataをschedule・update_history・AI更新日誌に残す。他の期限切れslotはバックフィルしない。

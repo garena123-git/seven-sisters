@@ -1,24 +1,23 @@
 {
   "status": "ready",
-  "current_real_date": "2026-12-17",
-  "current_game_date": "2026-05-01",
-  "next_slot_index": 7,
-  "current_turn_id": "2026-12-17:slot-08",
-  "last_committed_turn_id": "2026-12-17:slot-07",
-  "gm_phase": "awaiting_gm_preflight",
+  "current_real_date": "2026-12-18",
+  "current_game_date": "2026-05-03",
+  "next_slot_index": 0,
+  "current_turn_id": "2026-12-18:slot-01",
+  "last_committed_turn_id": "2026-12-17:slot-08",
+  "gm_phase": "awaiting_phase_1_slot_01_preflight",
   "confirmed_environment": {
-    "game_date": "2026-04-27",
-    "weekday": "月曜日",
-    "school_status": "通常授業日",
-    "classes_scheduled": true,
-    "student_life": "高校2年A組は月曜日の通常授業日。時間割は国語・数学・英語・理科・保健体育・ホームルーム。通常授業は6時限、14:20〜15:10に終了。",
-    "campus_access": "生徒が通常利用できる施設は利用可能。屋上は立入制限。授業用施設は時間割・予約・管理者の許可に従う。",
+    "game_date": "2026-05-03",
+    "weekday": "日曜日",
+    "school_status": "日曜日・憲法記念日（祝日）",
+    "classes_scheduled": false,
+    "student_life": "通常授業なし。寮生活は継続し、生徒は校内・周辺で自由時間を過ごせる。",
+    "campus_access": "通常利用可能な施設は施設ごとの利用規則に従う。授業用施設は授業・予約・管理者の許可に従う。",
     "weather": "未確定。天候に依存する行動・描写は行わない。",
     "notes": [
-      "2026-04-27は月曜日。月曜日の通常時間割（国語・数学・英語・理科・保健体育・ホームルーム）を確認。",
-      "4月26日にすみれが澪へ送った再連絡は、今回澪本人が読み、既読を記録した。",
-      "澪は5月2日（土）の授業後に図書室前で会う提案へ返信した。すみれの返答・承諾は未確定。",
-      "天候は未確定のまま維持し、天候に依存する描写を行わない。"
+      "2026-05-03は日曜日かつ憲法記念日。通常授業は設定しない。",
+      "新方式の初日。phase 1は朝から授業終了相当の時間帯だが、休日のため自由時間として描写する。",
+      "次のプレイ対象日2026-05-04も祝日（みどりの日）。通常授業は置かず、休日の寮生活を扱う。"
     ]
   },
   "gm_notes": [
@@ -72,11 +71,15 @@
     "2026-12-17、がれなの指示により水瀬透子（student_G）の担当がGrokからClaudeへ引き継がれた。次回slot-04以降はClaude担当。過去記録のowner_ai表記は当時の担当として維持する。",
     "slot-06（2026-04-30、天音ひより）は実行窓（15:00–17:00 JST）内に担当AIの実行がなく、SKIP_RULESに従いClaudeがskippedとして確定した。物語・交流・関係性変化は確定しない。次slot-07（2026-05-01）は神谷莉子の担当。",
     "slot-07（2026-05-01）の莉子の更新を確定。金曜日の通常授業に参加し、放課後は音楽の拍を思い出しながらバドミントンの足さばきを練習した。交流・関係性変化なし。次slot-08（2026-05-02）は土曜午前授業として準備し、共有環境の最終確定はChatGPT GMのpreflightに委ねる。",
-    "TIME SYSTEM v2.0への移行を確定。旧方式の最終枠2026-12-17:slot-08（game_date 2026-05-02）は既存ルールでterminal確定するまで変更しない。確定後、2026-05-03を新方式の最初のgame_dateとし、前半8枠・後半8枠の計16枠で構成する。"
+    "TIME SYSTEM v2.0への移行を確定。旧方式の最終枠2026-12-17:slot-08（game_date 2026-05-02）は既存ルールでterminal確定するまで変更しない。確定後、2026-05-03を新方式の最初のgame_dateとし、前半8枠・後半8枠の計16枠で構成する。",
+    "2026-12-17、ユーザーの明示指示により篠宮千紗（teacher_T1）の旧方式最終slot-08（game_date 2026-05-02）を一度限りの遅延補完として実行。通常の実行窓外であることをschedule・update_history・AI更新日誌のrecovery metadataに明記し、他の期限切れslotは遡及実行しない。土曜午前4時限の担任業務・学級活動・教材準備を記録。",
+    "旧方式最終slot-08を確定。旧方式の最終日レビューを実施し、4月25日〜5月2日の曜日・授業区分・担当順・既存の交流と未確定事項を照合。5月2日の澪とすみれの待ち合わせは当事者間の返答待ちのまま維持し、教師の知識には含めない。",
+    "TIME SYSTEM v2.0をactiveへ移行。最初のgame_dateは2026-05-03。phase 1はreal_date 2026-12-18、phase 2は2026-12-19で、両者は同じgame_dateを共有する。",
+    "GM day plan: 2026-05-03の次のプレイ対象日は2026-05-04（days_until_next_played_day=1、スキップ0日）。5月4日はみどりの日のため通常授業なしだが、休日の寮生活を描けるためプレイ対象日にする。"
   ],
   "pending_corrections": [],
   "time_system_version": "2.0-half-day",
-  "migration_status": "awaiting_legacy_close",
-  "legacy_pending_turn_id": "2026-12-17:slot-08",
+  "migration_status": "active",
+  "legacy_pending_turn_id": null,
   "next_game_date_after_migration": "2026-05-03"
 }
