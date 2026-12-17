@@ -3,13 +3,17 @@
 ## 0. Fixed daily schedule
 Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/student_A, 08:00 Muse/student_D, 10:00 ChatGPT/student_B, 12:00 Muse/student_G, 14:00 Muse/student_E, 16:00 ChatGPT/student_C, 18:00 Muse/student_F, 20:00 ChatGPT/teacher_T1. Owner and character order do not rotate between days. Each slot has a 120-minute eligibility window centered on its scheduled time: scheduled time − 60 minutes inclusive through scheduled time + 60 minutes exclusive. The windows are contiguous and non-overlapping. A slot is overdue only after its window closes. See `specs/SKIP_RULES.md`.
 
-## 0. Date model
+## 0. Date model — TIME SYSTEM v2.0
 - real_dateは現実世界の処理日。8枠をまとめるスケジュールキー。
-- game_dateは物語内の日付。1つのslotはゲーム内の1日だけを担当する。
-- 1現実日につき8枠、ゲーム内8日を進める。slot 01〜08の日付は連続する。
-- ターンIDはREAL_DATE:slot-NN。各slotにreal_dateとgame_dateを両方記録する。
-- ゲーム内日付は検証済みコミット成功後にのみ次slotの日付へ進む。失敗時は同じturn_idとgame_dateを維持する。
-- 次のreal_date用スケジュールを作る際は、直前スケジュールのlast_game_dateの翌日をfirst_game_dateに指定する。real_dateをgame_dateの代用にしてはならない。
+- game_dateは物語内の日付。1ゲーム内日は16スロットで構成する。
+- 前半8枠（game_day_slot_index 1〜8）は朝〜授業終了、後半8枠（9〜16）は放課後〜就寝。
+- 現実の1日につき8枠を実行する。前半と後半は連続する現実日で実行し、同じgame_dateを共有する。
+- turn_idは従来どおりREAL_DATE:slot-NN。各real_dateのslot_indexは0〜7、game_day_slot_indexは1〜16。過去のturn_idと履歴は変更しない。
+- 前半slot-08の確定ではgame_dateを進めない。後半slot-16を含む16枠すべてがterminalになったときにのみゲーム内日を閉じる。
+- GMは各ゲーム内日の前半開始前にgm/day_plan.jsonを作成し、days_until_next_played_day（1〜7）、next_played_date、skipped_game_dates、理由、保護対象の約束/行事を確定する。スキップ日数は設定値−1。
+- 新しい確定約束や固定行事が生じた場合、GMは計画を短縮できる。計画の延長は禁止。約束・行事を飛び越える計画は禁止。
+- スキップ日にはキャラクターターンや個人日記を作らない。固定カレンダー情報と時間進行のメタ記録のみを扱う。
+- 旧方式の確定履歴は不変。system/time_progression.jsonに記載された旧方式の最終pending slotを閉じた後、指定されたnext_game_dateから新方式を開始。
 
 ## 1. Read
 最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、関係性、GM状態、学園設定を読む。
@@ -29,8 +33,9 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 ## 6. Record and continuity check
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
 
-## 7. Daily GM review
-slot 08のコミット完了後、ChatGPT GMが8ゲーム日分をレビューする。slot 08の担当AIが誰でも、これはChatGPTによるGM後処理であり、キャラクター更新ターン・第9ターンではない。追加の日付進行は行わない。
+## 7. GM midpoint and game-day review
+前半slot-08の確定後、ChatGPT GMが前半8枠をレビューし、同じgame_dateの後半へ約束・所在・知識境界・イベントを引き継ぐ。これは追加ターンでも日付進行でもない。
+後半slot-16の確定後、ChatGPT GMが16枠全体をレビューし、約束・イベント・カレンダー・日誌・連続性を確認する。その後、事前に確定したday planに従い次のプレイ対象日を決定する。GMレビュー自体は追加ターンに数えない。
 
 ## 8. Validate whole change
 JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関係性の根拠、記録参照を検証する。基本検証はnode scripts/validate.jsで実行する。
@@ -48,7 +53,7 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 The canonical window is configured by `system/rotation_schedule.json.slot_execution_window` and implemented by `scripts/rotation.js`. Every AI must evaluate the current JST time against its own slot window. Start inclusive, end exclusive. An invocation outside its own window must not execute that slot. The next AI may skip an earlier pending slot only after that earlier slot's window end. Never infer that a slot is missed solely because its nominal scheduled time has passed.
 
 ## Failure and skip
-担当AIの更新が自分の実行許容範囲（予定時刻の前後60分、開始含む・終了含まず）内に確定しなかった場合、そのslotは許容範囲終了後に期限切れとなる。次のAIは、自分の許容範囲内で起動した場合に限り、自分より前にある期限切れの未処理slotを古い順に `skipped` として1件ずつ原子的に確定してから自分のslotを実行してよい。予定時刻を過ぎただけのslot、または他AIの許容範囲がまだ開いているslotをスキップしてはならない。自分の許容範囲が始まる前に先取り実行せず、終了後にバックフィルしない。スキップは正式な終端状態であり、ゲーム内日付を1日進める。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
+担当AIの更新が自分の実行許容範囲（予定時刻の前後60分、開始含む・終了含まず）内に確定しなかった場合、そのslotは許容範囲終了後に期限切れとなる。次のAIは、自分の許容範囲内で起動した場合に限り、自分より前にある期限切れの未処理slotを古い順に `skipped` として1件ずつ原子的に確定してから自分のslotを実行してよい。予定時刻を過ぎただけのslot、または他AIの許容範囲がまだ開いているslotをスキップしてはならない。自分の許容範囲が始まる前に先取り実行せず、終了後にバックフィルしない。スキップはslotをterminalにするが、game_dateは16slotすべてが確定するまで進めない。詳細は specs/SKIP_RULES.md。スキップ確定後の遅延更新・遡及埋め戻しは禁止する。検証・コミット失敗時は、スキップが確定するまでは同じturn_idとgame_dateを維持する。
 
 
 ## 6a. AI update diary (required)

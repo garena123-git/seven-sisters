@@ -1,7 +1,7 @@
 # SKIP RULES
 
 ## Purpose
-A missed AI execution must not freeze the shared simulation. A scheduled slot ends as either \`committed\` or \`skipped\`; both are terminal outcomes that advance exactly one game date. A skipped slot is not retroactively replayed.
+A missed AI execution must not freeze the shared simulation. A scheduled slot ends as either \`committed\` or \`skipped\`; both are terminal slot outcomes. A skipped slot advances the slot cursor but does not independently advance the game date. The game date closes only after all 16 slots (both phases) are terminal. A skipped slot is not retroactively replayed.
 
 ## Fixed schedule (Asia/Tokyo)
 1. 06:00 ChatGPT — 桜庭乃々花 (student_A)
@@ -41,9 +41,14 @@ The skip record must include:
 - A skip is an operational record, not an in-world event unless a character could observe a specific fact.
 - The AI update diary records the operational skip as metadata, never as character knowledge. The AI finalizing the skip records the operation under its own system/operator attribution; it must not impersonate the missed character's owner AI.
 
-## Progression and daily close
-- Mark the slot \`skipped\`, append one entry to \`system/update_history.json.skipped_turns\`, and advance world_state/current_state exactly one slot and one game date in the same atomic commit.
-- A skipped slot counts toward the eight daily game dates and toward closing the real-world day's schedule.
-- When slot 08 is skipped, the next day's slot 01 ChatGPT invocation first closes the prior day's batch and performs the GM daily review for all eight dates (including the skipped date), then begins the new day's preflight.
-- A slot marked committed or skipped is immutable. Never replay, backfill, overwrite, or delete it. Late recovery is only for future slots.
-- If skip-record commit fails, the slot remains pending and no date advances.
+## Progression and game-day close
+- Each game date has 16 slots: phase 1 (slot-01〜08, morning through end of classes) and phase 2 (slot-09〜16, after school through bedtime). Each real-world date still executes eight slots; the second real-world date uses the same game_date as the preceding phase-1 date.
+- Every committed or skipped slot is terminal and immutable. A skip appends exactly one entry to system/update_history.json.skipped_turns and advances only the slot cursor. It does not independently advance game_date.
+- Phase 1 slot-08 completion triggers a midpoint GM review only. It does not close the game day or advance game_date.
+- The game day closes only when all 16 slots are committed or skipped and phase 2 slot-16 is terminal. The phase-2 close, world_state/current_state, rotation progress, time-progression history, and next day-plan application must be committed atomically.
+- Before phase 1 begins, ChatGPT GM records days_until_next_played_day (integer 1–7), target date, skipped calendar dates, rationale, and protected commitments/events in gm/day_plan.json. Actual skipped calendar dates equal days_until_next_played_day - 1.
+- GM must not skip a confirmed commitment, fixed school event, examination, or other protected date. If a new confirmed commitment is created during either phase, GM may shorten the plan and append a revision; GM must never extend the plan after phase 1 begins.
+- A value of 1 means the next calendar day is played (zero skipped dates). A value of 7 means the date seven days later is played (six skipped dates).
+- During skipped calendar dates, do not create character turns, dialogue, thoughts, decisions, relationship changes, personal diaries, or invented daily events. Apply only fixed calendar facts and the GM's explicit time-advance record.
+- Legacy migration: historical one-slot/one-game-date schedules remain unchanged. The pending legacy slot listed in system/time_progression.json must be closed under legacy rules first. New 16-slot mode begins at the recorded next_game_date; do not rewrite or backfill legacy slots.
+- If a skip commit fails, stop immediately; no slot cursor or game date advances. A committed/skipped slot is never replayed, backfilled, overwritten, or deleted.

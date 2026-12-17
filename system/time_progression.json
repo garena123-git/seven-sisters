@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "time_system_version": "3.0-half-day",
+  "timezone": "Asia/Tokyo",
+  "slots_per_game_day": 16,
+  "slots_per_phase": 8,
+  "real_days_per_game_day": 2,
+  "phases": [
+    {
+      "phase": "morning_to_school_end",
+      "game_day_slot_indices": [
+        1,
+        8
+      ]
+    },
+    {
+      "phase": "after_school_to_sleep",
+      "game_day_slot_indices": [
+        9,
+        16
+      ]
+    }
+  ],
+  "fixed_owner_order_repeats_for_both_phases": true,
+  "days_until_next_played_day": {
+    "min": 1,
+    "max": 7,
+    "default": null,
+    "skipped_calendar_days_formula": "value - 1"
+  },
+  "day_plan_policy": {
+    "created_by": "ChatGPT-GM",
+    "created_before": "phase_1_slot_01",
+    "can_shorten_after_start": true,
+    "can_extend_after_start": false,
+    "protect_accepted_commitments": true,
+    "protect_fixed_school_events": true
+  },
+  "commitments": {
+    "same_game_day_promises_execute_in_phase_2": true,
+    "cross_day_promises_require_target_game_date": true,
+    "invitation_is_not_acceptance": true,
+    "recipient_owner_ai_controls_acceptance": true,
+    "track_statuses": [
+      "pending",
+      "accepted",
+      "completed",
+      "cancelled",
+      "rescheduled"
+    ]
+  },
+  "skip_period_policy": {
+    "no_character_turns": true,
+    "no_personal_diaries": true,
+    "no_invented_dialogue_or_internal_state": true,
+    "apply_fixed_calendar_only": true
+  },
+  "migration": {
+    "status": "awaiting_legacy_close",
+    "legacy_real_date": "2026-12-17",
+    "pending_legacy_turn_id": "2026-12-17:slot-08",
+    "pending_legacy_game_date": "2026-05-02",
+    "next_game_date_after_legacy_close": "2026-05-03",
+    "first_new_phase": "morning_to_school_end",
+    "preserve_all_legacy_schedules_and_history": true
+  },
+  "progression_history": []
+}

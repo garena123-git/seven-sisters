@@ -20,24 +20,30 @@ if(rooms){const residents=rooms.rooms.flatMap(r=>r.residents);check(residents.le
 const matrix=docs.get("relationships/relationship_matrix.json");
 if(matrix){check(Array.isArray(matrix.directional_relationships),"関係性はdirectional_relationships配列で管理してください。");check(Array.isArray(matrix.dimensions)&&matrix.dimensions.length===6,"関係性の6次元定義がありません。");}
 const state=docs.get("system/world_state.json"),rotation=docs.get("system/rotation_schedule.json");
-if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===8,"1日8ターンの設定が一致しません。");check(state.date_advances_after_commit_or_skip===true,"成功コミットまたはスキップ確定後のみ日付を進める設定が必要です。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
+if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===0.5,"TIME SYSTEM v2.0は現実1日8枠・ゲーム内0.5日である必要があります。");
+ check(state.time_system_version==="3.0-half-day"&&state.slots_per_game_day===16&&state.slots_per_phase===8,"TIME SYSTEM v2.0の状態設定が不正です。");check(state.date_advances_after_commit_or_skip===true,"成功コミットまたはスキップ確定後のみ日付を進める設定が必要です。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
 if(rotation){
  check(rotation.slot_execution_window&&rotation.slot_execution_window.minutes_before===60&&rotation.slot_execution_window.minutes_after===60&&rotation.slot_execution_window.start_inclusive===true&&rotation.slot_execution_window.end_exclusive===true,"slot_execution_windowは前後60分・開始含む・終了含まずである必要があります。");
  check(SLOT_WINDOW_MINUTES===60,"rotation.jsのslot許容幅は60分である必要があります。");
  check(rotation.constraints.fixed_owner_and_character_order===true,"固定担当順の制約がありません。");
- check(rotation.constraints.one_game_day_per_slot===true,"1slot=1ゲーム日設定がありません。");
+ check(rotation.constraints.one_game_day_per_16_slots===true,"16slot=1ゲーム日設定がありません。");
+ check(rotation.constraints.same_game_date_across_two_real_dates===true,"前半・後半のgame_date共有設定がありません。");
  const entries=Object.entries(rotation.schedule_by_real_date||{}).sort(([a],[b])=>a.localeCompare(b));
- let priorGameDate=null;
+ let priorEntry=null;
  for(const [realDate,entry] of entries){
   for(const msg of validateSchedule(entry,realDate))errors.push(realDate+": "+msg);
   if(entry.timezone!=="Asia/Tokyo")errors.push(realDate+": timezoneがAsia/Tokyoではありません。");
   for(let i=1;i<DAILY_SCHEDULE.length;i++){const a=getSlotWindow(DAILY_SCHEDULE[i-1].time),b=getSlotWindow(DAILY_SCHEDULE[i].time);if(a.end_minute!==b.start_minute)errors.push(realDate+": slot実行許容範囲が連続していません（slot "+(i+1)+"）。");}
-  if(priorGameDate){try{if(entry.first_game_date!==addDays(priorGameDate,1))errors.push(realDate+": 前日程からgame_dateが連続していません。");}catch(e){errors.push(realDate+": "+e.message);}}
+  if(priorEntry){try{const pv=priorEntry.algorithm_version||"2.0-fixed-order",cv=entry.algorithm_version||"2.0-fixed-order";if(pv==="2.0-fixed-order"&&cv==="2.0-fixed-order"&&entry.first_game_date!==addDays(priorEntry.last_game_date,1))errors.push(realDate+": legacy日付が連続していません。");else if(pv==="2.0-fixed-order"&&cv==="3.0-half-day"&&entry.phase!=="morning_to_school_end")errors.push(realDate+": legacy移行後は前半phaseから開始してください。");else if(pv==="3.0-half-day"&&cv==="3.0-half-day"&&priorEntry.phase==="morning_to_school_end"&&entry.phase==="after_school_to_sleep"&&entry.game_date!==priorEntry.game_date)errors.push(realDate+": 前半・後半のgame_dateが一致しません。");}catch(e){errors.push(realDate+": "+e.message);}}
 
-  priorGameDate=entry.last_game_date||null;
+  priorEntry=entry;
  }
  if(state&&entries.length){const entry=rotation.schedule_by_real_date[state.current_real_date];check(!!entry,"current_real_dateに対応するローテーションがありません。");if(entry){const slot=entry.slots[state.next_slot_index];check(!!slot,"next_slot_indexに対応するslotがありません。");if(slot){check(slot.game_date===state.current_game_date,"world_state.current_game_dateと次slotのgame_dateが一致しません。");check(slot.turn_id===entry.real_date+":slot-"+String(state.next_slot_index+1).padStart(2,"0"),"world_stateと次slotのturn_idが一致しません。");}}}
 }
+const timeProgression=docs.get("system/time_progression.json");
+if(timeProgression){check(timeProgression.time_system_version==="3.0-half-day","time_progression versionが不正です。");check(timeProgression.slots_per_game_day===16&&timeProgression.slots_per_phase===8&&timeProgression.real_days_per_game_day===2,"半日構造が不正です。");check(timeProgression.days_until_next_played_day.min===1&&timeProgression.days_until_next_played_day.max===7,"日付進行の1〜7日制約がありません。");check(timeProgression.migration.status==="awaiting_legacy_close","移行境界が不正です。");}
+const dayPlan=docs.get("gm/day_plan.json");
+if(dayPlan){check(["awaiting_migration_completion","awaiting_creation","planned"].includes(dayPlan.status),"gm/day_plan statusが不正です。");if(dayPlan.status==="planned"){check(typeof dayPlan.game_date==="string"&&Number.isInteger(dayPlan.days_until_next_played_day)&&dayPlan.days_until_next_played_day>=1&&dayPlan.days_until_next_played_day<=7,"GM day planが不正です。");try{check(dayPlan.next_played_date===addDays(dayPlan.game_date,dayPlan.days_until_next_played_day),"next_played_dateが不一致です。");check(dayPlan.skipped_game_dates.length===dayPlan.days_until_next_played_day-1,"skipped_game_dates件数が不正です。");}catch(e){errors.push("gm/day_plan: "+e.message);}}}
 const school=docs.get("school/school_profile.json");check(!!school,"school/school_profile.jsonがありません。");
 if(school){check(school.school_type==="小規模な私立全寮制女子校","学校種別が基本設定と一致しません。");check(school.location&&school.location.city_status==="fictional","舞台都市は架空設定であることを明示してください。");}
 const campus=docs.get("school/campus_map.json"),facilities=docs.get("school/facilities.json");

@@ -1,5 +1,5 @@
 {
-  "algorithm_version": "2.0-fixed-order",
+  "algorithm_version": "3.0-half-day",
   "timezone": "Asia/Tokyo",
   "fixed_daily_order": [
     {
@@ -44,15 +44,17 @@
     }
   ],
   "constraints": {
-    "each_character_exactly_once": true,
-    "one_game_day_per_slot": true,
-    "game_dates_consecutive_across_real_days": true,
+    "each_character_exactly_once_per_phase": true,
+    "legacy_one_game_day_per_slot_for_historical_entries": true,
+    "one_game_day_per_16_slots": true,
+    "eight_slots_per_phase": true,
+    "same_game_date_across_two_real_dates": true,
     "fixed_owner_and_character_order": true,
     "terminal_slot_states": [
       "committed",
       "skipped"
     ],
-    "advance_after_commit_or_skip": true,
+    "advance_game_date_after_phase_two_close": true,
     "no_backfill_after_skip": true
   },
   "schedule_by_real_date": {
@@ -419,5 +421,12 @@
     "start_inclusive": true,
     "end_exclusive": true,
     "timezone": "Asia/Tokyo"
+  },
+  "migration": {
+    "status": "awaiting_legacy_close",
+    "legacy_real_date": "2026-12-17",
+    "pending_legacy_turn_id": "2026-12-17:slot-08",
+    "next_game_date_after_legacy_close": "2026-05-03",
+    "new_model_starts_with": "morning_to_school_end"
   }
 }

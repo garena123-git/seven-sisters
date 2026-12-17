@@ -12,7 +12,7 @@
 - 現代日本の架空の地方都市にある小規模な私立全寮制女子校が舞台。
 - 生徒7名と女性教師1名の計8名が登場。
 - ChatGPTとMuseが担当キャラクターを分担する（透子は2026-12-17にGrokからMuseへ引き継ぎ）。
-- 1回のslot更新でゲーム内時間が1日進む。現実の1日につき8回の更新を行い、ゲーム内8日が進む。
+- 1ゲーム内日は16スロット（前半8：朝〜授業終了、後半8：放課後〜就寝）で構成する。現実の1日につき8回の更新を維持し、現実の2日間でゲーム内1日を描く。
 - 同じAIが担当する複数キャラクターは、同一slot・同一game_dateで共同シーンに登場し、会話や行動を共にできる。
 - 恋愛関係は固定せず、友情、片想い、嫉妬、すれ違いなどを各キャラクターの選択から自然に発生させる。
 - Observerは世界を観察するだけで、キャラクターはその存在を認識しない。
@@ -23,8 +23,10 @@
 ## Date model
 - First real-world processing date: 2026-12-14.
 - Game start date: 2026-04-01, the beginning of the 2026 school year.
-- The first eight slots cover game dates 2026-04-01 through 2026-04-08.
-- real_date and game_date are stored separately in every schedule slot.
+- TIME SYSTEM v2.0: 16 slots per game day, split into two phases of eight slots: morning through end of classes, then after school through bedtime.
+- The two consecutive real-world execution dates share one game_date. real_date and game_date remain separate on every slot.
+- GM decides days_until_next_played_day (1–7) before phase 1. Skipped calendar dates are time compression only; they create no character actions or diaries.
+- Historical schedules remain in their original legacy format. New mode activates only after the migration boundary in system/time_progression.json.
 
 ## School setting
 「私立 星ヶ丘英愛女子学園」。略称は「英愛」。読みは「えいあい」。架空の地方都市・汐見市にある、伝統を少し残した現代的な小規模全寮制女子校。都市名・規模の一部は仮設定であり、詳細はGMが段階的に確定する。
@@ -57,7 +59,8 @@ Node.js 22以上。外部npmパッケージ不要。
 ```bash
 node --test
 node scripts/validate.js
-node scripts/rotation.js 2026-12-14 null 2026-04-01
+node scripts/rotation.js 2026-12-18 2026-05-03 morning
+node scripts/rotation.js 2026-12-19 2026-05-03 afternoon
 ```
 日程生成コマンドはJSONを標準出力へ表示するだけで、リポジトリの状態を自動変更しません。
 

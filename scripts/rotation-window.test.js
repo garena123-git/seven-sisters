@@ -24,7 +24,7 @@ test("期限切れpendingのみをslot順に返す",()=>{
  assert.deepEqual(getExpiredPendingSlots(slots,"09:00").map(s=>s.slot_index),[0,1]);
 });
 test("生成scheduleは固定順と許容範囲検証を通る",()=>{
- const schedule=generateSchedule("2026-12-18",null,"2026-05-03");
+ const schedule=generateSchedule("2026-12-18","2026-05-03","morning");
  assert.deepEqual(validateSchedule(schedule,"2026-12-18"),[]);
 });
 test("日付境界を越える許容範囲は拒否",()=>assert.throws(()=>getSlotWindow("00:30")));

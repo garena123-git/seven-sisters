@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "status": "awaiting_migration_completion",
+  "game_date": null,
+  "days_until_next_played_day": null,
+  "next_played_date": null,
+  "skipped_game_dates": [],
+  "protected_dates": [],
+  "reason": null,
+  "open_commitment_ids": [],
+  "plan_revisions": [],
+  "note": "最初の新方式game_dateのphase-1開始前にChatGPT GMが作成する。旧方式の最終slotが閉じる前に予定を先取り確定しない。"
+}
