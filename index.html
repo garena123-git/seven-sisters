@@ -115,6 +115,16 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .avatar{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;position:relative;color:#fff;font-family:Georgia,serif;font-size:22px;box-shadow:inset 0 0 0 5px #ffffff60}
 .avatar:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;right:-1px;top:4px;background:#fff;border:3px solid #e8cad3}
 .avatar.a{background:linear-gradient(135deg,#eeb5c2,#cc8399)}.avatar.b{background:linear-gradient(135deg,#c6c2d6,#8d8aa9)}.avatar.c{background:linear-gradient(135deg,#f0bd8e,#d98f66)}.avatar.d{background:linear-gradient(135deg,#a58ab6,#67567d)}.avatar.e{background:linear-gradient(135deg,#add6c4,#75a995)}.avatar.f{background:linear-gradient(135deg,#e99a93,#c9666a)}.avatar.g{background:linear-gradient(135deg,#8ea4d1,#516c9c)}.avatar.t{background:linear-gradient(135deg,#c7a99a,#8d7469)}
+.character-avatar{display:inline-block;flex:0 0 auto;width:58px;height:58px;vertical-align:middle;border:2px solid #fff;border-radius:50%;background-image:url("assets/characters/avatars/seven_sisters_avatar_atlas_v1.webp");background-size:400% 200%;background-repeat:no-repeat;box-shadow:0 3px 12px rgba(83,64,78,.12);overflow:hidden}
+.character-avatar.a{background-position:0% 0%}.character-avatar.b{background-position:33.333% 0%}.character-avatar.c{background-position:66.667% 0%}.character-avatar.d{background-position:100% 0%}
+.character-avatar.e{background-position:0% 100%}.character-avatar.f{background-position:33.333% 100%}.character-avatar.g{background-position:66.667% 100%}.character-avatar.t{background-position:100% 100%}
+.character-avatar.diary-avatar{width:30px;height:30px}
+.character-avatar.featured-avatar{width:36px;height:36px}
+.character-avatar.reply-avatar{width:22px;height:22px}
+.featured-person,.reading-author,.reply-author{display:inline-flex;align-items:center;gap:7px}
+.featured-person{color:inherit}
+.reading-author{color:#8d7181}
+.reply-author{color:#796b80}
 .person-name{font-size:15px;font-weight:700;line-height:1.35}
 .person-en{font-family:Georgia,serif;color:#a39aa5;font-size:9px;letter-spacing:.04em;margin-top:4px}
 .person-meta{font-size:9px;color:#9b8e9b;margin-top:5px}
@@ -423,6 +433,12 @@ const sortNewest=(a,b)=>String(b.game_date||b.date||"").localeCompare(String(a.g
 async function get(path){const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error(path+" ("+response.status+")");return response.json()}
 let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",featuredId:"",page:0,refreshing:false};
 
+const avatarClasses={student_A:"a",student_B:"b",student_C:"c",student_D:"d",student_E:"e",student_F:"f",student_G:"g",teacher_T1:"t"};
+function avatarMarkup(id,label,sizeClass){
+  const cls=avatarClasses[id];
+  if(!cls)return "";
+  return '<span class="character-avatar '+cls+' '+(sizeClass||"")+'" role="img" aria-label="'+safe(label||id)+'"></span>';
+}
 function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
 function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
 function detailBlock(label,value){
@@ -443,7 +459,7 @@ function renderFeatured(){
   const month=parts.length===3?parts[1]:"";
   $("featured").innerHTML=
     '<article class="featured"><div class="featured-date"><small>THE LATEST PAGE</small><strong>'+safe(day)+'</strong><span>'+safe(month?month+" / 2026":"GAME DATE")+'</span></div>'+
-    '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span>'+safe(who)+'</span><span>'+safe(d)+'</span></div>'+
+    '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span class="featured-person">'+avatarMarkup(latest.character_id,who,"featured-avatar")+'<span>'+safe(who)+'</span></span><span>'+safe(d)+'</span></div>'+
     '<h3 class="entry-title">'+safe(latest.title||"無題の記録")+'</h3><p class="entry-text">'+safe(text)+'</p></div></article>';
   const heroDate=$("hero-date"),heroTitle=$("hero-note-title"),heroSummary=$("hero-note-summary"),heroAuthor=$("hero-note-author");
   if(heroDate)heroDate.textContent=d?("APRIL "+month+" · "+day):"FROM THE DIARY ROOM";
@@ -467,9 +483,9 @@ function renderDiaryCard(entry){
   }
   const detailsMarkup=details?'<details><summary>記録メモ・関連情報</summary>'+details+'</details>':"";
   const replies=!isSchool&&!isAi?asArray(data.privateDiaryReplies).filter(reply=>reply.reply_to_entry_id===entry.entry_id).slice().sort((a,b)=>String(a.game_date||"").localeCompare(String(b.game_date||""))):[];
-  const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span>'+safe(personName(reply.author_character_id))+' · 本人の内面記録</span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
+  const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span class="reply-author">'+avatarMarkup(reply.author_character_id,personName(reply.author_character_id),"reply-avatar")+'<span>'+safe(personName(reply.author_character_id))+' · 本人の内面記録</span></span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
   const className=isAi?" ai-entry":isSchool?" school-entry":"";
-  return '<article class="reading-entry'+className+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta">'+safe(who)+'</span></div>'+
+  return '<article class="reading-entry'+className+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+avatarMarkup(entry.character_id,personName(entry.character_id,entry.character_name),"diary-avatar")+'<span>'+safe(who)+'</span></span></div>'+
     '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
     detailsMarkup+replyMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }
@@ -559,7 +575,7 @@ function renderCast(){
     const bio=p.personality||"";
     const hair=p.visual_identity?.natural_hair_color||"";
     const meta=teacher?(role+" · "+p.age+"歳"):(role+" · "+p.age+"歳");
-    return '<article class="person-card '+(teacher?"teacher":"")+'"><div class="person-top"><div class="avatar '+classes[id]+'">'+(teacher?"T":id.slice(-1))+'</div>'+
+    return '<article class="person-card '+(teacher?"teacher":"")+'"><div class="person-top">'+avatarMarkup(id,p.name_ja,"cast-avatar")+
       '<div><div class="person-name">'+safe(p.name_ja)+'</div><div class="person-en">'+safe(p.name_en||"")+'</div><div class="person-meta">'+safe(meta)+'</div></div></div>'+
       '<p class="person-bio">'+safe(bio)+'</p><div class="person-interests"><strong>好きなこと：</strong>'+safe(interests||"—")+'<br><strong>髪色：</strong>'+safe(hair)+'</div>'+
       '<span class="person-owner">担当 AI · '+safe(p.owner_ai||"—")+'</span></article>';
