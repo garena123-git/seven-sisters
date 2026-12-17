@@ -93,6 +93,15 @@
       "game_date": "2026-04-26",
       "turn_id": "2026-12-17:slot-02",
       "body": "先週の件、急ぎません。もしよければ、都合のよい土曜の授業後に図書室前で。無理のない範囲で大丈夫です"
+    },
+    {
+      "message_id": "msg-2026-04-27-student_B-01",
+      "sender_id": "student_B",
+      "recipient_id": "student_D",
+      "game_date": "2026-04-27",
+      "turn_id": "2026-12-17:slot-03",
+      "reply_to_message_id": "msg-2026-04-26-student_D-01",
+      "body": "お返事ありがとうございます。5月2日（土）の授業後なら、図書室前へ行けそうです。時間は授業が終わってからで大丈夫でしょうか。急ぎませんので、すみれさんの都合が合えば。"
     }
   ],
   "read_receipts": [
@@ -143,6 +152,14 @@
       "game_date": "2026-04-25",
       "read_at": "2026-04-25",
       "turn_id": "2026-12-17:slot-01"
+    },
+    {
+      "receipt_id": "receipt-2026-04-27-student_B-01",
+      "message_id": "msg-2026-04-26-student_D-01",
+      "reader_id": "student_B",
+      "game_date": "2026-04-27",
+      "read_at": "2026-04-27",
+      "turn_id": "2026-12-17:slot-03"
     }
   ]
 }
