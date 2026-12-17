@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "maintenance-2026-12-17-time-system-v2-audit",
+  "turn_id": "maintenance-2026-12-17-legacy-note-clarification",
   "game_date": "2026-05-03",
   "requested_at": "2026-12-17",
-  "note": "Republish the validated TIME SYSTEM v2.0 operational state, synchronized migration metadata, and Observer Console updates after the full audit."
+  "note": "Republish the Observer Console with an append-only note clarifying that legacy one-slot/one-day GM notes are historical only."
 }

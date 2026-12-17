@@ -76,7 +76,8 @@
     "旧方式最終slot-08を確定。旧方式の最終日レビューを実施し、4月25日〜5月2日の曜日・授業区分・担当順・既存の交流と未確定事項を照合。5月2日の澪とすみれの待ち合わせは当事者間の返答待ちのまま維持し、教師の知識には含めない。",
     "TIME SYSTEM v2.0をactiveへ移行。最初のgame_dateは2026-05-03。phase 1はreal_date 2026-12-18、phase 2は2026-12-19で、両者は同じgame_dateを共有する。",
     "GM day plan: 2026-05-03の次のプレイ対象日は2026-05-04（days_until_next_played_day=1、スキップ0日）。5月4日はみどりの日のため通常授業なしだが、休日の寮生活を描けるためプレイ対象日にする。",
-    "運用同期確認（2026-12-17）：水瀬透子（student_G）の現行担当AIはMuse。2026-12-18以降のrotation_schedule、AI_AGENT_GUIDE、プロフィールを正とし、過去のGrok／Claude表記は当時の担当履歴としてのみ扱う。"
+    "運用同期確認（2026-12-17）：水瀬透子（student_G）の現行担当AIはMuse。2026-12-18以降のrotation_schedule、AI_AGENT_GUIDE、プロフィールを正とし、過去のGrok／Claude表記は当時の担当履歴としてのみ扱う。",
+    "TIME SYSTEM v2.0の運用注記：gm_notes内の「各slotは独立したゲーム内1日。8枠でゲーム内8日を進行する」という記述は、2026-05-02までの旧方式履歴を説明するもの。2026-05-03以降の現行ルールには適用しない。現行は16slot=1 game_date。"
   ],
   "pending_corrections": [],
   "time_system_version": "2.0-half-day",
