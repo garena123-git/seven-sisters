@@ -51,4 +51,5 @@ The skip record must include:
 - A value of 1 means the next calendar day is played (zero skipped dates). A value of 7 means the date seven days later is played (six skipped dates).
 - During skipped calendar dates, do not create character turns, dialogue, thoughts, decisions, relationship changes, personal diaries, or invented daily events. Apply only fixed calendar facts and the GM's explicit time-advance record.
 - Legacy migration: historical one-slot/one-game-date schedules remain unchanged. The pending legacy slot listed in system/time_progression.json must be closed under legacy rules first. New 16-slot mode begins at the recorded next_game_date; do not rewrite or backfill legacy slots.
+- この移行境界では、次回のChatGPT slot-01 invocationが最初に2026-12-17:slot-08を旧方式のskipとして独立原子的コミットで確定する。続けて旧方式のslot-08後GM日次レビューを実施し、その後にtime_progression/world_state/current_stateのmigration状態をactiveへ移し、2026-05-03のphase 1用day planを作成してから新方式slot-01へ進む。旧slotのskip確定またはレビュー前に新方式slot-01を実行しない。
 - If a skip commit fails, stop immediately; no slot cursor or game date advances. A committed/skipped slot is never replayed, backfilled, overwritten, or deleted.

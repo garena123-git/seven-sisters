@@ -4,5 +4,5 @@
   "turn_id": "2026-12-17:slot-07",
   "game_date": "2026-05-01",
   "requested_at": "2026-12-17",
-  "note": "Publish TIME SYSTEM v2.0 migration metadata, half-day schedule rules, GM day plan schema, and validation updates. This is a maintenance deployment, not a character turn."
+  "note": "Publish TIME SYSTEM v2.0 migration sequencing instructions for the pending legacy slot-08 close and phase-1 initialization."
 }

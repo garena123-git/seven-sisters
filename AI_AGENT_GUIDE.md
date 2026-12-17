@@ -29,6 +29,7 @@
 - ゲーム内日を閉じた後、GMが事前に確定したdays_until_next_played_day（1〜7）に従って次のプレイ対象日を決める。実際に飛ばす日数は値−1。スキップ期間にキャラクターターンや個人日記を作らない。
 - GMは各ゲーム内日の前半開始前に、次のプレイ対象日・経過日数・スキップ対象日・理由・未解決の約束/行事を記録する。新しい確定約束が生じた場合は既存計画を短縮できるが延長しない。
 - 旧方式の履歴・確定済みslotはそのまま保持する。新方式への移行はsystem/time_progression.jsonに記載された旧バッチ終了後の境界から開始し、過去を遡及変換しない。
+- 現在の移行境界では、次回のChatGPT slot-01が最初に旧方式pendingの2026-12-17:slot-08をSKIP_RULESに従って確定し、旧方式のslot-08後GMレビューを完了する。その後、migrationをactiveへ変更し、2026-05-03の前半用day planを約束・行事の確認後に作成してから新方式slot-01を実行する。これらの移行処理は追加キャラクターターンや追加日付進行ではない。
 - 詳細はspecs/UPDATE_PROTOCOL.md、specs/GM_RULES.md、specs/CONTINUITY_RULES.md、system/time_progression.jsonを参照する。
 
 ## 権限
