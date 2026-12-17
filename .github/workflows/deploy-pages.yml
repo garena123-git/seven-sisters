@@ -55,7 +55,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check --quiet "Pillow>=10,<13"
 
       - name: Generate optimized face-close-up WebP avatars
-        run: python scripts/build_character_avatars.py --source assets/characters/students/standing --output dist/assets/characters/avatars
+        run: python scripts/build_character_avatars.py --source assets/characters/students/standing --output dist/assets/characters/avatars --diary-output dist/assets/characters/diary-backgrounds
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

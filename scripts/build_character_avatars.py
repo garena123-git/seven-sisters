@@ -20,6 +20,8 @@ CHARACTERS = {
 
 AVATAR_SIZE = 192
 SOURCE_CROP_SIZE = 360
+DIARY_ART_SIZE = (360, 600)
+DIARY_SOURCE_CROP = (660, 1100)
 
 
 def build_avatar(source: Path, destination: Path) -> int:
@@ -55,23 +57,55 @@ def build_avatar(source: Path, destination: Path) -> int:
     return destination.stat().st_size
 
 
+def build_diary_art(source: Path, destination: Path) -> int:
+    """Create a compressed upper-body illustration for subtle diary-card artwork."""
+    with Image.open(source) as original:
+        image = original.convert("RGB")
+        width, height = image.size
+        crop_width, crop_height = DIARY_SOURCE_CROP
+        if width < crop_width or height < crop_height:
+            raise ValueError(
+                f"{source.name}: expected at least {crop_width}x{crop_height}, "
+                f"got {width}x{height}"
+            )
+
+        # Keep the head, hair, shoulders, and upper uniform. The original white
+        # background is retained intentionally and visually neutralized by CSS
+        # mix-blend-mode:multiply at low opacity on the diary card.
+        left = (width - crop_width) // 2
+        upper_body = image.crop((left, 0, left + crop_width, crop_height))
+        artwork = upper_body.resize(DIARY_ART_SIZE, Image.Resampling.LANCZOS)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        artwork.save(destination, format="WEBP", quality=70, method=6)
+    return destination.stat().st_size
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--diary-output", type=Path, required=True)
     args = parser.parse_args()
 
-    total_bytes = 0
+    avatar_bytes = 0
+    diary_bytes = 0
     for character_id, filename in CHARACTERS.items():
         source = args.source / filename
         if not source.is_file():
             raise FileNotFoundError(f"Missing approved standing illustration: {source}")
-        destination = args.output / f"{character_id}_avatar_v2.webp"
-        size = build_avatar(source, destination)
-        total_bytes += size
-        print(f"{character_id}: {destination.name} ({size:,} bytes)")
 
-    print(f"Generated {len(CHARACTERS)} WebP avatars ({total_bytes:,} bytes total).")
+        avatar_path = args.output / f"{character_id}_avatar_v2.webp"
+        avatar_size = build_avatar(source, avatar_path)
+        avatar_bytes += avatar_size
+        print(f"{character_id} avatar: {avatar_path.name} ({avatar_size:,} bytes)")
+
+        diary_path = args.diary_output / f"{character_id}_diary_v1.webp"
+        diary_size = build_diary_art(source, diary_path)
+        diary_bytes += diary_size
+        print(f"{character_id} diary art: {diary_path.name} ({diary_size:,} bytes)")
+
+    print(f"Generated {len(CHARACTERS)} WebP avatars ({avatar_bytes:,} bytes total).")
+    print(f"Generated {len(CHARACTERS)} diary artworks ({diary_bytes:,} bytes total).")
 
 
 if __name__ == "__main__":

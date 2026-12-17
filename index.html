@@ -234,7 +234,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .diary-tools .filters{flex:1;justify-content:flex-end}
 .diary-tools .filters select{font-size:11px}
 .diary-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:820px;margin:0 auto}
-.reading-entry{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 30px;box-shadow:0 5px 18px rgba(91,67,80,.035)}
+.reading-entry{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 30px;box-shadow:0 5px 18px rgba(91,67,80,.035);position:relative;isolation:isolate;overflow:hidden}
+.reading-entry>.diary-scene-art{position:absolute;z-index:0;right:7px;bottom:-14px;width:clamp(116px,25%,192px);max-height:310px;height:auto;object-fit:contain;object-position:bottom right;opacity:.16;mix-blend-mode:multiply;filter:saturate(.82);pointer-events:none;user-select:none}
+.reading-entry>:not(.diary-scene-art){position:relative;z-index:1}
+.featured-body{position:relative;isolation:isolate;overflow:hidden}
+.featured-body>.diary-scene-art{position:absolute;z-index:0;right:0;bottom:-18px;width:clamp(124px,29%,220px);max-height:300px;height:auto;object-fit:contain;object-position:bottom right;opacity:.14;mix-blend-mode:multiply;filter:saturate(.82);pointer-events:none;user-select:none}
+.featured-body>:not(.diary-scene-art){position:relative;z-index:1}
 .reading-entry-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #f0e8e9}
 .reading-entry-meta{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#968b98;font-size:10px}
 .reading-entry h3{font-size:19px;line-height:1.55;letter-spacing:.025em;margin:17px 0 13px;color:#4c4353}
@@ -269,6 +274,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
   .diary-tools .filters{width:100%;justify-content:stretch}
   .diary-tools .filters select{max-width:none;min-width:0}
   .reading-entry{padding:20px 18px;border-radius:15px}
+  .reading-entry>.diary-scene-art{right:-3px;bottom:-8px;width:clamp(112px,37%,150px);max-height:238px;opacity:.13}
+  .featured-body>.diary-scene-art{right:-4px;bottom:-8px;width:clamp(116px,36%,158px);max-height:230px;opacity:.12}
+  .featured-body{padding:20px 18px}
   .reading-entry h3{font-size:17px;margin:14px 0 10px}
   .reading-entry-body{font-size:14px;line-height:2.05}
   .reading-entry-footer{font-size:9px}
@@ -472,6 +480,20 @@ function avatarMarkup(id,label,sizeClass){
   if(id==="teacher_T1")return '<span class="'+cls+'"><span class="teacher-avatar" role="img" aria-label="'+safe(label||id)+'"></span></span>';
   return "";
 }
+const diaryBackgrounds={
+  student_A:"student_A_diary_v1.webp",
+  student_B:"student_B_diary_v1.webp",
+  student_C:"student_C_diary_v1.webp",
+  student_D:"student_D_diary_v1.webp",
+  student_E:"student_E_diary_v1.webp",
+  student_F:"student_F_diary_v1.webp",
+  student_G:"student_G_diary_v1.webp"
+};
+function diaryArtMarkup(id){
+  const file=diaryBackgrounds[id];
+  if(!file)return "";
+  return '<img class="diary-scene-art" src="assets/characters/diary-backgrounds/'+file+'" alt="" aria-hidden="true" loading="lazy" decoding="async">';
+}
 function characterIdentityMarkup(id,label,sizeClass){
   if(!id)return safe(label||"学園");
   const person=data.peopleById[id];
@@ -500,7 +522,7 @@ function renderFeatured(){
   const month=parts.length===3?parts[1]:"";
   $("featured").innerHTML=
     '<article class="featured"><div class="featured-date"><small>THE LATEST PAGE</small><strong>'+safe(day)+'</strong><span>'+safe(month?month+" / 2026":"GAME DATE")+'</span></div>'+
-    '<div class="featured-body"><div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span class="featured-person">'+characterIdentityMarkup(latest.character_id,who,"featured-avatar")+'</span><span>'+safe(d)+'</span></div>'+
+    '<div class="featured-body">'+diaryArtMarkup(latest.character_id)+'<div class="entry-meta"><span class="label-chip">'+(latest.character_id?"キャラクター日記":"学園日誌")+'</span><span class="featured-person">'+characterIdentityMarkup(latest.character_id,who,"featured-avatar")+'</span><span>'+safe(d)+'</span></div>'+
     '<h3 class="entry-title">'+safe(latest.title||"無題の記録")+'</h3><p class="entry-text">'+safe(text)+'</p></div></article>';
   const heroDate=$("hero-date"),heroTitle=$("hero-note-title"),heroSummary=$("hero-note-summary"),heroAuthor=$("hero-note-author");
   if(heroDate)heroDate.textContent=d?("APRIL "+month+" · "+day):"FROM THE DIARY ROOM";
@@ -526,7 +548,7 @@ function renderDiaryCard(entry){
   const replies=!isSchool&&!isAi?asArray(data.privateDiaryReplies).filter(reply=>reply.reply_to_entry_id===entry.entry_id).slice().sort((a,b)=>String(a.game_date||"").localeCompare(String(b.game_date||""))):[];
   const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span class="reply-author">'+characterIdentityMarkup(reply.author_character_id,personName(reply.author_character_id),"reply-avatar")+'<span>本人の内面記録</span></span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
   const className=isAi?" ai-entry":isSchool?" school-entry":"";
-  return '<article class="reading-entry'+className+((standingPortraits[entry.character_id]||entry.character_id==="teacher_T1")?" character-"+entry.character_id:"")+'"><div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+characterIdentityMarkup(entry.character_id,who,"diary-avatar")+'</span></div>'+
+  return '<article class="reading-entry'+className+((standingPortraits[entry.character_id]||entry.character_id==="teacher_T1")?" character-"+entry.character_id:"")+'">'+diaryArtMarkup(entry.character_id)+'<div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+characterIdentityMarkup(entry.character_id,who,"diary-avatar")+'</span></div>'+
     '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
     detailsMarkup+replyMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }

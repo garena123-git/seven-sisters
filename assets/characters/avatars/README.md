@@ -29,3 +29,14 @@ The top-center crop is shared because the seven approved standing illustrations 
 | Row 2, Col 4 | teacher_T1 | 篠宮 千紗 |
 
 Character identity, hair, eye, age, height, and clothing rules remain governed by each character JSON, `VISUAL_GUIDE.md`, and `WORLD_BIBLE.md`.
+
+## Diary-card artwork
+
+The same build script creates one upper-body artwork for each student from the approved standing illustration.
+
+- Deployed path: `assets/characters/diary-backgrounds/`
+- Files: `student_A_diary_v1.webp` through `student_G_diary_v1.webp`
+- Crop: centered 660 × 1100 px from the top of the 1024 × 1536 source, resized to 360 × 600 px.
+- Encoding: WebP, quality 70.
+- The source's white background is kept and visually neutralized by `mix-blend-mode: multiply` at low opacity on the diary card. No destructive background removal is performed.
+- The art is loaded lazily and positioned behind diary text; character-specific accent colors and identity labels remain visible above it.
