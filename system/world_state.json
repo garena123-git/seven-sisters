@@ -19,5 +19,6 @@
   "current_phase": "morning_to_school_end",
   "date_advances_after_game_day_close": true,
   "legacy_date_advances_after_slot_terminal": true,
-  "legacy_pending_turn_id": null
+  "legacy_pending_turn_id": null,
+  "current_turn_id": "2026-12-18:slot-01"
 }
