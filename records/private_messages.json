@@ -138,6 +138,15 @@
       "turn_id": "2026-12-18:slot-01",
       "reply_to_message_id": "msg-2026-04-29-student_E-01",
       "body": "メッセージありがとう。私も、ましろちゃんのスケッチと写真を一緒に見比べてみたいな。急がず、都合が合う日にゆっくり見せ合おうね。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_D-01",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-02",
+      "reply_to_message_id": "msg-2026-04-27-student_B-01",
+      "body": "澪さん、返信が遅くなってしまい、本当にごめんなさい。5月2日の授業後という提案に、昨日を過ぎてから気づきました。よければ今日の午後、図書室前で少しだけお会いできませんか。都合が悪ければ、明日でも別の日でも大丈夫です。急ぎませんので、無理のない範囲で教えてください。"
     }
   ],
   "read_receipts": [
@@ -220,6 +229,14 @@
       "game_date": "2026-05-03",
       "read_at": "2026-05-03",
       "turn_id": "2026-12-18:slot-01"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_D-B-01",
+      "message_id": "msg-2026-04-27-student_B-01",
+      "reader_id": "student_D",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-18:slot-02"
     }
   ]
 }
