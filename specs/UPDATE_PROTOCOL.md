@@ -1,7 +1,7 @@
 # UPDATE PROTOCOL
 
 ## 0. Fixed daily schedule
-Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/student_A, 08:00 Muse/student_D, 10:00 ChatGPT/student_B, 12:00 Grok/student_G, 14:00 Muse/student_E, 16:00 ChatGPT/student_C, 18:00 Muse/student_F, 20:00 ChatGPT/teacher_T1. Owner and character order do not rotate between days. Each slot has a 120-minute eligibility window centered on its scheduled time: scheduled time − 60 minutes inclusive through scheduled time + 60 minutes exclusive. The windows are contiguous and non-overlapping. A slot is overdue only after its window closes. See `specs/SKIP_RULES.md`.
+Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/student_A, 08:00 Muse/student_D, 10:00 ChatGPT/student_B, 12:00 Muse/student_G, 14:00 Muse/student_E, 16:00 ChatGPT/student_C, 18:00 Muse/student_F, 20:00 ChatGPT/teacher_T1. Owner and character order do not rotate between days. Each slot has a 120-minute eligibility window centered on its scheduled time: scheduled time − 60 minutes inclusive through scheduled time + 60 minutes exclusive. The windows are contiguous and non-overlapping. A slot is overdue only after its window closes. See `specs/SKIP_RULES.md`.
 
 ## 0. Date model
 - real_dateは現実世界の処理日。8枠をまとめるスケジュールキー。
@@ -15,7 +15,7 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、関係性、GM状態、学園設定を読む。
 
 ## 2. Validate turn and GM preflight
-現在のreal_date、game_date、slot、担当者、未確定状態を確認する。ChatGPTは担当キャラクター更新前にGM preflightを行い、曜日、授業、時間割、天候、施設、行事、継続イベントを確認する。Muse/Grokは確定済みGM設定を使い、共有設定を独自に確定しない。
+現在のreal_date、game_date、slot、担当者、未確定状態を確認する。ChatGPTは担当キャラクター更新前にGM preflightを行い、曜日、授業、時間割、天候、施設、行事、継続イベントを確認する。Museは確定済みGM設定を使い、共有設定を独自に確定しない。
 
 ## 3. Reconstruct past (optional)
 前回担当日以降などの未記録期間について、自然で矛盾しない日常を追加できる。必須ではない。
@@ -30,7 +30,7 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
 
 ## 7. Daily GM review
-slot 08のコミット完了後、ChatGPT GMが8ゲーム日分をレビューする。slot 08の担当AIが誰でも、これはChatGPTによるGM後処理であり、キャラクター更新ターン・第9ターンではない。追加の日付進行は行わない。Grokは自分のコミット後に終了し、GMレビューを行わない。
+slot 08のコミット完了後、ChatGPT GMが8ゲーム日分をレビューする。slot 08の担当AIが誰でも、これはChatGPTによるGM後処理であり、キャラクター更新ターン・第9ターンではない。追加の日付進行は行わない。
 
 ## 8. Validate whole change
 JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関係性の根拠、記録参照を検証する。基本検証はnode scripts/validate.jsで実行する。
@@ -39,9 +39,7 @@ JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関�
 検証成功後、今回のターンに属する全ファイル、system/update_history.json、system/world_state.json、必要なGM状態を1つのGitコミットに含める。Git Data APIでmain ref取得→blob作成→tree作成→commit作成→期待head SHA付きref更新の順で行う。複数ファイルを個別コミットして途中状態を露出させない。コミット成功後にのみ次slotへ進む。
 
 ## 10. Deployment gate
-- Grokのターン：データ検証・コミット・完了報告で終了。デプロイ、Pages公開、公開状態ファイルの変更は禁止。
 - ChatGPTまたはMuseのターン：自分のデータコミットに system/deploy_request.json の更新を含める。turn_id、requested_by、game_dateを記録し、同じ原子的コミットに含める。GitHub Actionsはこのファイルの変更を契機に、最新main全体を再検証してGitHub Pagesへデプロイする。
-- Grokのターン：deploy_request.jsonを変更しない。したがってGrokのコミットだけではWeb公開workflowは起動しない。次のChatGPT/Muse更新時に、その時点までの全検証済みmainをまとめて公開する。
 - デプロイ失敗はデータコミットのロールバック理由にしない。
 - Publicリポジトリへのコミットは直ちに公開される。Webデプロイ延期はGitHub上のデータを隠すものではない。
 
@@ -72,6 +70,6 @@ AI/GMが知るメタデータをキャラクターの知識として扱わない
 ChatGPTとClaudeは、既存の更新・記録・検証・運用に不備（検証失敗、必須フィールド欠落、ID・参照不整合、CI／デプロイ失敗、仕様と実装の食い違い等）を発見した場合、担当slotの内外を問わず修整対応を行う。
 - 修整コミットは通常のキャラクター更新とは完全に別枠とする。slot消費・game_date進行・ターン数に数えず、担当キャラクターの物語を進めない。通常更新の代替・遅延理由にもしない。
 - 修整範囲は不備解消に必要な最小限とする。物語内容、他キャラクターの内面・意思決定、関係性の数値・ラベルを書き換えない。既存記録の削除・上書き禁止を維持し、欠落フィールド補完・参照修正・検証スクリプトのバグ修正等の機械的修理に限る。物語判断を伴う訂正は訂正イベントとして追記するか、ChatGPT GMの判断を仰ぐ。
-- Grok起因の不備もChatGPT／Museが修整してよい。ただし欠けた担当AIになりすまさず、修整者（finalized_by／requested_by等）の帰属で記録する。Grokは修整対応を行わず、データコミットまでで終了する。
+- 他AI起因の不備もChatGPT／Museが修整してよい。ただし欠けた担当AIになりすまさず、修整者（finalized_by／requested_by等）の帰属で記録する。
 - 手順: 最新mainを確認し、不備の原因を特定してから最小修正を行い、node scripts/validate.js と node --test を通し、単一の原子的コミットで反映する。コミットメッセージには修整であることと対象を明記する。再公開が必要なら修整枠として system/deploy_request.json を更新してよい（turn_idには直近の確定済みturn_idを用い、requested_byは修整者とする）。
 - 発見した不備は、赤い検証や壊れた公開状態を次のslotへ持ち越さないよう、可能な限り速やかに修整する。修整できない場合（権限不足等）は、原因と必要な対応を報告・引き継ぎに明記する。

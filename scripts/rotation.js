@@ -2,7 +2,7 @@
 "use strict";
 const CHARACTERS = [
  {id:"student_A",owner:"ChatGPT"},{id:"student_D",owner:"Muse"},
- {id:"student_B",owner:"ChatGPT"},{id:"student_G",owner:"Grok"},
+ {id:"student_B",owner:"ChatGPT"},{id:"student_G",owner:"Muse"},
  {id:"student_E",owner:"Muse"},{id:"student_C",owner:"ChatGPT"},
  {id:"student_F",owner:"Muse"},{id:"teacher_T1",owner:"ChatGPT"}
 ];
@@ -10,7 +10,7 @@ const DAILY_SCHEDULE = [
  {time:"06:00",owner:"ChatGPT",character_id:"student_A"},
  {time:"08:00",owner:"Muse",character_id:"student_D"},
  {time:"10:00",owner:"ChatGPT",character_id:"student_B"},
- {time:"12:00",owner:"Grok",character_id:"student_G"},
+ {time:"12:00",owner:"Muse",character_id:"student_G"},
  {time:"14:00",owner:"Muse",character_id:"student_E"},
  {time:"16:00",owner:"ChatGPT",character_id:"student_C"},
  {time:"18:00",owner:"Muse",character_id:"student_F"},
@@ -68,7 +68,8 @@ function validateSchedule(s,expectedRealDate=null){
   if(slot.real_date!==s.real_date)errors.push("slot.real_dateが不一致: "+i);
   if(slot.game_date!==addDays(s.first_game_date,i))errors.push("game_dateが連続していません: "+i);
   if(slot.turn_id!==s.real_date+":slot-"+String(i+1).padStart(2,"0"))errors.push("turn_idが不正: "+i);
-  if(slot.time_jst!==x.time||slot.owner_ai!==x.owner||slot.character_id!==x.character_id)errors.push("固定担当順と一致しません: slot "+(i+1));
+  const historicalOwner=(i===3&&s.real_date<="2026-12-17")?"Grok":x.owner; // student_G transferred Grok->Muse on 2026-12-17; earlier slots keep the owner of their time.
+  if(slot.time_jst!==x.time||slot.owner_ai!==historicalOwner||slot.character_id!==x.character_id)errors.push("固定担当順と一致しません: slot "+(i+1));
   try{getSlotWindow(slot.time_jst);}catch(e){errors.push("slot "+(i+1)+": "+e.message);}
   if(i>0){try{const previous=getSlotWindow(DAILY_SCHEDULE[i-1].time);const current=getSlotWindow(x.time);if(previous.end_minute!==current.start_minute)errors.push("実行許容範囲が連続していません: slot "+(i+1));}catch(e){errors.push(e.message);}}
   if(!["pending","committed","skipped"].includes(slot.status))errors.push("slot statusが不正: "+i);

@@ -7,7 +7,7 @@ Observer ConsoleをGitHub Pagesで公開し、Observerがスマートフォン�
 このGitHubリポジトリはPublicである。mainにコミットされたデータはその時点でGitHub上に公開される。GitHub Pagesは、Observer Consoleをブラウザで閲覧するための静的Web画面である。
 
 ## Ownership
-- Grok: student_Gのデータ更新、全体検証、原子的なGitコミットまで。デプロイ要求ファイルは変更しない。
+- Muse: student_D/E/F/Gのデータ更新、全体検証、原子的なGitコミット、デプロイ要求の更新まで。
 - ChatGPT／Muse: 自分の更新コミットにデプロイ要求を含める。GitHub Actionsが最新main全体を検証して公開する。
 - 公開対象は特定AIの更新だけでなく、その時点のmainに含まれる全てのデータとする。
 
@@ -15,7 +15,7 @@ Observer ConsoleをGitHub Pagesで公開し、Observerがスマートフォン�
 - `system/publication_state.json` は公開機能の設定を保持する。
 - `system/deploy_request.json` はChatGPT/MuseのターンからGitHub Actionsを起動する要求記録。
 - ChatGPT/Museは自分の更新と同じ原子的コミットで、requested_by、turn_id、game_dateを更新する。
-- Grokはこのファイルを変更しないため、GrokのコミットだけではWeb公開workflowは起動しない。
+- 
 
 ## Deployment workflow
 1. `.github/workflows/deploy-pages.yml` がデプロイを管理する。

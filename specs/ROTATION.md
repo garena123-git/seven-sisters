@@ -3,7 +3,7 @@
 ## 枠
 - ChatGPT: student_A, student_B, student_C, teacher_T1
 - Muse: student_D, student_E, student_F
-- Grok: student_G
+- Muse: student_D, student_E, student_F, student_G（透子は2026-12-17にGrokから引き継ぎ）
 
 ## 日付モデル
 - real_dateは現実世界の処理日で、1日分の8枠を束ねる。

@@ -20,7 +20,7 @@ function fixture(status = "pending") {
           game_date: "2026-04-20",
           time_jst: "12:00",
           character_id: "student_G",
-          owner_ai: "Grok",
+          owner_ai: "Muse",
           status
         }]
       }
@@ -63,8 +63,8 @@ test("resolved slots are never requested again", () => {
   );
 });
 
-test("the fixed Grok owner and character are enforced", () => {
+test("the fixed Muse owner and character are enforced", () => {
   const schedule = fixture();
-  schedule.schedule_by_real_date["2026-12-16"].slots[0].owner_ai = "Muse";
+  schedule.schedule_by_real_date["2026-12-16"].slots[0].owner_ai = "ChatGPT";
   assert.throws(() => inspectSlot(schedule, new Date("2026-12-16T03:00:00.000Z")));
 });

@@ -7,7 +7,7 @@ A missed AI execution must not freeze the shared simulation. A scheduled slot en
 1. 06:00 ChatGPT — 桜庭乃々花 (student_A)
 2. 08:00 Muse — 久遠すみれ (student_D)
 3. 10:00 ChatGPT — 白瀬澪 (student_B)
-4. 12:00 Grok — 水瀬透子 (student_G)
+4. 12:00 Muse — 水瀬透子 (student_G)
 5. 14:00 Muse — 小鳥遊ましろ (student_E)
 6. 16:00 ChatGPT — 天音ひより (student_C)
 7. 18:00 Muse — 神谷莉子 (student_F)

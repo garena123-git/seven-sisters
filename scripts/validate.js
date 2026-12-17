@@ -13,7 +13,7 @@ const students=profiles.filter(p=>p.role==="student"),teachers=profiles.filter(p
 check(students.length===7,"生徒プロフィールは7名必要です。");check(teachers.length===1,"教師プロフィールは1名必要です。");
 check(students.every(p=>p.grade===2&&p.age>=16&&p.age<=17),"生徒は高校2年生・16〜17歳で統一してください。");
 const counts=students.reduce((a,p)=>{a[p.owner_ai]=(a[p.owner_ai]||0)+1;return a;},{});
-check(counts.ChatGPT===3&&counts.Muse===3&&counts.Grok===1,"生徒担当配分はChatGPT 3名、Muse 3名、Grok 1名が必要です。");
+check(counts.ChatGPT===3&&counts.Muse===4,"生徒担当配分はChatGPT 3名、Muse 4名が必要です。");
 check(teachers[0]&&teachers[0].owner_ai==="ChatGPT","教師担当はChatGPTである必要があります。");
 const rooms=docs.get("dormitory/room_assignments.json");
 if(rooms){const residents=rooms.rooms.flatMap(r=>r.residents);check(residents.length===7,"寮の居住生徒は合計7名必要です。");check(new Set(residents).size===residents.length,"寮の部屋割りに重複があります。");const expected=new Set(students.map(p=>p.character_id));check(residents.every(id=>expected.has(id)),"寮に未知の人物が割り当てられています。");check([...expected].every(id=>residents.includes(id)),"寮に未割当の生徒がいます。");for(const room of rooms.rooms)check(room.residents.length<=room.capacity,room.id+" の定員を超えています。");}

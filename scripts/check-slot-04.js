@@ -44,7 +44,7 @@ function inspectSlot(schedule, now = new Date()) {
   );
   if (!slot) return { result: "no_slot", date, time };
 
-  if (slot.owner_ai !== "Grok" || slot.character_id !== "student_G") {
+  if (slot.owner_ai !== "Muse" || slot.character_id !== "student_G") {
     throw new Error("Slot-04 owner or character does not match the fixed rotation.");
   }
   if (slot.time_jst !== "12:00") {
@@ -112,7 +112,7 @@ function main() {
       break;
     case "action_required":
       console.log("ACTION REQUIRED: Slot-04 is pending and inside its execution window.");
-      console.log("Invoke the Grok agent with the Slot 04 prompt, resolving earlier expired slots first.");
+      console.log("Invoke the Muse with the Slot 04 prompt, resolving earlier expired slots first.");
       console.log("Do not modify deploy_request.json. Commit data only.");
       break;
   }
