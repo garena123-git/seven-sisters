@@ -21,7 +21,7 @@ const matrix=docs.get("relationships/relationship_matrix.json");
 if(matrix){check(Array.isArray(matrix.directional_relationships),"関係性はdirectional_relationships配列で管理してください。");check(Array.isArray(matrix.dimensions)&&matrix.dimensions.length===6,"関係性の6次元定義がありません。");}
 const state=docs.get("system/world_state.json"),rotation=docs.get("system/rotation_schedule.json");
 if(state){check(state.turns_per_real_day===8&&state.game_days_per_real_day===0.5,"TIME SYSTEM v2.0は現実1日8枠・ゲーム内0.5日である必要があります。");
- check(state.time_system_version==="3.0-half-day"&&state.slots_per_game_day===16&&state.slots_per_phase===8,"TIME SYSTEM v2.0の状態設定が不正です。");check(state.date_advances_after_commit_or_skip===false&&state.date_advances_after_game_day_close===true,"新方式では16slotのゲーム内日確定後のみ日付を進める必要があります。");
+ check(state.time_system_version==="2.0-half-day"&&state.slots_per_game_day===16&&state.slots_per_phase===8,"TIME SYSTEM v2.0の状態設定が不正です。");check(state.date_advances_after_commit_or_skip===false&&state.date_advances_after_game_day_close===true,"新方式では16slotのゲーム内日確定後のみ日付を進める必要があります。");
  check(state.legacy_date_advances_after_slot_terminal===true,"移行中の旧方式最終slotを閉じるための互換フラグがありません。");check(state.start_date==="2026-04-01","ゲーム内開始日は2026-04-01である必要があります。");check(typeof state.current_real_date==="string","current_real_dateがありません。");check(typeof state.current_game_date==="string","current_game_dateがありません。");}
 if(rotation){
  check(rotation.slot_execution_window&&rotation.slot_execution_window.minutes_before===60&&rotation.slot_execution_window.minutes_after===60&&rotation.slot_execution_window.start_inclusive===true&&rotation.slot_execution_window.end_exclusive===true,"slot_execution_windowは前後60分・開始含む・終了含まずである必要があります。");
