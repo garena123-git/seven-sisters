@@ -1,1 +1,13 @@
-PLACEHOLDER_WS
+{
+  "schema_version": "1.0",
+  "status": "ready",
+  "start_date": "2026-04-01",
+  "current_real_date": "2026-12-17",
+  "current_game_date": "2026-04-29",
+  "turns_per_real_day": 8,
+  "game_days_per_real_day": 8,
+  "next_slot_index": 4,
+  "last_committed_turn_id": "2026-12-17:slot-04",
+  "date_advances_after_commit_or_skip": true,
+  "date_model": "Each slot resolves one game day. A successful commit or an explicitly committed skip advances exactly one game date; real_date identifies the processing batch."
+}
