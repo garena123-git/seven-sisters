@@ -2,7 +2,6 @@
 
 ## 枠
 - ChatGPT: student_A, student_B, student_C, teacher_T1
-- Muse: student_D, student_E, student_F
 - Muse: student_D, student_E, student_F, student_G（透子は2026-12-17にGrokから引き継ぎ）
 
 ## 日付モデル
@@ -12,12 +11,11 @@
 - 8枠のgame_dateは連続日付。次のreal_dateの先頭game_dateは前スケジュールのlast_game_dateの翌日。
 - turn_idはREAL_DATE:slot-NNとし、各slotにreal_dateとgame_dateを明示する。
 
-## 生成条件
-- 8人を各1回含める。
-- 同一AIの連続は最大2枠。
-- 前日最終枠と当日最初枠の担当AIは異なる。
-- 現実日とアルゴリズムバージョンをseedにした決定的な生成を行う。
-- 生成結果はその日の最初のターン開始前に保存し、再生成しない。
+## 固定順
+- 担当AI・キャラクター・時刻の順序は毎日固定し、`scripts/rotation.js` と `system/rotation_schedule.json.fixed_daily_order` を正本とする。
+- 2026-12-17以降の現行配分はChatGPT 4枠、Muse 4枠。水瀬透子（student_G）はMuse担当。
+- 2026-12-17以前の確定済みスケジュールにあるGrok表記は当時の担当履歴として保持し、書き換えない。
+- 生成結果はその日の最初のターン開始前に保存し、確定済み日程を再生成しない。
 
 ## 実装
 scripts/rotation.jsが決定的な生成器を提供する。
