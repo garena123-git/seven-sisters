@@ -5,11 +5,9 @@
   "last_deployed_commit": null,
   "pending_deployment": true,
   "policy": {
-    "grok_may_deploy": false,
-    "deploy_only_during_non_grok_turn": true,
     "deploy_includes_all_validated_main_commits": true,
     "deploy_requires_full_validation": true,
     "repository_commits_are_public_immediately": true
   },
-  "note": "Observer Console deployment is managed by GitHub Actions. ChatGPT/Muse updates system/deploy_request.json in the same atomic commit as their character update to request a Pages deployment. Grok does not modify the deployment request file."
+  "note": "Observer Console deployment is managed by GitHub Actions. ChatGPT/Muse updates system/deploy_request.json in the same atomic commit as their character update to request a Pages deployment. The current owners, ChatGPT and Muse, update the deployment request file."
 }
