@@ -73,7 +73,10 @@ test("phase-2 slot-01 blocks a missing handoff marker or incomplete phase-1 pred
   const missingMarker = validateRuntimeState({worldState:ws,gmCurrentState:{...ws,gm_phase:"slot_sequence_in_progress",status:"ready"},rotationSchedule,timeProgression});
   assert.ok(missingMarker.some(x=>x.includes("awaiting_phase_2_slot_01")));
   const completePrevious = {...first,slots:first.slots.map((x,i)=>({...x,status:i===7?"committed":x.status}))};
-  const validMarker = validateRuntimeState({worldState:ws,gmCurrentState:{...ws,gm_phase:"awaiting_phase_2_slot_01",status:"ready"},rotationSchedule:rotation([completePrevious,second]),timeProgression});
+  const completeRotation = rotation([completePrevious,second]);
+  completeRotation.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
+  completeRotation.time_system_version = "2.0-half-day";
+  const validMarker = validateRuntimeState({worldState:ws,gmCurrentState:{...ws,gm_phase:"awaiting_phase_2_slot_01",status:"ready"},rotationSchedule:completeRotation,timeProgression});
   assert.deepEqual(validMarker,[]);
 });
 
