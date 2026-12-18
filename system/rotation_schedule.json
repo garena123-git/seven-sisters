@@ -550,7 +550,13 @@
           "time_jst": "06:00",
           "character_id": "student_A",
           "owner_ai": "ChatGPT",
-          "status": "pending"
+          "status": "committed",
+          "recovery": {
+            "type": "user_authorized_late_recovery",
+            "authorized_by": "user",
+            "authorized_at": "2026-12-19T07:22:12.472+09:00",
+            "executed_outside_normal_window": true
+          }
         },
         {
           "slot_index": 1,

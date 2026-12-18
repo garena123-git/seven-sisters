@@ -853,6 +853,76 @@
         }
       ],
       "notes": "ひよりの確認・撮影実施は未確定。ひよりの行動や内面は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-03-A-E-02",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-19",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_E"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "乃々花がましろからの15時ごろの提案（msg-2026-05-03-student_E-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_A-E-02）。",
+        "乃々花は15時ごろ中庭の花壇のそばで会う提案を受け入れる返信を送信した（msg-2026-05-03-student_A-E-02）。"
+      ],
+      "pending_response": false,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-E-A-01",
+        "INT-2026-05-03-A-E-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_E",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "乃々花は提案された時間と場所を受け入れた。ましろが返信を読んだこと、実際の合流、スケッチと写真の共有はまだ確定していない。"
+    },
+    {
+      "event_id": "INT-2026-05-03-A-G-02",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-19",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "乃々花が透子からの写真共有提案（msg-2026-05-03-student_G-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_A-G-02）。",
+        "乃々花はましろとの予定後、16時ごろに中庭で写真を見せてもらえないか提案する返信を送信した（msg-2026-05-03-student_A-G-02）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-A-G-01",
+        "INT-2026-05-03-G-A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "透子の返答・都合・写真共有・対面実施は未確定。乃々花の提案送信のみを確定し、透子の行動や内面は確定しない。"
     }
   ],
   "entry_schema": {
