@@ -1,7 +1,25 @@
 {
   "schema_version": "1.0",
   "updated_at": "2026-12-18",
-  "assets": [],
+  "assets": [
+    {
+      "asset_id": "still-2026-04-26-sunlit-lavender-tea",
+      "game_date": "2026-04-26",
+      "diary_entry_ids": [
+        "diary-student_D-2026-04-26-01",
+        "diary-student_E-2026-04-26-01"
+      ],
+      "character_ids": [
+        "student_D",
+        "student_E"
+      ],
+      "title": "紅茶と、薄紫の付箋",
+      "caption": "寮のラウンジで紅茶を囲み、待つ時間について静かに言葉を交わした午後。",
+      "image": "assets/stills/2026-04-26_sunlit-lavender-tea.webp",
+      "alt": "寮のラウンジで、久遠すみれが小鳥遊ましろに紅茶を差し出している。テーブルには薄紫の付箋が貼られた手帳が開かれている。",
+      "created_by": "ChatGPT"
+    }
+  ],
   "policy": {
     "diary_is_source_of_truth": true,
     "no_unrecorded_actions_or_relationship_advances": true,
