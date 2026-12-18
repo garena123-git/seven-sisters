@@ -25,13 +25,14 @@ function validateOperationsState(state) {
   const errors = [];
   if (!state || typeof state !== "object" || Array.isArray(state)) return ["gm/operations_stateがオブジェクトではありません。"];
   if (state.schema_version !== "1.0") errors.push("gm/operations_state.schema_versionは1.0である必要があります。");
-  if (state.mode !== MODE) errors.push("初期運用modeはshadowに固定してください。");
+  if (!["shadow", "active"].includes(state.mode)) errors.push("modeはshadowまたはactiveである必要があります。");
   if (state.timezone !== "Asia/Tokyo") errors.push("GM Operations timezoneはAsia/Tokyoである必要があります。");
   if (!state.schedule_jst || state.schedule_jst.preflight !== "04:00" || state.schedule_jst.review !== "22:00") errors.push("GM Operations scheduleは04:00/22:00 JSTである必要があります。");
   const guardrails = state.guardrails || {};
-  for (const key of ["may_commit", "may_write_world_state", "may_finalize_slots", "may_advance_game_date", "may_write_character_records"]) {
-    if (guardrails[key] !== false) errors.push("shadow modeではguardrails." + key + "をfalseにしてください。");
-  }
+  const expected = state.mode === "active"
+    ? { may_commit: true, may_write_world_state: true, may_finalize_slots: true, may_advance_game_date: true, may_write_character_records: false }
+    : { may_commit: false, may_write_world_state: false, may_finalize_slots: false, may_advance_game_date: false, may_write_character_records: false };
+  for (const [key, value] of Object.entries(expected)) if (guardrails[key] !== value) errors.push(state.mode + " modeではguardrails." + key + "を" + value + "にしてください。");
   const criteria = state.cutover_criteria || {};
   if (!Number.isInteger(criteria.minimum_complete_game_days) || criteria.minimum_complete_game_days < 1) errors.push("cutover_criteria.minimum_complete_game_daysは1以上の整数が必要です。");
   for (const key of ["require_phase1_preflight", "require_phase2_preflight", "require_midpoint_review", "require_game_day_close", "zero_unexplained_cursor_mismatches", "existing_chatgpt_slots_remain_authoritative_during_shadow"]) {
@@ -122,11 +123,16 @@ function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, ti
   else {
     if (currentSchedule.game_date !== worldState.current_game_date) errors.push("current scheduleとworld_stateのgame_dateが不一致です。");
     if (currentSchedule.phase !== worldState.current_phase) errors.push("current scheduleとworld_stateのphaseが不一致です。");
-    const slot = currentSchedule.slots && currentSchedule.slots[worldState.next_slot_index];
-    if (!slot) errors.push("current cursorに対応するslotがありません。");
-    else {
-      if (slot.turn_id !== worldState.current_turn_id) errors.push("current slotとworld_state.current_turn_idが不一致です。");
-      if (slot.game_date !== worldState.current_game_date) errors.push("current slotとworld_state.current_game_dateが不一致です。");
+    if (worldState.next_slot_index === 8) {
+      const finalSlot = currentSchedule.slots && currentSchedule.slots[7];
+      if (currentSchedule.phase !== "after_school_to_sleep" || !isTerminalPhase(currentSchedule.slots || []) || !finalSlot || finalSlot.turn_id !== worldState.current_turn_id) errors.push("phase 2終端のGM close待ちcursorが不正です。");
+    } else {
+      const slot = currentSchedule.slots && currentSchedule.slots[worldState.next_slot_index];
+      if (!slot) errors.push("current cursorに対応するslotがありません。");
+      else {
+        if (slot.turn_id !== worldState.current_turn_id) errors.push("current slotとworld_state.current_turn_idが不一致です。");
+        if (slot.game_date !== worldState.current_game_date) errors.push("current slotとworld_state.current_game_dateが不一致です。");
+      }
     }
   }
   return errors;
@@ -143,7 +149,9 @@ function findGameDayCloseRecord(timeProgression, gameDate, finalTurnId) {
   ) || null;
 }
 
-function inspectGMOperations({ now, worldState, gmCurrentState, rotationSchedule, timeProgression, dayPlan, operationsState }) {
+function inspectGMOperations(args) {
+  if (args && args.operationsState && args.operationsState.mode === "active") return require("./gm-operations-active").planActiveGMOperations(args);
+  const { now, worldState, gmCurrentState, rotationSchedule, timeProgression, dayPlan, operationsState } = args;
   const stateErrors = validateOperationsState(operationsState);
   if (stateErrors.length) return { status: "invalid", mode: operationsState && operationsState.mode || null, errors: stateErrors, mutations_permitted: false };
   const jst = parseJstNow(now);
