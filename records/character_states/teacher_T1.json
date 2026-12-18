@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "character_id": "teacher_T1",
+  "owner_ai": "ChatGPT",
+  "updated_at": "2026-12-18",
+  "last_reviewed_game_date": "2026-05-03",
+  "growth": [],
+  "current_concerns": [
+    {
+      "id": "concern-T1-01",
+      "statement": "クラスの連絡方法について、学校で利用できる仕組みや運用上の決まりを確認したい",
+      "evidence_ids": [
+        "diary-teacher_T1-2026-04-24-01",
+        "diary-teacher_T1-2026-05-02-01"
+      ],
+      "since_game_date": "2026-04-24"
+    }
+  ],
+  "relationship_views": [
+    {
+      "target_character_id": "student_A",
+      "view": "自分の気づきを言葉にでき、クラス全体の利便性も考えて提案できる生徒",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-teacher_T1-2026-04-24-01",
+        "diary-teacher_T1-2026-05-02-01",
+        "INT-2026-04-17-A-T1-02"
+      ]
+    }
+  ],
+  "open_concerns": [
+    {
+      "id": "open-T1-01",
+      "statement": "週明けに担当部署へ連絡方法を確認し、必要ならクラスで相談を進めたい",
+      "evidence_ids": [
+        "diary-teacher_T1-2026-04-24-01",
+        "diary-teacher_T1-2026-05-02-01"
+      ],
+      "related_ids": [
+        "INT-2026-04-17-A-T1-02",
+        "INT-2026-04-24-T1-A-01"
+      ],
+      "since_game_date": "2026-04-24"
+    }
+  ]
+}

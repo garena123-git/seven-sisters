@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "character_id": "student_C",
+  "owner_ai": "ChatGPT",
+  "updated_at": "2026-12-18",
+  "last_reviewed_game_date": "2026-05-03",
+  "growth": [
+    {
+      "id": "growth-C-01",
+      "statement": "撮影の楽しさだけでなく、相手の練習や撮られ方の希望を先に確かめようとしている",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_C-2026-04-14-01",
+        "diary-student_C-2026-04-22-01"
+      ],
+      "since_game_date": "2026-04-14"
+    }
+  ],
+  "current_concerns": [],
+  "relationship_views": [
+    {
+      "target_character_id": "student_F",
+      "view": "練習に真剣で、撮影のお願いにも前向きに応じてくれた人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_C-2026-04-22-01",
+        "msg-2026-04-15-student_F-01"
+      ]
+    }
+  ],
+  "open_concerns": [
+    {
+      "id": "open-C-01",
+      "statement": "莉子ちゃんの練習風景を撮る機会をつくり、動きのある写真を練習したい",
+      "evidence_ids": [
+        "diary-student_C-2026-04-14-01",
+        "diary-student_C-2026-04-22-01",
+        "INT-2026-04-22-C-F-01"
+      ],
+      "related_ids": [
+        "INT-2026-04-22-C-F-01",
+        "INT-2026-04-23-F-C-01"
+      ],
+      "since_game_date": "2026-04-14"
+    }
+  ]
+}
