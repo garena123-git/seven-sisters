@@ -106,7 +106,7 @@ function validateCharacterStates(options) {
     }
   }
 
-  function validateEntryArray(file, state, field, config) {
+  function validateEntryArray(file, state, field, config, itemIds) {
     const entries = state[field];
     if (!Array.isArray(entries)) {
       fail(file, field + " は必須の配列です。");
@@ -137,8 +137,8 @@ function validateCharacterStates(options) {
         if (typeof entry.id !== "string" || !entry.id.trim()) {
           fail(file, jsonPath + ".id は空でない文字列である必要があります。");
         } else {
-          if (globalItemIds.has(entry.id)) fail(file, "項目IDが重複しています: " + entry.id);
-          globalItemIds.add(entry.id);
+          if (itemIds.has(entry.id)) fail(file, "項目IDが重複しています: " + entry.id);
+          itemIds.add(entry.id);
         }
       }
 
@@ -269,7 +269,7 @@ function validateCharacterStates(options) {
       textField: "statement",
       required: ["id", "statement", "confidence", "evidence_ids", "since_game_date"],
       allowed: ["id", "statement", "confidence", "evidence_ids", "since_game_date"]
-    });
+    }, globalItemIds);
     validateEntryArray(relativePath, state, "current_concerns", {
       maxItems: 5,
       hasItemId: true,
@@ -279,7 +279,7 @@ function validateCharacterStates(options) {
       textField: "statement",
       required: ["id", "statement", "evidence_ids", "since_game_date"],
       allowed: ["id", "statement", "evidence_ids", "since_game_date"]
-    });
+    }, globalItemIds);
     validateEntryArray(relativePath, state, "relationship_views", {
       hasItemId: false,
       hasConfidence: true,
@@ -288,7 +288,7 @@ function validateCharacterStates(options) {
       textField: "view",
       required: ["target_character_id", "view", "confidence", "evidence_ids"],
       allowed: ["target_character_id", "view", "confidence", "evidence_ids"]
-    });
+    }, globalItemIds);
     validateEntryArray(relativePath, state, "open_concerns", {
       maxItems: 5,
       hasItemId: true,
@@ -298,7 +298,7 @@ function validateCharacterStates(options) {
       textField: "statement",
       required: ["id", "statement", "evidence_ids", "since_game_date"],
       allowed: ["id", "statement", "evidence_ids", "related_ids", "since_game_date"]
-    });
+    }, globalItemIds);
 
     if (Array.isArray(state.relationship_views)) {
       const targets = new Set();
