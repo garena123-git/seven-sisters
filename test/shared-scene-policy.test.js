@@ -15,6 +15,7 @@ test("shared-scene policy defines invitation, mutual agreement, and coincidence 
   assert.match(policy, /約束のない偶然の遭遇/);
   assert.match(policy, /内面・感情・動機/);
   assert.match(policy, /受け手が同じ場所に現れるか/);
+  assert.match(policy, /自然な会話上の返答・外面的な反応/);
 });
 
 test("canonical references use the existing interaction event_id, not a parallel scene ID", () => {
