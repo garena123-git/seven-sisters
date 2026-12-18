@@ -43,6 +43,40 @@ function schedule(date, gameDate, phase, status = "pending") {
 function rotation(entries) { return { schedule_by_real_date: Object.fromEntries(entries.map(e => [e.real_date,e])) }; }
 function world(date, phase, index = 0) { return { current_real_date:date, current_game_date:"2026-05-03", current_phase:phase, next_slot_index:index }; }
 
+
+test("phase-2 slot-01 accepts the explicit handoff marker after all phase-1 slots are terminal", () => {
+  const first = schedule("2026-12-18","2026-05-03","morning_to_school_end","committed");
+  const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","pending");
+  const ws = {...world("2026-12-19","after_school_to_sleep"),current_real_date:"2026-12-19",current_turn_id:"2026-12-19:slot-01"};
+  const gm = {...ws,gm_phase:"awaiting_phase_2_slot_01",status:"ready"};
+  const rotationSchedule = rotation([first,second]);
+  rotationSchedule.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
+  rotationSchedule.time_system_version = "2.0-half-day";
+  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"}};
+  const args = {now:{real_date:"2026-12-19",time_jst:"04:00"},worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression,dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()};
+  const result = inspectGMOperations(args);
+  assert.equal(result.status,"ready");
+  assert.equal(result.recommended_action,"phase2_preflight");
+  assert.equal(result.checkpoint.phase,"after_school_to_sleep");
+  assert.equal(result.mutations_permitted,false);
+  assert.deepEqual(validateRuntimeState({worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression}),[]);
+});
+
+test("phase-2 slot-01 blocks a missing handoff marker or incomplete phase-1 predecessor", () => {
+  const first = schedule("2026-12-18","2026-05-03","morning_to_school_end",i=>i===7?"pending":"committed");
+  const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","pending");
+  const ws = {...world("2026-12-19","after_school_to_sleep"),current_real_date:"2026-12-19",current_turn_id:"2026-12-19:slot-01"};
+  const rotationSchedule = rotation([first,second]);
+  rotationSchedule.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
+  rotationSchedule.time_system_version = "2.0-half-day";
+  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"}};
+  const missingMarker = validateRuntimeState({worldState:ws,gmCurrentState:{...ws,gm_phase:"slot_sequence_in_progress",status:"ready"},rotationSchedule,timeProgression});
+  assert.ok(missingMarker.some(x=>x.includes("awaiting_phase_2_slot_01")));
+  const completePrevious = {...first,slots:first.slots.map((x,i)=>({...x,status:i===7?"committed":x.status}))};
+  const validMarker = validateRuntimeState({worldState:ws,gmCurrentState:{...ws,gm_phase:"awaiting_phase_2_slot_01",status:"ready"},rotationSchedule:rotation([completePrevious,second]),timeProgression});
+  assert.deepEqual(validMarker,[]);
+});
+
 test("shadow and active state guardrails are mode-specific", () => {
   assert.deepEqual(validateOperationsState(state()), []);
   assert.ok(validateOperationsState(state({guardrails:{may_commit:true}})).some(x=>x.includes("may_commit")));

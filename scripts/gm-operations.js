@@ -134,6 +134,21 @@ function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, ti
         if (slot.game_date !== worldState.current_game_date) errors.push("current slotとworld_state.current_game_dateが不一致です。");
       }
     }
+    // Phase-2 slot-01 is a deliberate handoff state, not a stale/blocked GM phase.
+    if (currentSchedule.phase === "after_school_to_sleep" && worldState.next_slot_index === 0) {
+      if (gmCurrentState.gm_phase !== "awaiting_phase_2_slot_01" || gmCurrentState.status !== "ready") {
+        errors.push("phase 2 slot-01にはgm_phase=awaiting_phase_2_slot_01/status=readyが必要です。");
+      }
+      const previousDate = new Date(worldState.current_real_date + "T00:00:00Z");
+      previousDate.setUTCDate(previousDate.getUTCDate() - 1);
+      const previousKey = previousDate.toISOString().slice(0, 10);
+      const previousSchedule = rotationSchedule.schedule_by_real_date && rotationSchedule.schedule_by_real_date[previousKey];
+      if (!previousSchedule || previousSchedule.phase !== "morning_to_school_end" ||
+          previousSchedule.game_date !== worldState.current_game_date ||
+          !isTerminalPhase(previousSchedule.slots || [])) {
+        errors.push("phase 2 slot-01への前半phase引き継ぎが未完了または不一致です。");
+      }
+    }
   }
   return errors;
 }

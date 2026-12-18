@@ -113,3 +113,15 @@ Active modeでもslot AIは自分のslotをterminalにした時点で機械的�
 - skipped slotも同じcursor handoff規則に従う。skip単独でgame_dateを進めない。
 
 GM Operationsがcheckpoint・レビュー・game-day closeを確定する場合、関連するGM管理データとcheckpointを必ず同一原子的commitに含める。キャラクター個人記録をGMが代筆することは禁止する。
+
+## Phase-2 slot-01 handoff contract
+
+The transition after phase-1 slot-08 deliberately sets `gm/current_state.json` to `gm_phase: "awaiting_phase_2_slot_01"` and `status: "ready"`. This marker is the expected handoff state for phase-2 slot-01; it is not a stale GM lock and must not block the assigned character slot. The marker is GM lifecycle metadata and is not required to be duplicated in `system/world_state.json`. The shared cursor fields (`current_real_date`, `current_game_date`, `current_phase`, `next_slot_index`, `current_turn_id`) must still match exactly in both state files.
+
+A phase-2 slot-01 start is valid only when all of the following hold:
+- The current real-date schedule is `after_school_to_sleep`, its `game_date` matches both state files, and its slot-01 is the current pending turn.
+- `gm/current_state.json` has `gm_phase: "awaiting_phase_2_slot_01"` and `status: "ready"`.
+- The immediately preceding real-date schedule is `morning_to_school_end` for the same `game_date`, and all eight phase-1 slots are `committed` or `skipped`.
+- The existing day plan remains `planned` for that same `game_date`. Phase-2 preflight verifies the carry-over; in shadow mode it does not mutate or clear the marker.
+
+After phase-2 slot-01 is committed or skipped, the slot transition changes `gm_phase` to `slot_sequence_in_progress` while advancing the cursor to slot-02. A missing marker, a marker at another cursor, or an incomplete/mismatched phase-1 predecessor is a genuine reconciliation error. Do not repair this by changing character records or by advancing the game date.
