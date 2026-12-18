@@ -31,7 +31,7 @@ Museは確定済みGM設定を使い、共有設定を独自に確定しない�
 授業・休日・場所・既存イベント・目撃者・知識境界・他キャラ記録を確認する。矛盾があれば修正または破棄する。
 
 ## 5. Current-day action
-現在のgame_dateの行動を作成する。slotの主担当キャラクターを中心に更新する。同じowner_aiが担当する他キャラクターも、同一slot・同一game_dateの中で必要に応じて同時に行動・発言・共同シーンへ参加させてよい。複数キャラクターが意味のある経験をした場合は個人日記を人物ごとに分けて記録する。他owner_aiのキャラクターの新しい行動・発言・内面や重大な選択は代行しない。
+現在のgame_dateの行動を作成する。slotの主担当キャラクターを中心に更新する。同じowner_aiが担当する他キャラクターも、同一slot・同一game_dateの中で必要に応じて同時に行動・発言・共同シーンへ参加させてよい。複数キャラクターが意味のある経験をした場合は個人日記を人物ごとに分けて記録する。他owner_aiのキャラクターは、specs/INTERACTION_RULES.md の Shared Scene Permission に従い、許可された共有シーンで外面的な行動・表情・仕草・発言を描写してよい。誘い手の登場許可は受け手の承諾を意味せず、双方合意済みの約束または自然な偶然の遭遇は相手の次回slotを待たず描写できる。内面・感情・動機・恋愛感情・重大な意思決定・私信操作は担当AIだけが確定する。
 
 ## 6. Record and continuity check
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
@@ -84,6 +84,7 @@ The canonical window is configured by `system/rotation_schedule.json.slot_execut
 ## 11. Communication and knowledge boundaries
 各ターンで担当キャラクター宛ての新着プライベート連絡を確認する。records/private_diary_replies.jsonの非公開内面返信は作中の連絡ではなく、キャラクターに自動共有しない。AIが内容を確認したことと、キャラクター本人が読んだことを区別する。本人が実際に読んだ場合だけ既読を追記し、返信するかどうかは担当AIが決める。送信は送信者の担当AIだけが行い、個人日記の描写と records/private_messages.json の記録を対応させる。詳細は specs/COMMUNICATION_RULES.md。
 AI/GMが知るメタデータをキャラクターの知識として扱わない。日付、居場所、イベント、秘密、静かな日の扱いは specs/CONTINUITY_RULES.md に従う。
+共有シーンで他owner_aiキャラクターを描写する許可・条件・禁止事項は specs/INTERACTION_RULES.md の「Shared Scene Permission」を正本とする。誘い手の描写許可と受け手の参加承諾を混同せず、同意済みの約束や自然な遭遇を相手の次回slot待ちで停止させない。共有事実は既存 interaction_log.event_id を参照し、同じ出来事を重複登録しない。
 
 ## 12. Scope control
 毎ターンの必須確認は、日付と担当、学校予定、担当キャラクターの直近の重要な出来事、主な居場所、知識境界、未読連絡の有無に限定する。全キャラクターの全行動や分単位の時間割を再構築しない。自然な日常を優先し、連絡・イベント・日記を水増ししない。

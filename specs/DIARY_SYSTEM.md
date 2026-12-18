@@ -22,6 +22,15 @@ Observer Consoleの「記録室」から、作中の日常記録と複数AIに�
 
 AI更新日誌は制作過程の要約であり、キャラクター世界内の記録ではない。キャラクターに読ませたり、作中の知識として扱ったりしない。内部の逐語的な思考過程を記録する必要はなく、判断の結果・根拠の要約・実施内容・引継ぎ事項を簡潔に記す。
 
+## Other characters in a personal diary
+
+個人日記は本人の主観的な記録であり、本人の内面・記憶・選択は担当AIだけが確定する。一方、日記の場面に登場する他キャラクターの外面的な行動・表情・仕草・発言は、specs/INTERACTION_RULES.md の Shared Scene Permission に従って描写してよい。
+
+- 誘いを送ったキャラクターは、その誘いに関連する登場・外面的な言動を描写されることに同意したものとして扱う。ただし誘われた側の参加承諾や待ち合わせの成立は別途必要。
+- 双方合意済みの約束、または時間・所在に矛盾しない偶然の遭遇は、相手の担当AIの次回更新を待たずに描写できる。
+- 他キャラクターの内心・感情・動機・恋愛感情・重要な意思決定を代筆しない。相手が行ったと断定する発言・行動は、その場で自然かつ既知情報と矛盾しない範囲に限る。
+- 同じ共同シーンは複数人の日記でそれぞれの視点から描いてよい。共有事実の正本は interaction_log の event_id とし、日記ごとに別の出来事として重複登録しない。
+
 ## Storage and append-only policy
 records/diary_index.json is the Observer Console read model. Each update appends entries to the appropriate arrays. Do not overwrite or delete confirmed entries. Use unique entry_id values. The full text is stored in each entry so the static site can read one JSON file without a server-side directory listing.
 
