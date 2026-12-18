@@ -108,7 +108,7 @@ function appendCompletedCheckpoint(state, checkpoint, recordedAt) {
 function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, timeProgression }) {
   const errors = [];
   if (!worldState || !gmCurrentState || !rotationSchedule || !timeProgression) return errors;
-  for (const key of ["current_real_date", "current_game_date", "next_slot_index", "current_turn_id"]) {
+  for (const key of ["current_real_date", "current_game_date", "current_phase", "next_slot_index", "current_turn_id"]) {
     if (worldState[key] !== gmCurrentState[key]) errors.push("world_stateとgm/current_stateの" + key + "が不一致です。");
   }
   const rm = rotationSchedule.migration || {};

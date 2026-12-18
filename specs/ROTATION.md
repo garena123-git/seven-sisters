@@ -40,7 +40,7 @@ GMはslot-01〜08のいずれにも含めず、Asia/Tokyoの04:00（preflight）
 
 ## 日付進行と状態同期
 
-- current_state、world_state、rotation_scheduleは同じcurrent_real_date・current_game_date・next_slot_index・current_turn_idを指すように保つ。
+- current_state（gm/current_state.json）とworld_stateは同じcurrent_real_date・current_game_date・current_phase・next_slot_index・current_turn_idを指すように保つ。current_phaseはrotation_scheduleの該当real_dateのphaseとも一致させる。
 - 通常slotまたはskipの確定ごとに、該当slotをterminalにし、カーソルを次slotへ進める。slot-08後は次real_dateの同じgame_dateの後半phaseへ移る。
 - phase 2 slot-08（game_day_slot_index 16）の確定後、16枠全体の終日レビューを行う。すべてterminalであり、day planがcurrent game_dateと一致することを確認してから、day planのnext_played_dateを適用する。
 - game-day closeでは、適用したday planの内容をtime_progression.progression_historyへ追記し、次game_dateのphase 1・phase 2 scheduleを連続するreal_dateで作成し、次game_date用のday planをphase 1 slot-01の前に用意する。world_state/current_state/rotation_schedule/time_progression/day_planの進行状態は同じ原子的コミットに含める。

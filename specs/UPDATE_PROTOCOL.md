@@ -105,6 +105,8 @@ Do not backfill expired slots by default. A one-time recovery is permitted only 
 
 Active modeでもslot AIは自分のslotをterminalにした時点で機械的なcursor進行を同じatomic commitに含める。ただしGMレビュー、共有環境確定、終日closeを行ってはならない。
 
+- world_stateとgm/current_stateは、current_real_date・current_game_date・current_phase・next_slot_index・current_turn_idを同じ値に保つ。current_phaseは当該real_dateのrotation_schedule.phaseと一致させ、slot AIによるcursor handoff時も両stateへ同じ値を保存する。
+
 - slot-01〜07：同じreal_date / game_dateの次slotへ進む。
 - phase 1 slot-08：次real_dateのphase 2 slot-01へ進み、game_dateは維持する。midpoint reviewは行わない。GM Operationsが22:00に独立してレビュー・checkpointを確定する。
 - phase 2 slot-08：同じreal_date / game_dateのまま、next_slot_index=8、current_turn_id=phase 2 slot-08、gm_phase=awaiting_game_day_close、status=awaiting_gm_closeのsentinelを設定する。次game_date・次schedule・day_planを作らず、日付進行もしない。GM Operationsが22:00に16 slot終日closeを行うまで後続のキャラクター行動を開始しない。

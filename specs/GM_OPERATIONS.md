@@ -94,6 +94,8 @@ Active modeの判定と純粋状態遷移は `scripts/gm-operations-active.js` �
 
 slot AIは、担当キャラクターの記録と同じ原子的commitで通常のslot終端カーソルを更新してよい。これはGMレビューや日付進行ではなく、slot sequenceの機械的な進行である。
 
+- world_stateとgm/current_stateは、current_real_date・current_game_date・current_phase・next_slot_index・current_turn_idを一致させる。current_phaseは該当real_dateのrotation_schedule.phaseと一致させ、欠落も不整合として扱う。
+
 - 通常slot（slot-01〜07）は次slotへ進める。
 - phase 1 slot-08の確定後は次real_dateのphase 2 slot-01へ進め、同じgame_dateを維持する。midpoint reviewとcheckpointは独立GMが22:00に行う。
 - phase 2 slot-08の確定後は次のreal_dateやgame_dateを作成せず、world_stateとgm/current_stateを同じphase 2 real_date/game_dateに留める。next_slot_indexを8、current_turn_idをphase 2 slot-08のturn_id、gm_phaseをawaiting_game_day_close、statusをawaiting_gm_closeとする。このclose-wait sentinelを解除し次game_dateへ進められるのはGM Operationsだけである。
