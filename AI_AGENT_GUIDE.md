@@ -2,7 +2,7 @@
 
 ## 作業開始時
 1. 最新mainを取得する。
-2. specs、担当キャラクターJSON、直近記録、関係性、GM状態、学校設定を読む。
+2. specs（人格状態スナップショット仕様を含む）、担当キャラクターJSON、直近記録、関係性、GM状態、学校設定を読む。
 3. system/world_state.jsonとsystem/rotation_schedule.jsonからreal_date、game_date、slot、担当を確認する。毎日の担当順・実行時刻は固定し、日ごとのローテーションは行わない。
 4. 同じturn_idが確定済みなら再実行しない。
 
@@ -72,6 +72,19 @@ ChatGPTとMuseは、既存の更新・記録・検証・運用に不備（検証
 修整は不備の解消に必要な最小範囲に限る。物語内容・他キャラクターの内面・関係性を書き換えず、既存記録の削除・上書き禁止の原則を維持したうえで、欠落フィールドの補完のような機械的修理を行う。物語上の判断を伴う訂正は、訂正イベントとして記録するかChatGPT GMの判断を仰ぐ。他AI起因の不備もChatGPT／Museが修整してよいが、欠けた担当AIになりすまさず、修整者の帰属で記録する。
 修整前には最新mainを確認し、修整後には検証（node scripts/validate.js と node --test）を通し、修整内容をコミットメッセージと完了報告に明記する。再公開が必要な場合は、修整枠として system/deploy_request.json を更新してよい。不備を発見したら、赤い検証や壊れた状態を次のslotへ持ち越さないよう速やかに対応する。詳細は specs/UPDATE_PROTOCOL.md の「12. Repair work」を参照。
 
+
+## 人格状態スナップショット
+
+現在の人格状態は \`records/character_states/<character_id>.json\` に保存する。詳細は \`specs/CHARACTER_STATE_SNAPSHOT.md\` を参照する。
+
+- 毎回、自分の担当キャラクターの固定プロフィールと人格状態ファイルを確認する。状態ファイルまたはディレクトリがまだ無い場合は「初期化前」として扱い、過去の記録から推測だけでファイルを作らない。
+- 読み込みは直近1〜3件の日記と、未解決の約束・交流イベントを基本とする。古い記録は必要なevidence_idから参照する。
+- ChatGPTはstudent_A / student_B / student_C / teacher_T1のみ、Museはstudent_D / student_E / student_F / student_Gのみを作成・更新する。他AI担当分を代作・更新しない。
+- 他キャラクターの人格状態は制作資料として参照できるが、その内容を自キャラクターの作中知識にしない。
+- 意味のある変化があった場合だけ更新し、4種類すべての項目に実在するevidence_idを付ける。一時的な感情はcurrent_concerns、長期的変化はgrowth、主観的な関係認識はrelationship_views、継続中の願望はopen_concernsに分ける。
+- 5〜7ゲーム日ごとに自分の担当分をレビューする。対象はそのキャラクターの確定記録が追加されたゲーム日で数え、スキップ日・記録のない日は数えない。初期運用では担当AIが記録を見て判断する。
+- 状態更新は通常ターンの記録と同じ原子的コミットに含める。人格状態の作成・更新だけで物語、slot、game_dateを進めない。
+- Muse担当4人の初期状態はMuseが作成する。ChatGPTはMuse担当ファイルを作成しない。ChatGPT担当分も担当者自身が通常ターンとは別枠で作成する。
 
 ## 日記・AI更新日誌
 records/diary_index.jsonはObserver Consoleの記録室が読む公開用インデックスである。各更新で、担当AIはai_update_diariesに今回の更新メタ日誌を必ず1件追記する。記録にはreal_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを含める。これは作中の記録ではなく、キャラクターの知識に含めない。内部の逐語的な思考過程ではなく、実施内容・判断結果の要約・継続性・引継ぎを記す。

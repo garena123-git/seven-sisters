@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/seven-sisters/character-state.schema.json",
+  "title": "SEVEN SISTERS Character State Snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "character_id",
+    "owner_ai",
+    "updated_at",
+    "last_reviewed_game_date",
+    "growth",
+    "current_concerns",
+    "relationship_views",
+    "open_concerns"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "character_id": {
+      "type": "string",
+      "enum": [
+        "student_A",
+        "student_B",
+        "student_C",
+        "student_D",
+        "student_E",
+        "student_F",
+        "student_G",
+        "teacher_T1"
+      ]
+    },
+    "owner_ai": {
+      "type": "string",
+      "enum": [
+        "ChatGPT",
+        "Muse"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "last_reviewed_game_date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "growth": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "confidence",
+          "evidence_ids",
+          "since_game_date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "provisional",
+              "established"
+            ]
+          },
+          "evidence_ids": {
+            "$ref": "#/$defs/evidenceIds"
+          },
+          "since_game_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      }
+    },
+    "current_concerns": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "evidence_ids",
+          "since_game_date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "evidence_ids": {
+            "$ref": "#/$defs/evidenceIds"
+          },
+          "since_game_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      }
+    },
+    "relationship_views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_character_id",
+          "view",
+          "confidence",
+          "evidence_ids"
+        ],
+        "properties": {
+          "target_character_id": {
+            "type": "string",
+            "enum": [
+              "student_A",
+              "student_B",
+              "student_C",
+              "student_D",
+              "student_E",
+              "student_F",
+              "student_G",
+              "teacher_T1"
+            ]
+          },
+          "view": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "provisional",
+              "established"
+            ]
+          },
+          "evidence_ids": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        }
+      }
+    },
+    "open_concerns": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "evidence_ids",
+          "since_game_date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "evidence_ids": {
+            "$ref": "#/$defs/evidenceIds"
+          },
+          "related_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "since_game_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

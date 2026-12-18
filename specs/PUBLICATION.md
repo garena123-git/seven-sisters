@@ -34,3 +34,7 @@ GitHub Pagesを初めて使う場合、リポジトリの Settings → Pages →
 - Refresh: page load and 60-second interval
 - No login, database, server, or third-party runtime dependency
 - The repository and published site are public. Do not place secrets, tokens, or private personal data in the data files.
+
+
+## Character state snapshots
+\`records/character_states/\` は制作・連続性維持用の人格状態スナップショットであり、Observer Consoleの画面・Pages配信物には含めない。Pagesのdist作成時にこのディレクトリを除外する。リポジトリ自体はPublicであり、GitHub上のファイルは公開されるため、Pages除外は秘匿性やアクセス制御を意味しない。

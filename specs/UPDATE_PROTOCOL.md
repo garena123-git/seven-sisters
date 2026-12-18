@@ -33,6 +33,18 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 ## 6. Record and continuity check
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
 
+## 6c. Character state snapshots
+
+人格状態スナップショットの形式と意味ルールは \`specs/CHARACTER_STATE_SNAPSHOT.md\` を正本とする。
+
+- 毎ターン、自分の担当キャラクターの人格状態ファイルがあれば読み込む。ファイルまたはディレクトリが未作成なら初期化前として扱い、欠落を検証エラーとしない。
+- ChatGPTはstudent_A / student_B / student_C / teacher_T1、Museはstudent_D / student_E / student_F / student_Gのみを作成・更新する。他担当分を代作しない。
+- 直近1〜3件の日記、未解決のinteraction_log / story_threadsを読み、必要な過去記録はevidence_idsから確認する。他キャラクターの状態は制作資料としてのみ扱い、作中知識へ流用しない。
+- 意味のある変化がある場合だけ更新する。4項目すべてに実在するevidence_idsを必須とし、項目の意味・confidence・上限・知識境界を仕様に従って守る。
+- 5〜7ゲーム日ごとに、自分の担当キャラクターについて確定記録が追加されたゲーム日を基準としてレビューする。同じゲーム日は1日、スキップ日や記録のない日は数えない。
+- 状態ファイルは、そのターンの通常記録と同じ原子的コミットに含める。状態作成・更新そのものは物語イベントでもターンでもなく、日付・slotを進めない。
+- 初期状態は担当AIごとに別枠で順次作成する。今回の基盤実装ではキャラクター別JSONを作らない。Muse担当のstudent_D/E/F/GはMuseが作成する。
+
 ## 7. GM midpoint and game-day review
 前半slot-08の確定後、ChatGPT GMが前半8枠をレビューし、同じgame_dateの後半へ約束・所在・知識境界・イベントを引き継ぐ。これは追加ターンでも日付進行でもない。
 後半slot-16の確定後、ChatGPT GMが16枠全体をレビューし、約束・イベント・カレンダー・日誌・連続性を確認する。その後、事前に確定したday planに従い次のプレイ対象日を決定する。GMレビュー自体は追加ターンに数えない。

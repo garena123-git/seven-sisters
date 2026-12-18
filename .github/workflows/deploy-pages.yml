@@ -48,6 +48,8 @@ jobs:
           mkdir -p dist
           cp index.html dist/
           cp -R characters dormitory gm school records system dist/
+          # Character state snapshots are production continuity material, not Observer Console content.
+          rm -rf dist/records/character_states
           if [ -d assets ]; then cp -R assets dist/; fi
           touch dist/.nojekyll
 

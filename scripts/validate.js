@@ -2,7 +2,8 @@
 "use strict";
 const fs=require("node:fs"),path=require("node:path");
 const {CHARACTERS,DAILY_SCHEDULE,SLOT_WINDOW_MINUTES,getSlotWindow,addDays,validateSchedule}=require("./rotation");
-const ROOT=path.resolve(__dirname,".."),errors=[],jsonFiles=[];
+const {validateCharacterStates}=require("./character-state");
+const ROOT=path.resolve(__dirname,".."),errors=[],warnings=[],jsonFiles=[];
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith(".json"))jsonFiles.push(full);}}
 function check(ok,message){if(!ok)errors.push(message);}
 walk(ROOT);
@@ -156,7 +157,11 @@ if(privateDiaryReplies){
   }
  }
 }
+const characterStateResult=validateCharacterStates({root:ROOT,profiles,docs});
+errors.push(...characterStateResult.errors);
+warnings.push(...characterStateResult.warnings);
 const history=docs.get("system/update_history.json");
 if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){const ids=[...history.committed_turns,...history.skipped_turns].map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}
-else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション\n");
+else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション / 人格状態 "+characterStateResult.filesChecked+"件\n");
+if(warnings.length)process.stdout.write("人格状態参照警告 ("+warnings.length+"件・現段階では失敗扱いにしない)\n- "+warnings.join("\n- ")+"\n");
