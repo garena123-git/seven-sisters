@@ -43,10 +43,15 @@ function schedule(date, gameDate, phase, status = "pending") {
 function rotation(entries) { return { schedule_by_real_date: Object.fromEntries(entries.map(e => [e.real_date,e])) }; }
 function world(date, phase, index = 0) { return { current_real_date:date, current_game_date:"2026-05-03", current_phase:phase, next_slot_index:index }; }
 
-test("shadow state is valid and explicitly denies all write permissions", () => {
+test("shadow and active state guardrails are mode-specific", () => {
   assert.deepEqual(validateOperationsState(state()), []);
   assert.ok(validateOperationsState(state({guardrails:{may_commit:true}})).some(x=>x.includes("may_commit")));
-  assert.ok(validateOperationsState(state({mode:"active"})).some(x=>x.includes("shadow")));
+  const active = state({mode:"active",guardrails:{
+    may_commit:true,may_write_world_state:true,may_finalize_slots:true,
+    may_advance_game_date:true,may_write_character_records:false
+  }});
+  assert.deepEqual(validateOperationsState(active), []);
+  assert.ok(validateOperationsState({...active,guardrails:{...active.guardrails,may_write_character_records:true}}).some(x=>x.includes("may_write_character_records")));
 });
 
 test("expired pending slots are listed chronologically, without skipping open windows", () => {
