@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "2026-12-18:slot-08",
+  "turn_id": "2026-12-19:slot-01",
   "game_date": "2026-05-03",
-  "requested_at": "2026-12-18",
-  "note": "Publish committed phase-1 slot-08 teacher update, midpoint review handoff, and append-only diary records."
+  "requested_at": "2026-12-19",
+  "note": "Publish phase-2 slot-01 user-authorized late recovery for student_A, including append-only diary and interaction records."
 }

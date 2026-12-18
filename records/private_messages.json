@@ -192,6 +192,24 @@
       "turn_id": "2026-12-18:slot-07",
       "reply_to_message_id": "msg-2026-05-03-student_C-01",
       "body": "連絡ありがとう。謝ることないよ、ちゃんと聞き直してくれて助かる。明日の午後なら大丈夫。素振りしてる時間に声をかけてくれれば、そのまま撮ってもらって平気。撮られたくない場面があったら、その場で言うね。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_A-E-02",
+      "sender_id": "student_A",
+      "recipient_id": "student_E",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-01",
+      "reply_to_message_id": "msg-2026-05-03-student_E-01",
+      "body": "ありがとう、15時ごろに中庭の花壇のそばで大丈夫だよ。スケッチを見せてもらえるの、楽しみにしてるね。写真と並べながら、ましろちゃんがどこを大切に描いたのかも聞いてみたいな。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_A-G-02",
+      "sender_id": "student_A",
+      "recipient_id": "student_G",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-01",
+      "reply_to_message_id": "msg-2026-05-03-student_G-01",
+      "body": "もちろん、ぜひ見せてほしいな。ましろちゃんと15時ごろに中庭で会う予定になったから、そのあと16時ごろならどうかな？ 透子ちゃんの都合が合わなければ、また別の日でも大丈夫だよ。"
     }
   ],
   "read_receipts": [
@@ -313,6 +331,22 @@
       "game_date": "2026-05-03",
       "read_at": "2026-05-03",
       "turn_id": "2026-12-18:slot-07"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_A-E-02",
+      "message_id": "msg-2026-05-03-student_E-01",
+      "reader_id": "student_A",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-19:slot-01"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_A-G-02",
+      "message_id": "msg-2026-05-03-student_G-01",
+      "reader_id": "student_A",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-19:slot-01"
     }
   ]
 }
