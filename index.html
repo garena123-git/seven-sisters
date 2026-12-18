@@ -461,8 +461,13 @@ const safe=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&l
 const asArray=value=>Array.isArray(value)?value:[];
 const dateLabel=value=>{if(!value)return "日付未設定";const p=String(value).split("-");return p.length===3?p[1]+"/"+p[2]:String(value)};
 const sortNewest=(a,b)=>String(b.game_date||b.date||"").localeCompare(String(a.game_date||a.date||""))||String(b.created_at||"").localeCompare(String(a.created_at||""));
+function newestFirst(entries){
+  return asArray(entries).map((entry,index)=>({entry,index}))
+    .sort((a,b)=>sortNewest(a.entry,b.entry)||b.index-a.index)
+    .map(item=>item.entry);
+}
 async function get(path){const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error(path+" ("+response.status+")");return response.json()}
-let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",featuredId:"",page:0,refreshing:false};
+let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",page:0,refreshing:false};
 
 const standingPortraits={
   student_A:"student_A_avatar_v2.webp",
@@ -510,10 +515,9 @@ function detailBlock(label,value){
   return '<div class="entry-full"><strong>'+safe(label)+'</strong><br>'+text+'</div>';
 }
 function renderFeatured(){
-  const rows=asArray(data.diaries.character_diaries).slice().sort(sortNewest);
-  const latest=rows[0]||asArray(data.diaries.school_diaries).slice().sort(sortNewest)[0];
+  const rows=newestFirst(data.diaries.character_diaries);
+  const latest=rows[0]||newestFirst(data.diaries.school_diaries)[0];
   if(!latest){$("featured").innerHTML='<div class="empty-state">日記はまだありません。最初の記録が届くのをお楽しみに。</div>';return}
-  data.featuredId=latest.entry_id||"";
   const who=latest.character_id?personName(latest.character_id,latest.character_name):"学園";
   const text=latest.content||latest.summary||"";
   const d=latest.game_date||latest.date||"";
@@ -562,7 +566,7 @@ function renderPageControls(hostId,totalPages,totalItems,startIndex,endIndex){
     '<button type="button" data-page-action="next" '+(page>=totalPages-1?'disabled':'')+'>次へ</button>';
 }
 function renderDiary(){
-  const rows=diaryRows().slice().sort(sortNewest);
+  const rows=newestFirst(diaryRows());
   const date=$("date-filter").value,person=$("person-filter").value;
   const filtered=rows.filter(entry=>{
     const d=entry.game_date||entry.date||entry.real_date||"";
@@ -605,21 +609,6 @@ function populateDiaryFilters(){
   personSelect.innerHTML='<option value="">すべて</option>'+people.map(x=>'<option value="'+safe(x.value)+'">'+safe(x.label)+'</option>').join("");
   personSelect.disabled=!people.length;
   if(people.some(x=>x.value===oldPerson))personSelect.value=oldPerson;
-}
-function renderDiary(){
-  const rows=diaryRows().slice().sort(sortNewest);
-  const date=$("date-filter").value,person=$("person-filter").value;
-  let filtered=rows.filter(entry=>{
-    const d=entry.game_date||entry.date||entry.real_date||"";
-    return (!date||d===date)&&(!person||(data.activeTab==="ai"?entry.owner_ai===person:entry.character_id===person));
-  });
-  if(data.activeTab==="character"&&!date&&!person)filtered=filtered.filter(x=>x.entry_id!==data.featuredId);
-  $("diary-total").textContent="DIARY / "+asArray(data.diaries.character_diaries).length;
-  if(!filtered.length){
-    $("diary-list").innerHTML='<div class="empty-state">条件に合う記録はありません。</div>';
-    return;
-  }
-  $("diary-list").innerHTML=filtered.map(renderDiaryCard).join("");
 }
 function selectTab(tab){
   data.activeTab=tab;
