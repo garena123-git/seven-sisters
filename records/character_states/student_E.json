@@ -5,7 +5,8 @@
       "statement": "言いたいことは絵の中では言えるのに、言葉にすると薄くなる自覚が出てきた",
       "confidence": "provisional",
       "evidence_ids": [
-        "diary-student_E-2026-04-29-01"
+        "diary-student_E-2026-04-29-01",
+        "diary-student_E-2026-05-03-01"
       ],
       "since_game_date": "2026-04-29"
     }
@@ -13,9 +14,10 @@
   "current_concerns": [
     {
       "id": "concern-E-01",
-      "statement": "乃々花さんへの誘いの返事を、急がせたくないのに気にしてしまう",
+      "statement": "乃々花さんへの午後の提案に、どんな返事が来るか少し落ち着かない",
       "evidence_ids": [
-        "diary-student_E-2026-04-29-01"
+        "diary-student_E-2026-04-29-01",
+        "diary-student_E-2026-05-03-01"
       ],
       "since_game_date": "2026-04-29"
     }
@@ -36,6 +38,14 @@
       "evidence_ids": [
         "diary-student_E-2026-04-26-01"
       ]
+    },
+    {
+      "target_character_id": "student_A",
+      "view": "スケッチと写真を一緒に見たいと言ってくれた人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_E-2026-05-03-01"
+      ]
     }
   ],
   "open_concerns": [
@@ -44,9 +54,14 @@
       "statement": "乃々花さんと、スケッチと写真で中庭の花を見比べてみたい",
       "evidence_ids": [
         "diary-student_E-2026-04-13-01",
-        "diary-student_E-2026-04-29-01"
+        "diary-student_E-2026-04-29-01",
+        "diary-student_E-2026-05-03-01",
+        "INT-2026-05-03-E-A-01"
       ],
-      "since_game_date": "2026-04-13"
+      "since_game_date": "2026-04-13",
+      "related_ids": [
+        "INT-2026-05-03-E-A-01"
+      ]
     }
   ],
   "schema_version": "1.0",

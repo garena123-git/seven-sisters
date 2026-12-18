@@ -782,6 +782,42 @@
         }
       ],
       "notes": "すみれの返答・時刻の確定・対面交流の実施は未確定。すみれの行動や内面は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-03-E-A-01",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-18",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_A"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "小鳥遊ましろが桜庭乃々花からの返信（msg-2026-05-03-student_A-E-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_E-A-01）。",
+        "ましろは今日の午後3時ごろ、中庭の花壇のそばでスケッチと写真を見比べられないか提案する返信を送信した（msg-2026-05-03-student_E-01）。都合が悪ければ明日でもよいと添えた。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-13-E-A-01",
+        "INT-2026-04-29-E-A-01",
+        "INT-2026-05-03-A-E-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "乃々花の返信・承諾・対面交流の実施は未確定。乃々花の行動や内面は確定しない。"
     }
   ],
   "entry_schema": {
@@ -892,6 +928,18 @@
       "summary": "水瀬透子が桜庭乃々花からの返信を読み、今日の午後中庭で写真を見せてもよいか提案。返答は未確定。",
       "status": "awaiting_response",
       "related_message_id": "msg-2026-05-03-student_G-01",
+      "created_at": "2026-05-03"
+    },
+    {
+      "event_id": "INT-2026-05-03-E-A-01",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-05",
+      "initiator_id": "student_E",
+      "target_id": "student_A",
+      "type": "message",
+      "summary": "小鳥遊ましろが桜庭乃々花からの返信を読み、今日の午後3時ごろ中庭の花壇のそばでスケッチと写真を見比べる提案を返した。返答は未確定。",
+      "status": "awaiting_response",
+      "related_message_id": "msg-2026-05-03-student_E-01",
       "created_at": "2026-05-03"
     }
   ]
