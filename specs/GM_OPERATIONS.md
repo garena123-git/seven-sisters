@@ -78,3 +78,25 @@ GMは運営上必要な全体記録を参照できる。ただし、他キャラ
 ## active運用でのslot skip fallback
 GM Operationsは04:00/22:00に全体のskip sweepを行う。ただし、その実行時刻より前にキャラクターslotが起動した際、先行slotに期限切れpendingが残っている可能性がある。
 active modeでは、各slot AIは `specs/SKIP_RULES.md` に従って先行する期限切れslotだけをfallbackとして処理してよい。これはGM全体レビューではなく、ローテーションを継続するためのslot単位の端末確定である。GM Operationsは次回起動時に最新mainから再確認し、既にterminalとなったslotを再処理しない。
+
+
+## Active executor transaction protocol
+
+Active modeの判定と純粋状態遷移は `scripts/gm-operations-active.js` を正とする。既存の `scripts/gm-operations.js` はmodeを読み、shadowでは従来のread-only inspector、activeではActive plannerへ分岐する。
+
+- **期限切れskip**：`planActiveGMOperations` が返す最古の1件だけを処理する。`buildSkipTransition` が返すrotation schedule、update history、world_state、gm/current_stateを単一Git commitに含める。成功後は最新mainを再取得して再判定する。個人日記、人格状態、subjective relationship、個人メッセージは変更しない。
+- **preflight**：04:00の対象phase・cursor・day_plan一致を確認する。共有環境、カレンダー、時間割、確定約束、確定イベント等の必要なGM管理データとcheckpoint ledgerを同一commitに含める。不確かな情報を確定扱いしない。
+- **midpoint review**：22:00にphase 1の8 slotがすべてterminalであることを確認する。レビュー内容とcheckpointを同一commitに含め、game_dateは維持する。
+- **game-day close**：22:00に前後半16 slotがterminalで、phase 2終端cursorがclose-wait sentinelである場合だけ実行する。`buildCloseTransition` が返す次phase二件のschedule、world_state、gm/current_state、time_progressionのgame_day_closed監査記録、次day_plan、operations checkpointを単一commitに含める。
+- **idempotency**：checkpoint IDは `type:game_date`。既存IDは再実行しない。commit成功前にcheckpointを完了扱いにしない。ref更新は取得済みHEADをexpected SHAとして使い、競合時は最新mainから全条件を再判定する。force pushは禁止。
+
+### Active modeのslot cursor ownership
+
+slot AIは、担当キャラクターの記録と同じ原子的commitで通常のslot終端カーソルを更新してよい。これはGMレビューや日付進行ではなく、slot sequenceの機械的な進行である。
+
+- 通常slot（slot-01〜07）は次slotへ進める。
+- phase 1 slot-08の確定後は次real_dateのphase 2 slot-01へ進め、同じgame_dateを維持する。midpoint reviewとcheckpointは独立GMが22:00に行う。
+- phase 2 slot-08の確定後は次のreal_dateやgame_dateを作成せず、world_stateとgm/current_stateを同じphase 2 real_date/game_dateに留める。next_slot_indexを8、current_turn_idをphase 2 slot-08のturn_id、gm_phaseをawaiting_game_day_close、statusをawaiting_gm_closeとする。このclose-wait sentinelを解除し次game_dateへ進められるのはGM Operationsだけである。
+- slot AIはsentinelを見た場合、新しいgame_dateの行動・schedule・day planを作成せず停止する。
+
+Pure transition builderは状態候補を返すだけでGitHubへ書き込まない。GMタスクは常に最新mainを取得し、候補の全ファイルを一つのGit Data API commitにまとめ、expected SHA付きでmainを更新する。

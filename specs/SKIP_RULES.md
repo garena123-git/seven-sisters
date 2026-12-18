@@ -63,3 +63,10 @@ The skip record must include:
 - `mode: "active"` へ切り替えた後は、GM Operationsが04:00/22:00の実行時に期限切れpendingを古い順で検出し、各slotを独立した原子的コミットでskip確定してからレビューする。
 - active運用でも、slot AIによる期限切れskipは障害時のfallbackとして残す。ただし既にterminalになったslotには触れず、GMとslot AIで同じslotを二重確定しない。
 - skipの内容・知識境界・日付進行制約は本書とTIME SYSTEM v2.0を維持する。GM Operationsはskipを理由にキャラクターの内面、台詞、個人日記、関係性変化を創作しない。
+
+
+## Active mode cursor sentinel
+
+Active運用のGM skipも1回につき最古の期限切れpending slotを1件だけ確定し、schedule、update_history、world_state、gm/current_stateを同一commitに含める。commit後は最新mainを再取得して残りを再判定する。
+
+phase 1 slot-08がskipでterminalになったときは次real_dateのphase 2 slot-01へ進め、game_dateを維持する。phase 2 slot-08がskipでterminalになったときはgame_dateを進めず、同一phase 2 schedule上のnext_slot_index=8 / current_turn_id=slot-08 / gm_phase=awaiting_game_day_close / status=awaiting_gm_closeを保持する。これはclose-wait sentinelであり、GM Operationsだけが16 slot reviewと次game_dateへのcloseを実行できる。詳しくは `specs/GM_OPERATIONS.md`。

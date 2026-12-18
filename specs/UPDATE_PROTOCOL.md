@@ -99,3 +99,15 @@ ChatGPTとMuseは、既存の更新・記録・検証・運用に不備（検証
 
 ## User-authorized late recovery
 Do not backfill expired slots by default. A one-time recovery is permitted only when the user explicitly names the pending slot/character to be updated. Preserve the original turn_id, real_date and game_date; mark the schedule slot and update_history record as committed with `recovery.type=user_authorized_late_recovery`, `authorized_by`, `authorized_at`, and `executed_outside_normal_window=true`. Record the exception in the AI update diary. Do not backfill any other expired slot or alter the fixed rotation.
+
+
+## 11. Active mode slot cursor handoff
+
+Active modeでもslot AIは自分のslotをterminalにした時点で機械的なcursor進行を同じatomic commitに含める。ただしGMレビュー、共有環境確定、終日closeを行ってはならない。
+
+- slot-01〜07：同じreal_date / game_dateの次slotへ進む。
+- phase 1 slot-08：次real_dateのphase 2 slot-01へ進み、game_dateは維持する。midpoint reviewは行わない。GM Operationsが22:00に独立してレビュー・checkpointを確定する。
+- phase 2 slot-08：同じreal_date / game_dateのまま、next_slot_index=8、current_turn_id=phase 2 slot-08、gm_phase=awaiting_game_day_close、status=awaiting_gm_closeのsentinelを設定する。次game_date・次schedule・day_planを作らず、日付進行もしない。GM Operationsが22:00に16 slot終日closeを行うまで後続のキャラクター行動を開始しない。
+- skipped slotも同じcursor handoff規則に従う。skip単独でgame_dateを進めない。
+
+GM Operationsがcheckpoint・レビュー・game-day closeを確定する場合、関連するGM管理データとcheckpointを必ず同一原子的commitに含める。キャラクター個人記録をGMが代筆することは禁止する。

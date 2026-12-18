@@ -18,7 +18,7 @@ shadow開始がphase 1の途中だった場合、そのgame_dateは完全な観�
 
 ## 2. active executorの実装完了条件
 
-**modeをactiveへ変更するだけでは切替完了ではない。** 現在の `scripts/gm-operations.js` とvalidatorはshadow専用である。active cutover前に以下を実装・テストする。
+**modeをactiveへ変更するだけでは切替完了ではない。** mainにはmode別guardrail、Active planner、skip/close transition builder、phase 2 close-wait sentinelのvalidator、Active用テストが追加された。これらはpure transitionであり、GitHub commitの実行自体はGM Operations taskが最新mainとexpected SHAを使って行う。Active cutover前に以下を仕上げ・検証する。
 
 - `validateOperationsState` と `schemas/gm_operations_state.schema.json` がshadow/active両方を判別し、modeに対応したguardrailsを検証する。
 - active guardrailsはGM管理データのcommit、world_state等の更新、期限切れslotのskip確定、終日レビュー・日付進行を許可する。ただしキャラクター個人日記、人格状態、本人側relationship_views、個人メッセージの送信・既読は引き続き禁止。
@@ -52,3 +52,13 @@ active運用で障害が発生した場合は、二重権限を避けるため�
 ## 5. 公開範囲の注意
 
 seven-sisters本体リポジトリはPublicである。GitHub Pagesから除外しているファイルもGitHub上では公開される。active化しても非公開データの保護にはならない。秘密のGMメモ、APIキー、認証情報、公開すべきでない個人情報を本体リポジトリへ追加しない。GMだけの情報保存が必要になった段階でPrivateな保管先とアクセス経路を別途設計する。
+
+
+## 6. 現在の実装状態（2026-12-19）
+
+- Active plannerと純粋状態遷移helperを追加済み。期限切れskipは1件ずつ、phase 1 midpointは日付維持、phase 2 terminal後はclose-wait sentinel、game-day closeは16 slot terminal後のみ次の二つのphase scheduleを生成する。
+- schemaと全体validatorはshadow/active modeおよびphase 2 close-wait sentinelを検証する。
+- 追加したActive用のunit testsとGitHub Actionsが成功することを確認する。Actionsが失敗・未完了の間はこの項目を完了扱いにしない。
+- GM Operations automation promptをshadow read-only / active executorの二段構成に更新する。ただしstate modeはshadowのまま保つ。
+- ChatGPT SlotsとMuseの保存済みpromptにcursor終端規則を明記する。特にphase 2 slot-08後はslot AIが日付進行しないことを確認する。
+- shadow観測の完全game_date（phase1 preflight、midpoint、phase2 preflight、close observed、説明不能な不整合ゼロ）を満たすまでmodeをactiveへ変更しない。
