@@ -881,6 +881,18 @@
       "status": "awaiting_response",
       "related_message_id": "msg-2026-04-27-student_B-01",
       "created_at": "2026-04-27"
+    },
+    {
+      "event_id": "INT-2026-05-03-G-A-01",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-04",
+      "initiator_id": "student_G",
+      "target_id": "student_A",
+      "type": "message",
+      "summary": "水瀬透子が桜庭乃々花からの返信を読み、今日の午後中庭で写真を見せてもよいか提案。返答は未確定。",
+      "status": "awaiting_response",
+      "related_message_id": "msg-2026-05-03-student_G-01",
+      "created_at": "2026-05-03"
     }
   ]
 }

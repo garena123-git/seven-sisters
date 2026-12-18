@@ -156,6 +156,15 @@
       "turn_id": "2026-12-18:slot-03",
       "reply_to_message_id": "msg-2026-05-03-student_D-01",
       "body": "午後でしたら大丈夫です。図書室前で、13時半ごろはいかがでしょうか。もし都合が変わっていたら、無理せず教えてください。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_G-01",
+      "sender_id": "student_G",
+      "recipient_id": "student_A",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-04",
+      "reply_to_message_id": "msg-2026-05-03-student_A-G-01",
+      "body": "ありがとうございます。よければ、今日の午後に中庭で少しだけ見せてもいいですか。短い時間で大丈夫です。都合が悪ければ、別の日でも構いません。"
     }
   ],
   "read_receipts": [
@@ -254,6 +263,13 @@
       "game_date": "2026-05-03",
       "read_at": "2026-05-03",
       "turn_id": "2026-12-18:slot-03"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_G-A-01",
+      "message_id": "msg-2026-05-03-student_A-G-01",
+      "reader_id": "student_G",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-04"
     }
   ]
 }

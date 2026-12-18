@@ -16,7 +16,8 @@
       "id": "concern-G-01",
       "statement": "写真を見せたあと、どう受け取られるか少し落ち着かない",
       "evidence_ids": [
-        "diary-student_G-2026-04-28-01"
+        "diary-student_G-2026-04-28-01",
+        "diary-student_G-2026-05-03-01"
       ],
       "since_game_date": "2026-04-28"
     }
@@ -37,7 +38,8 @@
       "id": "open-G-01",
       "statement": "中庭で乃々花さんに写真を見せて、感想を聞きたい",
       "evidence_ids": [
-        "diary-student_G-2026-04-28-01"
+        "diary-student_G-2026-04-28-01",
+        "INT-2026-05-03-G-A-01"
       ],
       "since_game_date": "2026-04-28"
     }
