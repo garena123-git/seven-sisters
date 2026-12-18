@@ -746,6 +746,42 @@
         }
       ],
       "notes": "澪の返信・承諾・対面交流の実施は未確定。澪の行動や内面は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-03-B-D-01",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-18",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_B",
+      "participant_character_ids": [
+        "student_B",
+        "student_D"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "白瀬澪が久遠すみれからの返信（msg-2026-05-03-student_D-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_B-D-01）。",
+        "澪は午後の図書室前で会う提案に応じ、13時30分ごろを提案する返信を送信した（msg-2026-05-03-student_B-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-26-D-B-01",
+        "INT-2026-04-27-B-D-01",
+        "INT-2026-05-03-D-B-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_B",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_D",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "すみれの返答・時刻の確定・対面交流の実施は未確定。すみれの行動や内面は確定しない。"
     }
   ],
   "entry_schema": {
