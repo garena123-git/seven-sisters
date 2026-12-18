@@ -941,6 +941,18 @@
       "status": "awaiting_response",
       "related_message_id": "msg-2026-05-03-student_E-01",
       "created_at": "2026-05-03"
+    },
+    {
+      "event_id": "INT-2026-05-03-C-F-01",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-06",
+      "initiator_id": "student_C",
+      "target_id": "student_F",
+      "type": "message",
+      "summary": "天音ひよりが、以前の撮影提案日に実施記録がないことを踏まえ、神谷莉子へ5月4日の午後に改めてバドミントンの練習風景を撮影できないか提案。返答・承諾は未確定。",
+      "status": "awaiting_response",
+      "related_message_id": "msg-2026-05-03-student_C-01",
+      "created_at": "2026-05-03"
     }
   ]
 }
