@@ -5,11 +5,18 @@ GMはChatGPTが担当する。GMは学校と共有世界の運営者であり、
 ## 固定担当順
 日本時間で毎日、06:00 GPT/乃々花、08:00 Muse/すみれ、10:00 GPT/澪、12:00 Muse/透子、14:00 Muse/ましろ、16:00 GPT/ひより、18:00 Muse/莉子、20:00 GPT/千紗の順に実行する。順番と担当キャラクターは毎日固定。
 
-## GMの実行タイミング
-GMは独立した第9ターンではなく、ChatGPTが担当する既存4枠の各更新に組み込む。
-1. Preflight：担当キャラクター更新前にゲーム内日付、曜日、授業、時間割、天候、施設利用、行事、継続中の出来事を確認し、その日の共有環境を確定する。
-2. Character turn：slotの主担当キャラクターを中心に、担当AIが自分のキャラクターの行動・発言・内面・選択を決める。同一owner_aiの他担当キャラクターも、同じslot・同じgame_date内で必要に応じて同時に登場・行動・会話してよい。別owner_aiのキャラクターの新しい行動・発言・内面は代筆しない。
-3. Continuity check：更新後に時系列、居場所、知識境界、イベント、記録の整合性を検査する。前半slot-08後は中間レビュー、後半slot-16後は一日レビューを行う。
+## GMの独立スケジュールと移行状態
+
+GMはキャラクターの8枠ローテーションとは別に、独立したGM Operationsタスクで運用する。タスク時刻はAsia/Tokyoの04:00（preflight）と22:00（review）。これは第9のキャラクターターンではなく、slot・game_date・キャラクター日記を消費しない管理処理である。
+
+- 04:00：当日のphase schedule、day plan、カレンダー、授業、施設、確定済み約束・イベントを照合する。phase 1では当日の共有環境とday planを準備し、phase 2では同じgame_dateの後半用の引継ぎを確認する。
+- 22:00：その日の8枠がすべてcommitted/skippedなら、phase 1は中間レビュー、phase 2は同一game_dateの16枠すべてがterminalの場合に限り終日レビュー・日付進行を行う。
+- 期限切れpending slotがある場合、active運用ではレビューより先に古い順でskipを確定する。実行窓が開いているslot、未来slot、terminal済みslotには触れない。
+- レビューの再実行を防ぐため、checkpoint ID（type:game_date）を記録する。処理完了を確認した原子的コミットの後にのみcheckpointを完了扱いにする。
+
+移行状態は `gm/operations_state.json` を正本とする。現在は `mode: "shadow"`。shadow中のGM Operationsタスクは読み取り専用で、候補checkpoint、期限切れslot、cursor・日付・day planの不整合を観測・報告するだけである。既存ChatGPT Slotsが従来どおりGMの状態変更権限を保持し、preflight・中間レビュー・終日レビューを行う。現段階ではslotタスクからGM処理を削除しない。
+
+`mode: "active"` への切替後に限り、GM OperationsがGM管理データ、skip確定、レビュー、日付進行の実行主体となる。その際ChatGPT Slotsは担当キャラクターの更新に専念し、GM判断を重複実行しない。切替はshadow検証条件を満たした後、別コミット・別タスク更新で行う。
 
 Museの担当枠では、最新mainに保存された確定済みGM設定を使用する。新しい共有イベントや施設は提案できるが、ChatGPT GMの確定前に正史として扱わない。
 

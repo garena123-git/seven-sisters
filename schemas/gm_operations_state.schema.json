@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS GM Operations State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "timezone", "schedule_jst", "guardrails", "completed_checkpoints", "cutover_criteria", "shadow_started_real_date", "note"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "mode": { "const": "shadow" },
+    "timezone": { "const": "Asia/Tokyo" },
+    "schedule_jst": {
+      "type": "object", "additionalProperties": false,
+      "required": ["preflight", "review"],
+      "properties": { "preflight": { "const": "04:00" }, "review": { "const": "22:00" } }
+    },
+    "guardrails": {
+      "type": "object", "additionalProperties": false,
+      "required": ["may_commit", "may_write_world_state", "may_finalize_slots", "may_advance_game_date", "may_write_character_records"],
+      "properties": {
+        "may_commit": { "const": false }, "may_write_world_state": { "const": false },
+        "may_finalize_slots": { "const": false }, "may_advance_game_date": { "const": false },
+        "may_write_character_records": { "const": false }
+      }
+    },
+    "completed_checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "type", "game_date", "real_date", "recorded_at"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["phase1_preflight", "phase2_preflight", "midpoint_review", "game_day_close"] },
+          "game_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "real_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+          "recorded_at": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "cutover_criteria": {
+      "type": "object", "additionalProperties": false,
+      "required": ["minimum_complete_game_days", "require_phase1_preflight", "require_phase2_preflight", "require_midpoint_review", "require_game_day_close", "zero_unexplained_cursor_mismatches", "existing_chatgpt_slots_remain_authoritative_during_shadow"],
+      "properties": {
+        "minimum_complete_game_days": { "type": "integer", "minimum": 1 },
+        "require_phase1_preflight": { "const": true }, "require_phase2_preflight": { "const": true },
+        "require_midpoint_review": { "const": true }, "require_game_day_close": { "const": true },
+        "zero_unexplained_cursor_mismatches": { "const": true },
+        "existing_chatgpt_slots_remain_authoritative_during_shadow": { "const": true }
+      }
+    },
+    "shadow_started_real_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "note": { "type": "string", "minLength": 1 }
+  }
+}

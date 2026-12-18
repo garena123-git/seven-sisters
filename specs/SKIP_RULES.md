@@ -56,3 +56,10 @@ The skip record must include:
 
 ## ユーザー明示指示による例外的な遅延補完
 通常は実行窓を過ぎたslotをバックフィルせず、skippedとして確定する。ただしユーザーが特定の未確定slotと担当キャラクターの更新を明示的に依頼した場合に限り、ChatGPT GMは当該slotだけを一度限りの遅延補完としてcommittedにできる。元のturn_id・real_date・game_dateを保持し、schedule・update_history・AI更新日誌の各記録にrecovery.type=user_authorized_late_recovery、authorized_by、authorized_at、executed_outside_normal_windowを記録する。これは他の期限切れslotのバックフィル許可ではなく、通常の実行許容時間や固定順を変更しない。
+
+
+## GM Operations移行時の責任分担
+- `gm/operations_state.json` が `mode: "shadow"` の間、独立GMタスクは期限切れslotを検出・報告するだけで、slot statusやcursorを変更しない。既存の「次の適格AI起動が古い順にskipを確定する」規則を維持する。
+- `mode: "active"` へ切り替えた後は、GM Operationsが04:00/22:00の実行時に期限切れpendingを古い順で検出し、各slotを独立した原子的コミットでskip確定してからレビューする。
+- active運用でも、slot AIによる期限切れskipは障害時のfallbackとして残す。ただし既にterminalになったslotには触れず、GMとslot AIで同じslotを二重確定しない。
+- skipの内容・知識境界・日付進行制約は本書とTIME SYSTEM v2.0を維持する。GM Operationsはskipを理由にキャラクターの内面、台詞、個人日記、関係性変化を創作しない。

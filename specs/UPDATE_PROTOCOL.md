@@ -19,7 +19,10 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 最新main、共通ルール、現在の状態、担当キャラクター、関連する直近記録、関係性、GM状態、学園設定を読む。
 
 ## 2. Validate turn and GM preflight
-現在のreal_date、game_date、slot、担当者、未確定状態を確認する。ChatGPTは担当キャラクター更新前にGM preflightを行い、曜日、授業、時間割、天候、施設、行事、継続イベントを確認する。Museは確定済みGM設定を使い、共有設定を独自に確定しない。
+現在のreal_date、game_date、slot、担当者、未確定状態を確認する。GM実行モードは `gm/operations_state.json` を正とする。
+- `mode: "shadow"`：独立GMタスクは読み取り専用。既存ChatGPT Slotsが従来どおり、担当キャラクター更新前のpreflightと共有環境確定を行う。
+- `mode: "active"`：独立GMタスクが04:00にpreflightを確定済みであることを確認し、ChatGPT/Museのキャラクターslotはその確定情報を利用する。未確定・不整合なら推測せず停止・報告する。
+Museは確定済みGM設定を使い、共有設定を独自に確定しない。
 
 ## 3. Reconstruct past (optional)
 前回担当日以降などの未記録期間について、自然で矛盾しない日常を追加できる。必須ではない。
@@ -46,8 +49,10 @@ Every real-world day uses the same fixed sequence (Asia/Tokyo): 06:00 ChatGPT/st
 - 初期状態は担当AIごとに別枠で順次作成する。今回の基盤実装ではキャラクター別JSONを作らない。Muse担当のstudent_D/E/F/GはMuseが作成する。
 
 ## 7. GM midpoint and game-day review
-前半slot-08の確定後、ChatGPT GMが前半8枠をレビューし、同じgame_dateの後半へ約束・所在・知識境界・イベントを引き継ぐ。これは追加ターンでも日付進行でもない。
-後半slot-16の確定後、ChatGPT GMが16枠全体をレビューし、約束・イベント・カレンダー・日誌・連続性を確認する。その後、事前に確定したday planに従い次のプレイ対象日を決定する。GMレビュー自体は追加ターンに数えない。
+GM reviewの実行主体は `gm/operations_state.json` のmodeに従う。
+- shadow：既存ChatGPT Slotsが従来どおり実行する。独立GMタスクは読み取り専用で、レビュー候補・完了条件・不整合を照合するだけ。
+- active：独立GM Operationsが22:00に実行する。前半slot-08の後は前半8枠をレビューし、同じgame_dateの後半へ約束・所在・知識境界・イベントを引き継ぐ。後半slot-16の後は16枠全体をレビューし、約束・イベント・カレンダー・日誌・連続性を確認する。
+レビューは追加ターンではない。前半レビューではgame_dateを進めず、後半レビューでのみ、16枠すべてがterminalでday planが一致する場合に次のプレイ対象日へ進める。checkpoint IDを使って重複実行を防ぎ、完了記録は処理を含む原子的コミットの後に残す。
 
 ## 8. Validate whole change
 JSON構文、ID、real_date/game_date、担当権限、重複、時系列、関係性の根拠、記録参照を検証する。基本検証はnode scripts/validate.jsで実行する。

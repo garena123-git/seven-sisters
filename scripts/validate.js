@@ -3,6 +3,7 @@
 const fs=require("node:fs"),path=require("node:path");
 const {CHARACTERS,DAILY_SCHEDULE,SLOT_WINDOW_MINUTES,getSlotWindow,addDays,validateSchedule}=require("./rotation");
 const {validateCharacterStates}=require("./character-state");
+const {validateOperationsState}=require("./gm-operations");
 const ROOT=path.resolve(__dirname,".."),errors=[],warnings=[],jsonFiles=[];
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith(".json"))jsonFiles.push(full);}}
 function check(ok,message){if(!ok)errors.push(message);}
@@ -81,6 +82,9 @@ if(state&&gmState){
  check(gmState.next_slot_index===state.next_slot_index,"gm/current_stateとworld_stateのnext_slot_indexが不一致です。");
  check(gmState.current_turn_id===state.current_turn_id,"gm/current_stateとworld_stateのcurrent_turn_idが不一致です。");
 }
+const gmOperationsState=docs.get("gm/operations_state.json");
+if(gmOperationsState)errors.push(...validateOperationsState(gmOperationsState));
+else check(false,"gm/operations_state.jsonがありません。");
 if(state&&rotation){
  const current=rotation.schedule_by_real_date&&rotation.schedule_by_real_date[state.current_real_date];
  if(current){
@@ -163,5 +167,5 @@ warnings.push(...characterStateResult.warnings);
 const history=docs.get("system/update_history.json");
 if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){const ids=[...history.committed_turns,...history.skipped_turns].map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}
-else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション / 人格状態 "+characterStateResult.filesChecked+"件\n");
+else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション / 人格状態 "+characterStateResult.filesChecked+"件 / GM Operations shadow\n");
 if(warnings.length)process.stdout.write("人格状態参照警告 ("+warnings.length+"件・現段階では失敗扱いにしない)\n- "+warnings.join("\n- ")+"\n");

@@ -15,6 +15,10 @@
 
 担当順・時刻は毎日固定。現在のstudent_G担当はMuse。2026-12-17以前のGrok等のowner_ai表記は過去の担当履歴として保持し、書き換えない。
 
+## GM Operations（キャラクターslotとは独立）
+GMはslot-01〜08のいずれにも含めず、Asia/Tokyoの04:00（preflight）と22:00（中間・終日レビュー）に独立タスクで実行する。GM実行状態は `gm/operations_state.json` が正本。
+現在はshadow移行期間のため、新GMタスクは読み取り専用で、既存ChatGPT Slotsが従来のGM更新を継続する。shadow検証後のactive cutoverまでは、キャラクターslotの時刻・担当・turn_id・game_dateを変更しない。
+
 ## 日付モデル — TIME SYSTEM v2.0
 
 - real_dateは現実世界の処理日、game_dateは物語内の日付。両者を混同しない。

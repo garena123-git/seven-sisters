@@ -42,9 +42,10 @@
 - ChatGPTがGMとして学園設定、カレンダー、時間割、行事、天候、施設、共有イベント、時系列、連続性を管理する。
 
 ## GM運用
-GMはChatGPTの既存担当枠に組み込まれ、独立した第9ターンを設けない。各更新の前に環境preflight、後にcontinuity checkを行う。
-前半slot-08の確定後に中間GMレビューを行い、同じgame_dateの後半へ引き継ぐ。後半slot-16の確定後に16スロット分の一日レビューを行う。いずれも追加ターンではなく、レビュー自体で日付を進めない。
-Museは確定済みGM設定に従う。共有イベントや施設などの変更は提案として記録し、ChatGPT GMの承認後に正史へ反映する。自分のキャラクターに属する非共有の小物や習慣は、他者との矛盾がない範囲で設定できる。
+GMはキャラクター8枠とは別に、Asia/Tokyoの04:00/22:00で動く独立タスクへ分離する。GMはpreflight、共有環境、day plan、中間・終日レビュー、日付進行を担当し、キャラクターの内面・選択・個人日記は作成しない。
+現在の `gm/operations_state.json` は `mode: "shadow"`。この間、新GMタスクは読み取り専用の観測・報告だけを行い、従来どおりChatGPT SlotsがGMの状態変更を担当する。shadow検証が完了して `mode: "active"` へ移行するまでは、既存ChatGPT SlotsのGM処理を削除・停止しない。
+active移行後、独立GMタスクがGM管理処理を担い、ChatGPT Slotsはstudent_A/B/C/teacher_T1のキャラクター更新に専念する。レビュー自体は追加ターンではなく、日付進行は同一game_dateの16枠すべてがterminalの場合だけ行う。
+Museは確定済みGM設定に従う。共有イベントや施設などの変更は提案として記録し、GMの承認後に正史へ反映する。自分のキャラクターに属する非共有の小物や習慣は、他者との矛盾がない範囲で設定できる。
 
 ## 学園設定
 school/school_profile.jsonは学園の基本設定、school/class_roster.jsonはクラス所属、school/classroom_layout.jsonは固定座席、school/timetable.jsonとschool/weekly_schedule.jsonは授業時間・科目割当、school/staff_assignments.jsonは教員担当、school/facilities.jsonとschool/campus_map.jsonは施設と位置関係を定義する。食事はdormitory/meal_system.json、居室設備はdormitory/room_layouts.jsonを参照する。world/genre_and_campus_phenomenon.mdは作品ジャンルと学園の不思議な性質を定義する。固定設定を各AIが独自に変更してはならない。未確定項目は推測で断定せず、GMへの提案として残す。

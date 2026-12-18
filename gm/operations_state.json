@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "mode": "shadow",
+  "timezone": "Asia/Tokyo",
+  "schedule_jst": { "preflight": "04:00", "review": "22:00" },
+  "guardrails": {
+    "may_commit": false,
+    "may_write_world_state": false,
+    "may_finalize_slots": false,
+    "may_advance_game_date": false,
+    "may_write_character_records": false
+  },
+  "completed_checkpoints": [],
+  "cutover_criteria": {
+    "minimum_complete_game_days": 1,
+    "require_phase1_preflight": true,
+    "require_phase2_preflight": true,
+    "require_midpoint_review": true,
+    "require_game_day_close": true,
+    "zero_unexplained_cursor_mismatches": true,
+    "existing_chatgpt_slots_remain_authoritative_during_shadow": true
+  },
+  "shadow_started_real_date": "2026-12-19",
+  "note": "初期はread-only shadow運用。既存ChatGPT SlotsのGM権限を維持し、このタスクはcheckpoint候補・skip対象・cursor整合性を観測して報告するだけ。active cutoverはshadow検証後に別途行う。"
+}

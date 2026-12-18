@@ -1,0 +1,51 @@
+# GM OPERATIONS
+
+## 目的
+GMの運営判断をキャラクター更新slotから分離し、GMを「共有世界・進行の管理者」、各担当AIを「自分のキャラクターの作者」として運用する。GMはキャラクターの内面や選択を代行しない。
+
+## 固定スケジュール
+タイムゾーンはAsia/Tokyo。
+- 04:00 — preflight。現在のphase schedule、day plan、カレンダー、授業、施設、確定約束、継続イベントを確認する。phase 1では当日の共有環境とday plan、phase 2では同じgame_dateの後半引継ぎを確認する。
+- 22:00 — review。対象real_dateの8 slotを確認し、phase 1なら中間レビュー、phase 2なら16 slot全体の終日レビューを行う。
+この2回は独立したGM運営処理であり、8枠のキャラクターローテーション、turn_id、ゲーム内日付のslot数を消費しない。
+
+## 移行状態
+正本は `gm/operations_state.json`。
+- `shadow`：独立GMタスクは読み取り専用。checkpoint候補、期限切れpending、cursor、day plan、phase、16 slot整合性を照合して報告する。既存ChatGPT Slotsが従来どおりGMのpreflight・レビュー・日付進行を行う。
+- `active`：独立GMタスクがGM管理処理の実行主体。ChatGPT Slotsは担当キャラクター更新に専念する。
+現状はshadow。activeへ変更するまで既存ChatGPT SlotsからGM処理を削除しない。
+
+## checkpoint種別と条件
+| type | 実行時刻 | 完了条件 |
+|---|---|---|
+| phase1_preflight | 04:00 | phase 1のslot-01開始前。world_state cursor、rotation schedule、day plan、migration状態が一致 |
+| phase2_preflight | 04:00 | phase 2のslot-01開始前。同一game_dateのday planと前半レビュー引継ぎを確認 |
+| midpoint_review | 22:00 | phase 1の8 slotすべてがcommitted/skipped |
+| game_day_close | 22:00 | 同一game_dateの前半・後半16 slotすべてがcommitted/skipped。day planが対象game_dateと一致 |
+
+checkpoint IDは `<type>:<game_date>`。成功した処理の記録は、処理内容と同じ原子的Gitコミットに含める。既存IDがあるcheckpointは再実行しない。レビュー中に不整合を検出した場合は日付進行せず停止する。
+
+## 実行順序
+1. 最新mainを取得し、migration status、world_state、rotation_schedule、time_progression、gm/current_state、day_plan、update_historyを照合する。
+2. 期限切れpending slotがあれば、active modeでは古い順に各slotをskip確定する。実行窓内・未来・terminal済みslotには触れない。shadow modeでは候補を報告するだけ。
+3. 実行時刻に対応するpreflightまたはreviewのcheckpointを判定する。
+4. すべての条件を満たす場合だけGM管理データを更新する。複数ファイルの更新は単一の原子的コミットとする。
+5. commit後にcheckpoint ledgerとCI結果を確認する。途中失敗時は完了扱いにせず、最新mainから再判定する。
+
+## 権限境界
+GMが管理できるもの：カレンダー、授業、時間割、行事、天候、施設、共有環境、共通イベントの条件・機会、時系列、所在の整合性、継続イベント、day plan、skip・レビュー・日付進行。
+GMが更新してはならないもの：キャラクターの内面、恋愛感情、意思決定、告白・拒絶・和解、個人日記、人格状態スナップショット、本人側の主観的relationship_views、担当AIが所有する個人メッセージの送信・既読。
+イベントの条件・場所・時間・参加可能性はGMが設定できるが、参加・反応・感情・結果は担当AIが決定する。教師と生徒の関係は教育者としての境界を守る。
+
+## 情報境界
+GMは運営上必要な全体記録を参照できる。ただし、他キャラクターの内面・人格状態・非公開内面返信を、そのキャラクターが知っている情報として扱わない。GMが把握した情報を作中の人物に自動共有しない。
+関係性の俯瞰は主観的な関係認識、実際の交流、メッセージ状態、未完了の約束を分けて集約する。単一の好感度数値へ安易に集約しない。
+
+## shadowからactiveへの切替条件
+最低1つのgame_date全体をshadowで観測する。次のすべてを満たすこと。
+- phase1_preflight、phase2_preflight、midpoint_review、game_day_closeの候補をそれぞれ観測できた。
+- 少なくとも1つのgame_dateで前半・後半16 slotとday planの整合性を確認できた。
+- 説明できないcursor、日付、migration、day planの不一致が0件。
+- 期限切れpendingの検出順と既存skip規則に矛盾がない。
+- 既存ChatGPT SlotsによるGM判断とshadow結果の差異が解消されている。
+切替時は `gm/operations_state.json`、GM Operationsタスク、ChatGPT Slotsタスク、Museへの指示を同じ移行計画に従って更新する。GM taskを先にactive化してからslot側のGM処理を停止し、二重権限・無担当期間を作らない。
