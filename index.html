@@ -101,7 +101,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
 .filters{display:flex;gap:8px;min-width:0}
 .filters select{max-width:190px;min-width:125px;background:#fff;color:#655d6c;border:1px solid #e8dcdf;border-radius:10px;padding:8px 11px;font-size:11px}
 .diary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.diary-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px 20px;min-width:0;transition:transform .2s,box-shadow .2s}
+.reading-visual{display:block;margin:18px 0 8px;overflow:hidden;border-radius:16px;background:#f5edf0;border:1px solid #eee2e7}.reading-visual img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover}.reading-visual figcaption{padding:9px 12px;color:#887887;font-size:10px;line-height:1.6}.diary-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px 20px;min-width:0;transition:transform .2s,box-shadow .2s}
 .diary-card:hover{transform:translateY(-3px);box-shadow:0 12px 30px #806b7918}
 .diary-card-top{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#9a8f9b;font-size:10px}
 .diary-card h3{font-size:15px;line-height:1.55;margin:11px 0 7px;color:#514858}
@@ -295,7 +295,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
       <span class="brand-copy"><strong>SEVEN SISTERS</strong><small>HOSHIGAOKA EIAI ACADEMY</small></span>
     </a>
     <nav class="nav" aria-label="メインナビゲーション">
-      <a class="nav-diary" href="#diary">日記</a><a href="#story">舞台</a><a href="#cast">登場人物</a><a href="#academy">学園案内</a>
+      <a class="nav-diary" href="#diary">日記</a><a href="gallery.html">思い出ギャラリー</a><a href="#story">舞台</a><a href="#cast">登場人物</a><a href="#academy">学園案内</a>
     </nav>
   </div>
 </header>
@@ -467,7 +467,7 @@ function newestFirst(entries){
     .map(item=>item.entry);
 }
 async function get(path){const response=await fetch(path,{cache:"no-store"});if(!response.ok)throw new Error(path+" ("+response.status+")");return response.json()}
-let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",page:0,refreshing:false};
+let data={diaries:{school_diaries:[],character_diaries:[],ai_update_diaries:[]},visualAssets:{assets:[]},privateDiaryReplies:[],people:[],peopleById:{},activeTab:"character",page:0,refreshing:false};
 
 const standingPortraits={
   student_A:"student_A_avatar_v2.webp",
@@ -508,6 +508,7 @@ function characterIdentityMarkup(id,label,sizeClass){
   return '<span class="char-identity char-'+safe(id)+'">'+avatarMarkup(id,name,sizeClass)+'<span class="char-identity-copy"><strong>'+safe(name)+'</strong><small>'+safe(sub)+'</small></span></span>';
 }
 function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
+function visualMarkupForEntry(entryId){const asset=asArray(data.visualAssets.assets).find(x=>asArray(x.diary_entry_ids).includes(entryId));if(!asset)return "";return '<figure class="reading-visual"><img src="'+safe(asset.image)+'" alt="'+safe(asset.alt||asset.caption||asset.title)+'" loading="lazy" decoding="async"><figcaption>'+safe(asset.caption||asset.title)+'</figcaption></figure>';}
 function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
 function detailBlock(label,value){
   if(!value||(Array.isArray(value)&&!value.length))return "";
@@ -553,7 +554,7 @@ function renderDiaryCard(entry){
   const replyMarkup=replies.length?'<section class="private-replies"><div class="private-replies-heading">🔒 非公開の内面返信 · オブザーバー閲覧</div>'+replies.map(reply=>'<div class="private-reply"><div class="private-reply-meta"><span class="reply-author">'+characterIdentityMarkup(reply.author_character_id,personName(reply.author_character_id),"reply-avatar")+'<span>本人の内面記録</span></span><span>'+safe(reply.game_date||"")+'</span></div><p class="private-reply-body">'+safe(reply.content)+'</p></div>').join("")+'</section>':"";
   const className=isAi?" ai-entry":isSchool?" school-entry":"";
   return '<article class="reading-entry'+className+((standingPortraits[entry.character_id]||entry.character_id==="teacher_T1")?" character-"+entry.character_id:"")+'">'+diaryArtMarkup(entry.character_id)+'<div class="reading-entry-header"><div class="reading-entry-meta"><span>'+safe(date)+'</span>'+typeChip+'</div><span class="reading-entry-meta reading-author">'+characterIdentityMarkup(entry.character_id,who,"diary-avatar")+'</span></div>'+
-    '<h3>'+safe(entry.title||"無題の記録")+'</h3><div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
+    '<h3>'+safe(entry.title||"無題の記録")+'</h3>'+visualMarkupForEntry(entry.entry_id)+'<div class="reading-entry-body">'+safe(body||"本文はまだ登録されていません。")+'</div>'+
     detailsMarkup+replyMarkup+'<div class="reading-entry-footer"><span class="author">'+safe(who)+'</span><span>'+safe(dateLabel(date))+'</span></div></article>';
 }
 function renderPageControls(hostId,totalPages,totalItems,startIndex,endIndex){
@@ -662,11 +663,12 @@ async function init(){
   data.refreshing=true;
   try{
     const results=await Promise.all([
-      get(files.world),get(files.gm),get(files.diaries),get(files.privateReplies),get(files.facilities),get(files.campus),get(files.timetable),get(files.weekly),get(files.rooms),
+      get(files.world),get(files.gm),get(files.diaries),get(files.privateReplies),get("records/visual_assets.json").catch(()=>({assets:[]})),get(files.facilities),get(files.campus),get(files.timetable),get(files.weekly),get(files.rooms),
       ...profileFiles.map(get)
     ]);
-    const [world,gm,diaries,privateReplies,facilities,campus,timetable,weekly,rooms,...people]=results;
+    const [world,gm,diaries,privateReplies,visualAssets,facilities,campus,timetable,weekly,rooms,...people]=results;
     data.diaries=diaries;
+    data.visualAssets=visualAssets||{assets:[]};
     data.privateDiaryReplies=asArray(privateReplies.entries);
     data.people=people;
     data.peopleById=Object.fromEntries(people.map(p=>[p.character_id,p]));

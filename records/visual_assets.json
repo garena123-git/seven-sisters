@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-18",
+  "assets": [],
+  "policy": {
+    "diary_is_source_of_truth": true,
+    "no_unrecorded_actions_or_relationship_advances": true,
+    "existing_assets_are_immutable_by_default": true,
+    "image_format": "webp",
+    "image_max_dimension": 1536,
+    "gallery_filters": [
+      "game_date",
+      "character_id"
+    ]
+  }
+}
