@@ -18,7 +18,8 @@
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_F-2026-04-15-01",
-        "diary-student_F-2026-04-23-01"
+        "diary-student_F-2026-04-23-01",
+        "diary-student_F-2026-05-03-01"
       ]
     },
     {
@@ -36,9 +37,14 @@
       "statement": "ひよりに練習風景を撮ってもらう約束を、へなちょこでない姿で果たしたい",
       "evidence_ids": [
         "diary-student_F-2026-04-15-01",
-        "diary-student_F-2026-04-23-01"
+        "diary-student_F-2026-04-23-01",
+        "diary-student_F-2026-05-03-01",
+        "INT-2026-05-03-F-C-01"
       ],
-      "since_game_date": "2026-04-15"
+      "since_game_date": "2026-04-15",
+      "related_ids": [
+        "INT-2026-05-03-F-C-01"
+      ]
     }
   ],
   "schema_version": "1.0",

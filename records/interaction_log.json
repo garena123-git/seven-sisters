@@ -818,6 +818,41 @@
         }
       ],
       "notes": "乃々花の返信・承諾・対面交流の実施は未確定。乃々花の行動や内面は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-03-F-C-01",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-18",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "神谷莉子が天音ひよりからの撮影再提案（msg-2026-05-03-student_C-01）を本人として読み、既読を記録した（receipt-2026-05-03-student_F-C-01）。",
+        "莉子は5月4日の午後、素振りの時間に声をかけてもらう形で撮影を受け入れる返信を送信した（msg-2026-05-03-student_F-01）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-04-22-C-F-01",
+        "INT-2026-05-03-C-F-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの確認・撮影実施は未確定。ひよりの行動や内面は確定しない。"
     }
   ],
   "entry_schema": {
@@ -952,6 +987,18 @@
       "summary": "天音ひよりが、以前の撮影提案日に実施記録がないことを踏まえ、神谷莉子へ5月4日の午後に改めてバドミントンの練習風景を撮影できないか提案。返答・承諾は未確定。",
       "status": "awaiting_response",
       "related_message_id": "msg-2026-05-03-student_C-01",
+      "created_at": "2026-05-03"
+    },
+    {
+      "event_id": "INT-2026-05-03-F-C-01",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-18:slot-07",
+      "initiator_id": "student_F",
+      "target_id": "student_C",
+      "type": "message",
+      "summary": "神谷莉子が天音ひよりからの撮影再提案を読み、5月4日の午後に素振りの時間へ声をかけてもらう形で承諾する返信を送った。ひよりの確認・撮影実施は未確定。",
+      "status": "awaiting_response",
+      "related_message_id": "msg-2026-05-03-student_F-01",
       "created_at": "2026-05-03"
     }
   ]
