@@ -41,6 +41,8 @@ GMが更新してはならないもの：キャラクターの内面、恋愛感
 GMは運営上必要な全体記録を参照できる。ただし、他キャラクターの内面・人格状態・非公開内面返信を、そのキャラクターが知っている情報として扱わない。GMが把握した情報を作中の人物に自動共有しない。
 関係性の俯瞰は主観的な関係認識、実際の交流、メッセージ状態、未完了の約束を分けて集約する。単一の好感度数値へ安易に集約しない。
 
+正式な移行作業のチェックリストは `specs/GM_CUTOVER_CHECKLIST.md` を参照する。
+
 ## shadowからactiveへの切替条件
 最低1つのgame_date全体をshadowで観測する。次のすべてを満たすこと。
 - phase1_preflight、phase2_preflight、midpoint_review、game_day_closeの候補をそれぞれ観測できた。
@@ -71,3 +73,8 @@ GMは運営上必要な全体記録を参照できる。ただし、他キャラ
 ```
 
 `turn_id` はphase 2 slot-08（game_day_slot_index 16）のterminal turn IDと一致させる。`next_game_date` は適用したday planの `next_played_date` と一致させる。`real_date` はphase 2のreal_date、`game_date` は閉じた旧game_dateを記録する。shadow監査はこのレコード、次game_dateのworld_state/current_state、次day_plan、slot-16のterminal状態を合わせて検証する。日付進行済みの場合は再度closeせず、`game_day_close_observed` として報告する。
+
+
+## active運用でのslot skip fallback
+GM Operationsは04:00/22:00に全体のskip sweepを行う。ただし、その実行時刻より前にキャラクターslotが起動した際、先行slotに期限切れpendingが残っている可能性がある。
+active modeでは、各slot AIは `specs/SKIP_RULES.md` に従って先行する期限切れslotだけをfallbackとして処理してよい。これはGM全体レビューではなく、ローテーションを継続するためのslot単位の端末確定である。GM Operationsは次回起動時に最新mainから再確認し、既にterminalとなったslotを再処理しない。
