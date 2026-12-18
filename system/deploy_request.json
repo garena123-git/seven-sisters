@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "requested_by": "Muse",
-  "turn_id": "2026-12-18:slot-07",
+  "requested_by": "ChatGPT",
+  "turn_id": "2026-12-18:slot-08",
   "game_date": "2026-05-03",
   "requested_at": "2026-12-18",
-  "note": "Publish the committed TIME SYSTEM v2.0 phase-1 slot-07 update and append-only diary/message records."
+  "note": "Publish committed phase-1 slot-08 teacher update, midpoint review handoff, and append-only diary records."
 }
