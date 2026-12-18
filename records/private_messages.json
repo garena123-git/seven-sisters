@@ -210,6 +210,15 @@
       "turn_id": "2026-12-19:slot-01",
       "reply_to_message_id": "msg-2026-05-03-student_G-01",
       "body": "もちろん、ぜひ見せてほしいな。ましろちゃんと15時ごろに中庭で会う予定になったから、そのあと16時ごろならどうかな？ 透子ちゃんの都合が合わなければ、また別の日でも大丈夫だよ。"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_D-02",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-02",
+      "reply_to_message_id": "msg-2026-05-03-student_B-01",
+      "body": "澪さん、ありがとうございます。13時半ごろ、図書室前でぜひお会いしたいです。その時間に伺いますね。もしご都合が変わったら、無理せず教えてください。"
     }
   ],
   "read_receipts": [
@@ -347,6 +356,14 @@
       "game_date": "2026-05-03",
       "read_at": "2026-05-03",
       "turn_id": "2026-12-19:slot-01"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_D-B-02",
+      "message_id": "msg-2026-05-03-student_B-01",
+      "reader_id": "student_D",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-19:slot-02"
     }
   ]
 }

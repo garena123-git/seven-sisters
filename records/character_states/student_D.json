@@ -10,24 +10,16 @@
       "since_game_date": "2026-04-26"
     }
   ],
-  "current_concerns": [
-    {
-      "id": "concern-D-01",
-      "statement": "澪さんへの返信が遅れたことを気にしている",
-      "evidence_ids": [
-        "diary-student_D-2026-05-03-01"
-      ],
-      "since_game_date": "2026-05-03"
-    }
-  ],
+  "current_concerns": [],
   "relationship_views": [
     {
       "target_character_id": "student_B",
-      "view": "言葉を選んで返してくれる人。急がせたくないし、待たせたくもない",
+      "view": "言葉を選んで返してくれる人。約束を果たせたことで、次は自分から声をかけたい",
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_D-2026-04-18-01",
-        "diary-student_D-2026-05-03-01"
+        "diary-student_D-2026-05-03-01",
+        "diary-student_D-2026-05-03-02"
       ]
     },
     {
@@ -41,17 +33,20 @@
   ],
   "open_concerns": [
     {
-      "id": "open-D-01",
-      "statement": "図書室前で澪さんと会う約束を、次こそ果たしたい",
+      "id": "open-D-02",
+      "statement": "澪さんと、また紅茶を飲みながらゆっくり話す機会を作りたい",
       "evidence_ids": [
-        "diary-student_D-2026-05-03-01"
+        "diary-student_D-2026-05-03-02"
       ],
-      "since_game_date": "2026-05-03"
+      "since_game_date": "2026-05-03",
+      "related_ids": [
+        "INT-2026-05-03-D-B-02"
+      ]
     }
   ],
   "schema_version": "1.0",
   "character_id": "student_D",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "last_reviewed_game_date": "2026-05-03"
 }
