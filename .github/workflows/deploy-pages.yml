@@ -49,6 +49,7 @@ jobs:
           cp index.html dist/
           cp -R characters dormitory gm school records system dist/
           # Character state snapshots are production continuity material, not Observer Console content.
+          # This excludes them from the Pages artifact; it does not make the public source repository private.
           rm -rf dist/records/character_states
           if [ -d assets ]; then cp -R assets dist/; fi
           touch dist/.nojekyll
