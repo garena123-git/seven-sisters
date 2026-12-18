@@ -49,3 +49,25 @@ GMは運営上必要な全体記録を参照できる。ただし、他キャラ
 - 期限切れpendingの検出順と既存skip規則に矛盾がない。
 - 既存ChatGPT SlotsによるGM判断とshadow結果の差異が解消されている。
 切替時は `gm/operations_state.json`、GM Operationsタスク、ChatGPT Slotsタスク、Museへの指示を同じ移行計画に従って更新する。GM taskを先にactive化してからslot側のGM処理を停止し、二重権限・無担当期間を作らない。
+
+
+## 正式なgame-day close監査レコード
+既存ChatGPT Slotsがshadow期間中に終日closeを行った場合、またはactive移行後にGM Operationsがcloseを行う場合、`system/time_progression.json` の `progression_history` に次の形式で1件追記する。これによりshadow GMは、旧GMが既に日付進行を実行したケースと、未処理ケースを区別できる。
+
+```json
+{
+  "event": "game_day_closed",
+  "real_date": "2026-12-19",
+  "game_date": "2026-05-03",
+  "turn_id": "2026-12-19:slot-08",
+  "status": "completed",
+  "next_game_date": "2026-05-04",
+  "days_until_next_played_day": 1,
+  "skipped_game_dates": [],
+  "reason": "翌日のプレイを継続する",
+  "protected_dates": ["2026-05-04"],
+  "recorded_at": "2026-12-19T20:59:00+09:00"
+}
+```
+
+`turn_id` はphase 2 slot-08（game_day_slot_index 16）のterminal turn IDと一致させる。`next_game_date` は適用したday planの `next_played_date` と一致させる。`real_date` はphase 2のreal_date、`game_date` は閉じた旧game_dateを記録する。shadow監査はこのレコード、次game_dateのworld_state/current_state、次day_plan、slot-16のterminal状態を合わせて検証する。日付進行済みの場合は再度closeせず、`game_day_close_observed` として報告する。

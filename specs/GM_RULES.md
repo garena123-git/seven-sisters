@@ -96,7 +96,7 @@ GMはslot 01〜08を朝〜授業終了、slot 09〜16を放課後〜就寝とし
 - 実行開始前にrotation_schedule、world_state、current_state、time_progression、day_planの整合性を確認する。migration.statusはactive、pending_legacy_turn_idはnull、legacy_closed_turn_idは2026-12-17:slot-08で一致すること。不一致ならslotや物語を更新せず停止する。
 - 前半slot-01〜08は朝〜授業終了、後半slot-09〜16は放課後〜就寝。前半slot-08確定後は8枠をレビューし、次real_dateの後半phaseへ同じgame_dateで引き継ぐ。日付は進めない。
 - 後半slot-16確定後は前半・後半の16枠すべてがcommitted/skippedであることを確認し、約束・イベント・カレンダー・日誌・所在・知識境界の終日レビューを行う。
-- 終日レビュー後、current game_dateに一致するplanned day_planのnext_played_dateを適用する。適用した計画（days_until_next_played_day、skipped_game_dates、理由、保護対象）をtime_progression.progression_historyへ追記する。
+- 終日レビュー後、current game_dateに一致するplanned day_planのnext_played_dateを適用する。適用した計画（days_until_next_played_day、skipped_game_dates、理由、保護対象）をtime_progression.progression_historyへ追記する。監査記録は `event:"game_day_closed"`、閉じたgame_date、phase 2 slot-08のturn_id、next_game_date、適用したday plan、status:"completed"、recorded_atを含む形式とし、詳細はspecs/GM_OPERATIONS.mdを参照する。
 - 次game_dateの2つのphase scheduleと次のday_planを作成し、rotation_schedule、world_state、current_state、time_progression、gm/day_planの進行状態は同一の原子的コミットに含める。16枠すべてがterminalでない、day_planが不一致、または履歴に矛盾がある場合は日付進行を行わない。
 - 次のプレイ対象日までのスキップ期間は時間圧縮のみ。キャラクターの行動・内面・会話・関係性変化・個人日記を創作せず、固定カレンダー情報とGMの時間進行記録だけを扱う。
 - phase 2 slot-16が期限切れpendingとしてskipされる場合も、skip確定後に16枠全体のclose条件を満たしたときだけ日付進行を行う。skip単独ではgame_dateを進めない。

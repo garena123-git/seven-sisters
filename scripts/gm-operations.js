@@ -104,10 +104,51 @@ function appendCompletedCheckpoint(state, checkpoint, recordedAt) {
   };
 }
 
-function inspectGMOperations({ now, worldState, rotationSchedule, dayPlan, operationsState }) {
+function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, timeProgression }) {
+  const errors = [];
+  if (!worldState || !gmCurrentState || !rotationSchedule || !timeProgression) return errors;
+  for (const key of ["current_real_date", "current_game_date", "next_slot_index", "current_turn_id"]) {
+    if (worldState[key] !== gmCurrentState[key]) errors.push("world_stateとgm/current_stateの" + key + "が不一致です。");
+  }
+  const rm = rotationSchedule.migration || {};
+  const tm = timeProgression.migration || {};
+  if (rm.status !== "active" || tm.status !== "active") errors.push("rotation/time_progression migrationはactiveである必要があります。");
+  if (rm.pending_legacy_turn_id !== null || tm.pending_legacy_turn_id !== null) errors.push("pending_legacy_turn_idはnullである必要があります。");
+  if (rm.legacy_closed_turn_id !== "2026-12-17:slot-08" || tm.legacy_closed_turn_id !== "2026-12-17:slot-08") errors.push("legacy_closed_turn_idが不一致または想定値と異なります。");
+  if (rm.status !== tm.status || rm.pending_legacy_turn_id !== tm.pending_legacy_turn_id || rm.legacy_closed_turn_id !== tm.legacy_closed_turn_id) errors.push("rotation_scheduleとtime_progressionのmigration情報が不一致です。");
+  if (rotationSchedule.time_system_version !== timeProgression.time_system_version) errors.push("rotation_scheduleとtime_progressionのtime_system_versionが不一致です。");
+  const currentSchedule = rotationSchedule.schedule_by_real_date && rotationSchedule.schedule_by_real_date[worldState.current_real_date];
+  if (!currentSchedule) errors.push("world_state.current_real_dateに対応するscheduleがありません。");
+  else {
+    if (currentSchedule.game_date !== worldState.current_game_date) errors.push("current scheduleとworld_stateのgame_dateが不一致です。");
+    if (currentSchedule.phase !== worldState.current_phase) errors.push("current scheduleとworld_stateのphaseが不一致です。");
+    const slot = currentSchedule.slots && currentSchedule.slots[worldState.next_slot_index];
+    if (!slot) errors.push("current cursorに対応するslotがありません。");
+    else {
+      if (slot.turn_id !== worldState.current_turn_id) errors.push("current slotとworld_state.current_turn_idが不一致です。");
+      if (slot.game_date !== worldState.current_game_date) errors.push("current slotとworld_state.current_game_dateが不一致です。");
+    }
+  }
+  return errors;
+}
+
+function findGameDayCloseRecord(timeProgression, gameDate, finalTurnId) {
+  const history = timeProgression && Array.isArray(timeProgression.progression_history) ? timeProgression.progression_history : [];
+  return history.find(item =>
+    item && item.event === "game_day_closed" &&
+    item.game_date === gameDate &&
+    item.turn_id === finalTurnId &&
+    item.status === "completed" &&
+    typeof item.next_game_date === "string"
+  ) || null;
+}
+
+function inspectGMOperations({ now, worldState, gmCurrentState, rotationSchedule, timeProgression, dayPlan, operationsState }) {
   const stateErrors = validateOperationsState(operationsState);
   if (stateErrors.length) return { status: "invalid", mode: operationsState && operationsState.mode || null, errors: stateErrors, mutations_permitted: false };
   const jst = parseJstNow(now);
+  const runtimeErrors = validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, timeProgression });
+  if (runtimeErrors.length) return { status: "blocked", mode: MODE, now_jst: jst, recommended_action: "state_reconciliation_required", errors: runtimeErrors, mutations_permitted: false };
   const expiredPendingSlots = getExpiredPendingSlots(rotationSchedule, jst);
   if (expiredPendingSlots.length) return {
     status: "blocked", mode: MODE, now_jst: jst, recommended_action: "skip_sweep_required",
@@ -154,6 +195,28 @@ function inspectGMOperations({ now, worldState, rotationSchedule, dayPlan, opera
       type = "game_day_close";
     } else return { status: "invalid", mode: MODE, now_jst: jst, errors: ["schedule.phaseが不正です。"], mutations_permitted: false };
 
+    if (type === "game_day_close" && dayPlan && dayPlan.game_date !== schedule.game_date) {
+      const finalSlot = schedule.slots[7];
+      const closeRecord = findGameDayCloseRecord(timeProgression, schedule.game_date, finalSlot && finalSlot.turn_id);
+      const alreadyApplied = closeRecord &&
+        dayPlan.status === "planned" &&
+        dayPlan.game_date === closeRecord.next_game_date &&
+        worldState && worldState.current_game_date === closeRecord.next_game_date &&
+        worldState.last_committed_turn_id === closeRecord.turn_id &&
+        closeRecord.real_date === schedule.real_date;
+      if (alreadyApplied) return {
+        status: "already_applied", mode: MODE, now_jst: jst,
+        checkpoint: { id: checkpointId(type, schedule.game_date), type, game_date: schedule.game_date, real_date: schedule.real_date, phase: schedule.phase },
+        observed_close: closeRecord, recommended_action: "game_day_close_observed",
+        mutations_permitted: false,
+        reason: "既存ChatGPT Slotsがgame-day closeと次game_dateへの進行を完了しています。shadowでは二重実行せず、日付進行記録・cursor・day planの一致を観測結果として報告します。"
+      };
+      return {
+        status: "blocked", mode: MODE, now_jst: jst, recommended_action: "day_plan_reconciliation_required", mutations_permitted: false,
+        reason: "day_planは別game_dateを指しますが、対象game_dateの正規game_day_closed記録とcursor遷移を確認できません。"
+      };
+    }
+
     if (!dayPlan || dayPlan.game_date !== schedule.game_date || dayPlan.status !== "planned") return {
       status: "blocked", mode: MODE, now_jst: jst, recommended_action: "day_plan_reconciliation_required", mutations_permitted: false,
       reason: "レビュー対象game_dateとday_planが一致しません。"
@@ -169,8 +232,7 @@ function inspectGMOperations({ now, worldState, rotationSchedule, dayPlan, opera
   }
   return { status: "no_action", mode: MODE, now_jst: jst, recommended_action: "none", mutations_permitted: false, reason: "GM Operationsの定期実行時間外です。" };
 }
-
 module.exports = {
   MODE, CHECKPOINT_TYPES, parseJstNow, validateOperationsState, getExpiredPendingSlots,
-  checkpointId, hasCompletedCheckpoint, appendCompletedCheckpoint, inspectGMOperations
+  checkpointId, hasCompletedCheckpoint, appendCompletedCheckpoint, validateRuntimeState, findGameDayCloseRecord, inspectGMOperations
 };

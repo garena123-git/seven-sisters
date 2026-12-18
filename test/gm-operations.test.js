@@ -92,3 +92,62 @@ test("checkpoint ledger prevents duplicate completion", () => {
   assert.equal(hasCompletedCheckpoint(updated,cp.type,cp.game_date),true);
   assert.throws(()=>appendCompletedCheckpoint(updated,cp,"2026-12-18T22:01:00+09:00"),/既に記録/);
 });
+
+
+test("runtime audit blocks migration and cursor mismatches before suggesting work", () => {
+  const first = schedule("2026-12-18","2026-05-03","morning_to_school_end");
+  const rotationSchedule = rotation([first]);
+  rotationSchedule.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
+  rotationSchedule.time_system_version = "2.0-half-day";
+  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"}};
+  const ws = {...world("2026-12-18","morning_to_school_end"),current_real_date:"2026-12-18",current_turn_id:"2026-12-18:slot-01"};
+  const gm = {...ws};
+  const valid = inspectGMOperations({
+    now:{real_date:"2026-12-18",time_jst:"04:00"},worldState:ws,gmCurrentState:gm,
+    rotationSchedule,timeProgression,dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()
+  });
+  assert.equal(valid.recommended_action,"phase1_preflight");
+  const mismatch = inspectGMOperations({
+    now:{real_date:"2026-12-18",time_jst:"04:00"},worldState:ws,
+    gmCurrentState:{...gm,current_turn_id:"wrong"},rotationSchedule,timeProgression,
+    dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()
+  });
+  assert.equal(mismatch.recommended_action,"state_reconciliation_required");
+});
+
+test("shadow detects day close already applied by the legacy ChatGPT slot without repeating it", () => {
+  const first = schedule("2026-12-18","2026-05-03","morning_to_school_end","committed");
+  const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","committed");
+  const finalTurn = second.slots[7].turn_id;
+  const close = {
+    event:"game_day_closed", real_date:"2026-12-19", game_date:"2026-05-03",
+    turn_id:finalTurn, status:"completed", next_game_date:"2026-05-04",
+    days_until_next_played_day:1, skipped_game_dates:[], reason:"翌日をプレイ",
+    protected_dates:["2026-05-04"], recorded_at:"2026-12-19T20:59:00+09:00"
+  };
+  const result = inspectGMOperations({
+    now:{real_date:"2026-12-19",time_jst:"22:00"},
+    worldState:{...world("2026-12-20","morning_to_school_end"),current_real_date:"2026-12-20",current_game_date:"2026-05-04",current_turn_id:"2026-12-20:slot-01",last_committed_turn_id:finalTurn,next_slot_index:0},
+    rotationSchedule:rotation([first,second]),
+    timeProgression:{progression_history:[close]},
+    dayPlan:{status:"planned",game_date:"2026-05-04"},
+    operationsState:state()
+  });
+  assert.equal(result.status,"already_applied");
+  assert.equal(result.recommended_action,"game_day_close_observed");
+  assert.equal(result.mutations_permitted,false);
+});
+
+test("shadow does not accept a next-day day plan without a matching close record", () => {
+  const first = schedule("2026-12-18","2026-05-03","morning_to_school_end","committed");
+  const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","committed");
+  const result = inspectGMOperations({
+    now:{real_date:"2026-12-19",time_jst:"22:00"},
+    worldState:{...world("2026-12-20","morning_to_school_end"),current_real_date:"2026-12-20",current_game_date:"2026-05-04",current_turn_id:"2026-12-20:slot-01",last_committed_turn_id:second.slots[7].turn_id,next_slot_index:0},
+    rotationSchedule:rotation([first,second]),
+    timeProgression:{progression_history:[]},
+    dayPlan:{status:"planned",game_date:"2026-05-04"},
+    operationsState:state()
+  });
+  assert.equal(result.recommended_action,"day_plan_reconciliation_required");
+});
