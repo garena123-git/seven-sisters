@@ -1,0 +1,49 @@
+{
+  "growth": [
+    {
+      "id": "growth-F-01",
+      "statement": "誰かに見せるためでなくても、いい動きは自分で分かると感じられるようになってきた",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_F-2026-05-01-01"
+      ],
+      "since_game_date": "2026-05-01"
+    }
+  ],
+  "current_concerns": [],
+  "relationship_views": [
+    {
+      "target_character_id": "student_C",
+      "view": "練習を見てもらうのは悪くないと思えた、写真好きな同室の人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_F-2026-04-15-01",
+        "diary-student_F-2026-04-23-01"
+      ]
+    },
+    {
+      "target_character_id": "student_E",
+      "view": "余白のある絵を描く、ふにゃっと笑う人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_F-2026-04-21-01"
+      ]
+    }
+  ],
+  "open_concerns": [
+    {
+      "id": "open-F-01",
+      "statement": "ひよりに練習風景を撮ってもらう約束を、へなちょこでない姿で果たしたい",
+      "evidence_ids": [
+        "diary-student_F-2026-04-15-01",
+        "diary-student_F-2026-04-23-01"
+      ],
+      "since_game_date": "2026-04-15"
+    }
+  ],
+  "schema_version": "1.0",
+  "character_id": "student_F",
+  "owner_ai": "Muse",
+  "updated_at": "2026-12-18",
+  "last_reviewed_game_date": "2026-05-03"
+}

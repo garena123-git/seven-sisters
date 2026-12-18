@@ -1,0 +1,57 @@
+{
+  "growth": [
+    {
+      "id": "growth-D-01",
+      "statement": "待つ時間まで予定表に入れなくてもよいと、少し受け入れられるようになってきた",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_D-2026-04-26-01"
+      ],
+      "since_game_date": "2026-04-26"
+    }
+  ],
+  "current_concerns": [
+    {
+      "id": "concern-D-01",
+      "statement": "澪さんへの返信が遅れたことを気にしている",
+      "evidence_ids": [
+        "diary-student_D-2026-05-03-01"
+      ],
+      "since_game_date": "2026-05-03"
+    }
+  ],
+  "relationship_views": [
+    {
+      "target_character_id": "student_B",
+      "view": "言葉を選んで返してくれる人。急がせたくないし、待たせたくもない",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_D-2026-04-18-01",
+        "diary-student_D-2026-05-03-01"
+      ]
+    },
+    {
+      "target_character_id": "student_E",
+      "view": "待つ時間への見方を、やわらかく教えてくれた人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_D-2026-04-26-01"
+      ]
+    }
+  ],
+  "open_concerns": [
+    {
+      "id": "open-D-01",
+      "statement": "図書室前で澪さんと会う約束を、次こそ果たしたい",
+      "evidence_ids": [
+        "diary-student_D-2026-05-03-01"
+      ],
+      "since_game_date": "2026-05-03"
+    }
+  ],
+  "schema_version": "1.0",
+  "character_id": "student_D",
+  "owner_ai": "Muse",
+  "updated_at": "2026-12-18",
+  "last_reviewed_game_date": "2026-05-03"
+}

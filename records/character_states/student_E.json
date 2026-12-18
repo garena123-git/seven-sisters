@@ -1,0 +1,57 @@
+{
+  "growth": [
+    {
+      "id": "growth-E-01",
+      "statement": "言いたいことは絵の中では言えるのに、言葉にすると薄くなる自覚が出てきた",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_E-2026-04-29-01"
+      ],
+      "since_game_date": "2026-04-29"
+    }
+  ],
+  "current_concerns": [
+    {
+      "id": "concern-E-01",
+      "statement": "乃々花さんへの誘いの返事を、急がせたくないのに気にしてしまう",
+      "evidence_ids": [
+        "diary-student_E-2026-04-29-01"
+      ],
+      "since_game_date": "2026-04-29"
+    }
+  ],
+  "relationship_views": [
+    {
+      "target_character_id": "student_F",
+      "view": "絵の余白を風にたとえてくれた、まっすぐな人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_E-2026-04-21-01"
+      ]
+    },
+    {
+      "target_character_id": "student_D",
+      "view": "きちんとしていて、待つ時間に少し窮屈そうな人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_E-2026-04-26-01"
+      ]
+    }
+  ],
+  "open_concerns": [
+    {
+      "id": "open-E-01",
+      "statement": "乃々花さんと、スケッチと写真で中庭の花を見比べてみたい",
+      "evidence_ids": [
+        "diary-student_E-2026-04-13-01",
+        "diary-student_E-2026-04-29-01"
+      ],
+      "since_game_date": "2026-04-13"
+    }
+  ],
+  "schema_version": "1.0",
+  "character_id": "student_E",
+  "owner_ai": "Muse",
+  "updated_at": "2026-12-18",
+  "last_reviewed_game_date": "2026-05-03"
+}
