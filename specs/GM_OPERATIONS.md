@@ -114,3 +114,17 @@ A phase-2 slot-01 start is valid only when all of the following hold:
 - The existing day plan remains `planned` for that same `game_date`. Phase-2 preflight verifies the carry-over; in shadow mode it does not mutate or clear the marker.
 
 After phase-2 slot-01 is committed or skipped, the slot transition changes `gm_phase` to `slot_sequence_in_progress` while advancing the cursor to slot-02. A missing marker, a marker at another cursor, or an incomplete/mismatched phase-1 predecessor is a genuine reconciliation error. Do not repair this by changing character records or by advancing the game date.
+
+
+## ユーザー承認による時間外slot復旧
+通常の実行窓を過ぎたpending slotは、原則として実行・バックフィルせず、既定のskip規則に従う。ただし、ユーザーが対象slotの `turn_id` と担当キャラクターを明示したうえで、時間外の再実行を明確に承認・依頼した場合に限り、その一枠だけを一度限りの `user_authorized_late_recovery` として実行できる。
+
+実行直前に最新mainを再取得し、次の条件をすべて確認する。
+- 対象slotがschedule上で `pending` であり、同じ `turn_id` がupdate historyにcommitted/skippedとして存在しない。
+- world_stateとgm/current_stateの共通cursorが対象slotを指し、real_date・game_date・phase・担当AI・character_idがscheduleと一致する。
+- 対象slotより後続のslotが一件もterminal化していない。後続slotがterminalの場合は順序を戻さず、復旧を中止する。
+- 対象slotがskip済み・commit済み・別turnへ移行済みでない。
+
+復旧時は元の `turn_id`、`real_date`、`game_date`、担当AI、character_idを維持する。schedule slotとupdate historyに `recovery.type=user_authorized_late_recovery`、`authorized_by`、`authorized_at`、`executed_outside_normal_window=true` を記録し、AI更新日誌にも時間外のユーザー承認による一回限りの復旧であることを明記する。キャラクター記録・必要な台帳・schedule・update history・cursor handoff・deploy requestを通常slotと同じ単一の原子的Git commitに含める。
+
+復旧は対象slot一件だけに適用し、他の期限切れslotを遡及実行しない。slotのterminal化に伴う通常のcursor handoff以外に、game_dateの進行、skip履歴の変更、固定ローテーションの変更を行わない。ユーザーの承認は当該turn_idだけに有効であり、今後の時間外実行を包括的に許可するものではない。詳細な記録形式は `specs/UPDATE_PROTOCOL.md` の User-authorized late recovery を正とする。
