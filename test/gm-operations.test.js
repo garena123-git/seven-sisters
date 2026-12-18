@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   validateOperationsState, getExpiredPendingSlots, checkpointId,
-  hasCompletedCheckpoint, appendCompletedCheckpoint, inspectGMOperations
+  hasCompletedCheckpoint, appendCompletedCheckpoint, validateRuntimeState, inspectGMOperations
 } = require("../scripts/gm-operations");
 
 function state(overrides = {}) {
