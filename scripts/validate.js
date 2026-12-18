@@ -41,7 +41,7 @@ if(rotation){
 
   priorEntry=entry;
  }
- if(state&&entries.length){const entry=rotation.schedule_by_real_date[state.current_real_date];check(!!entry,"current_real_dateに対応するローテーションがありません。");if(entry){const slot=entry.slots[state.next_slot_index];check(!!slot,"next_slot_indexに対応するslotがありません。");if(slot){check(slot.game_date===state.current_game_date,"world_state.current_game_dateと次slotのgame_dateが一致しません。");check(slot.turn_id===entry.real_date+":slot-"+String(state.next_slot_index+1).padStart(2,"0"),"world_stateと次slotのturn_idが一致しません。");}}}
+ if(state&&entries.length){const entry=rotation.schedule_by_real_date[state.current_real_date];check(!!entry,"current_real_dateに対応するローテーションがありません。");if(entry){if(state.next_slot_index===8){const ops=docs.get("gm/operations_state.json");check(ops&&ops.mode==="active","phase-2 close-wait sentinelはactive modeでのみ許可されます。");check(entry.phase==="after_school_to_sleep","close-wait sentinelはphase 2でのみ許可されます。");check(entry.slots.every(s=>s.status==="committed"||s.status==="skipped"),"close-wait sentinel時はphase 2の全slotがterminalである必要があります。");check(state.current_turn_id===entry.slots[7].turn_id,"close-wait sentinelのcurrent_turn_idが不正です。");check(entry.game_date===state.current_game_date,"close-wait sentinelのgame_dateが不一致です。");}else{const slot=entry.slots[state.next_slot_index];check(!!slot,"next_slot_indexに対応するslotがありません。");if(slot){check(slot.game_date===state.current_game_date,"world_state.current_game_dateと次slotのgame_dateが一致しません。");check(slot.turn_id===entry.real_date+":slot-"+String(state.next_slot_index+1).padStart(2,"0"),"world_stateと次slotのturn_idが一致しません。");}}}}
 }
 const timeProgression=docs.get("system/time_progression.json"),dayPlan=docs.get("gm/day_plan.json");
 if(timeProgression){
@@ -89,8 +89,8 @@ if(state&&rotation){
  const current=rotation.schedule_by_real_date&&rotation.schedule_by_real_date[state.current_real_date];
  if(current){
   check(current.phase===state.current_phase,"world_state.current_phaseとrotation_schedule phaseが不一致です。");
-  const slot=current.slots&&current.slots[state.next_slot_index];
-  if(slot)check(slot.turn_id===gmState.current_turn_id&&slot.game_date===state.current_game_date,"現在slotとGM/world stateが不一致です。");
+  if(state.next_slot_index===8){const finalSlot=current.slots&&current.slots[7];check(!!finalSlot&&finalSlot.turn_id===gmState.current_turn_id&&finalSlot.turn_id===state.current_turn_id,"close-wait sentinelとGM/world stateが不一致です。");}
+  else{const slot=current.slots&&current.slots[state.next_slot_index];if(slot)check(slot.turn_id===gmState.current_turn_id&&slot.game_date===state.current_game_date,"現在slotとGM/world stateが不一致です。");}
  }
 }
 const school=docs.get("school/school_profile.json");check(!!school,"school/school_profile.jsonがありません。");
