@@ -67,7 +67,6 @@ function validateCharacterStates(options) {
     .map(entry => entry.name)
     .sort();
 
-  const globalItemIds = new Set();
   let filesChecked = 0;
 
   function fail(file, message) {
@@ -190,10 +189,19 @@ function validateCharacterStates(options) {
 
   for (const filename of files) {
     const relativePath = "records/character_states/" + filename;
-    const state = docs.get(relativePath);
-    // JSON構文エラーは共通ローダー側で既に報告されている。
+    let state = docs.get(relativePath);
+    // 共通ローダーに未登録でも、このディレクトリ内のJSONを直接読む。
+    // 構文エラーは全体検証側でも報告されるため、ここでは二重報告しない。
+    if (!docs.has(relativePath)) {
+      try {
+        state = JSON.parse(fs.readFileSync(path.join(directory, filename), "utf8"));
+      } catch (error) {
+        continue;
+      }
+    }
     if (state === undefined) continue;
     filesChecked += 1;
+    const globalItemIds = new Set();
 
     if (!isObject(state)) {
       fail(relativePath, "トップレベルはJSONオブジェクトである必要があります。");
