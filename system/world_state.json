@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "status": "ready",
   "start_date": "2026-04-01",
-  "current_real_date": "2026-12-19",
-  "current_game_date": "2026-05-03",
+  "current_real_date": "2026-12-20",
+  "current_game_date": "2026-05-04",
   "turns_per_real_day": 8,
   "game_days_per_real_day": 0.5,
-  "next_slot_index": 7,
-  "last_committed_turn_id": "2026-12-19:slot-07",
+  "next_slot_index": 0,
+  "last_committed_turn_id": "2026-12-19:slot-08",
   "date_advances_after_commit_or_skip": false,
   "date_model": "TIME SYSTEM v2.0 active from 2026-05-03. Each game date has 16 slots across two consecutive real dates: phase 1 morning-to-school-end and phase 2 after-school-to-sleep. The legacy pending slot 2026-12-17:slot-08 was closed as a user-authorized late recovery; all earlier legacy history remains unchanged.",
   "time_system_version": "2.0-half-day",
@@ -16,9 +16,9 @@
   "next_game_date_after_migration": "2026-05-03",
   "slots_per_game_day": 16,
   "slots_per_phase": 8,
-  "current_phase": "after_school_to_sleep",
+  "current_phase": "morning_to_school_end",
   "date_advances_after_game_day_close": true,
   "legacy_date_advances_after_slot_terminal": true,
   "legacy_pending_turn_id": null,
-  "current_turn_id": "2026-12-19:slot-08"
+  "current_turn_id": "2026-12-20:slot-01"
 }

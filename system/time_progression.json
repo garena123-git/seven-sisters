@@ -83,6 +83,21 @@
       "first_game_date": "2026-05-03",
       "phase_1_real_date": "2026-12-18",
       "phase_2_real_date": "2026-12-19"
+    },
+    {
+      "event": "game_day_closed",
+      "real_date": "2026-12-19",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-08",
+      "status": "completed",
+      "next_game_date": "2026-05-04",
+      "days_until_next_played_day": 1,
+      "skipped_game_dates": [],
+      "reason": "5月4日はみどりの日だが、休日の寮生活・交流を描けるため連続してプレイする。",
+      "protected_dates": [
+        "2026-05-04"
+      ],
+      "recorded_at": "2026-12-19T19:58:29+09:00"
     }
   ]
 }
