@@ -18,9 +18,11 @@ shadow開始がphase 1の途中だった場合、そのgame_dateは完全な観�
 
 ## 2. active executorの実装完了条件
 
-**modeをactiveへ変更するだけでは切替完了ではない。** mainにはmode別guardrail、Active planner、skip/close transition builder、phase 2 close-wait sentinelのvalidator、Active用テストが追加された。これらはpure transitionであり、GitHub commitの実行自体はGM Operations taskが最新mainとexpected SHAを使って行う。Active cutover前に以下を仕上げ・検証する。
+**modeをactiveへ変更するだけでは切替完了ではない。** mainにはmode別guardrail、Active planner、skip/preflight/midpoint/close transition builder、phase 2 close-wait sentinelのvalidator、Active用テストが追加された。これらはpure transitionであり、GitHub commitの実行自体はGM Operations taskが最新mainとexpected SHAを使って行う。Active cutover前に以下を仕上げ・検証する。
 
-- `validateOperationsState` と `schemas/gm_operations_state.schema.json` がshadow/active両方を判別し、modeに対応したguardrailsを検証する。
+- `validateOperationsState` と `schemas/gm_operations_state.schema.json` がshadow/active両方を判別し、modeに対応したguardrailsとcutover criteriaを検証する。
+- `buildPreflightTransition` がconfirmed_environment・GMメモ・checkpointを一体化し、phase 2では同一game_dateのphase 1環境引継ぎを必須にする。
+- `buildMidpointReviewTransition` がレビュー記録とcheckpointだけを追加し、game_date・cursorを変更しない。
 - active guardrailsはGM管理データのcommit、world_state等の更新、期限切れslotのskip確定、終日レビュー・日付進行を許可する。ただしキャラクター個人日記、人格状態、本人側relationship_views、個人メッセージの送信・既読は引き続き禁止。
 - GM処理を単一の原子的Gitコミットで行い、checkpointの二重実行を防ぐ。コミット成功前にcheckpointを完了扱いにしない。
 - 04:00 preflight、22:00 midpoint/game-day close、期限切れpending、day plan保護対象、migration不一致、Git競合・失敗を含むテストを追加する。
@@ -56,7 +58,7 @@ seven-sisters本体リポジトリはPublicである。GitHub Pagesから除外�
 
 ## 6. 現在の実装状態（2026-12-19）
 
-- Active plannerと純粋状態遷移helperを追加済み。期限切れskipは1件ずつ、phase 1 midpointは日付維持、phase 2 terminal後はclose-wait sentinel、game-day closeは16 slot terminal後のみ次の二つのphase scheduleを生成する。
+- Active plannerと純粋状態遷移helperを追加済み。期限切れskipは1件ずつ、preflightは環境・GMメモ・checkpointを一体化、phase 1 midpointはレビュー記録・checkpointのみで日付/cursorを維持、phase 2 terminal後はclose-wait sentinel、game-day closeは16 slot terminal後のみ次の二つのphase scheduleを生成する。
 - schemaと全体validatorはshadow/active modeおよびphase 2 close-wait sentinelを検証する。
 - 追加したActive用のunit testsとGitHub Actionsが成功することを確認する。Actionsが失敗・未完了の間はこの項目を完了扱いにしない。
 - GM Operations automation promptをshadow read-only / active executorの二段構成に更新する。ただしstate modeはshadowのまま保つ。
