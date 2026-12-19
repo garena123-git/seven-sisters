@@ -1107,6 +1107,33 @@
       "status": "awaiting_response",
       "related_message_id": "msg-2026-05-03-student_F-01",
       "created_at": "2026-05-03"
+    },
+    {
+      "event_id": "INT-2026-05-03-D-B-02",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-02",
+      "recorded_at": "2026-12-19",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "in_person_meeting",
+      "location": "図書室前",
+      "time_window": "13:30",
+      "confirmed_facts": [
+        "久遠すみれと白瀬澪が13時30分ごろ図書室前で対面した。",
+        "すみれは返信が遅れたことを詫び、澪は「今日、会えましたから」と返した。",
+        "二人は本や紅茶について短く会話した。",
+        "すみれは帰り際に「また紅茶でも」と声をかけた。具体的な次回日時・場所・澪の承諾は確定していない。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-03-student_B-01",
+        "msg-2026-05-03-student_D-02"
+      ],
+      "status": "completed",
+      "related_event_ids": []
     }
   ]
 }

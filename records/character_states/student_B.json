@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "character_id": "student_B",
   "owner_ai": "ChatGPT",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "last_reviewed_game_date": "2026-05-03",
   "growth": [
     {
@@ -17,43 +17,31 @@
       "since_game_date": "2026-04-11"
     }
   ],
-  "current_concerns": [
-    {
-      "id": "concern-B-01",
-      "statement": "13時半ごろの待ち合わせに応じてもらえるか、少し落ち着かない",
-      "evidence_ids": [
-        "diary-student_B-2026-05-03-01",
-        "INT-2026-05-03-B-D-01"
-      ],
-      "since_game_date": "2026-05-03"
-    }
-  ],
+  "current_concerns": [],
   "relationship_views": [
     {
       "target_character_id": "student_D",
-      "view": "こちらの都合を尊重し、返事を急かさず丁寧に向き合ってくれる人",
+      "view": "約束を果たすために来てくれ、遅れた返事も丁寧に説明してくれる人。短い時間でも本や紅茶の話を自然に続けられる。",
       "confidence": "provisional",
       "evidence_ids": [
-        "diary-student_B-2026-04-27-01",
-        "diary-student_B-2026-05-03-01",
-        "msg-2026-05-03-student_D-01"
+        "diary-student_B-2026-05-03-02",
+        "INT-2026-05-03-D-B-02",
+        "msg-2026-05-03-student_D-02"
       ]
     }
   ],
   "open_concerns": [
     {
-      "id": "open-B-01",
-      "statement": "すみれさんと図書室前で会い、ゆっくり話したい",
+      "id": "open-B-02",
+      "statement": "すみれさんの「また紅茶でも」という声かけが心に残っている。具体的な予定はまだ決めていない。",
       "evidence_ids": [
-        "diary-student_B-2026-04-11-01",
-        "diary-student_B-2026-05-03-01",
-        "INT-2026-05-03-B-D-01"
+        "diary-student_B-2026-05-03-02",
+        "INT-2026-05-03-D-B-02"
       ],
       "related_ids": [
-        "INT-2026-05-03-B-D-01",
-        "INT-2026-05-03-D-B-01"
+        "INT-2026-05-03-D-B-02"
       ],
-      "since_game_date": "2026-04-11"
+      "since_game_date": "2026-05-03"
     }
   ]
 }
