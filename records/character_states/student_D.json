@@ -36,17 +36,19 @@
       "id": "open-D-02",
       "statement": "澪さんと、また紅茶を飲みながらゆっくり話す機会を作りたい",
       "evidence_ids": [
-        "diary-student_D-2026-05-03-02"
+        "diary-student_D-2026-05-03-02",
+        "diary-student_D-2026-05-04-01"
       ],
       "since_game_date": "2026-05-03",
       "related_ids": [
-        "INT-2026-05-03-D-B-02"
+        "INT-2026-05-03-D-B-02",
+        "INT-2026-05-04-D-B-01"
       ]
     }
   ],
   "schema_version": "1.0",
   "character_id": "student_D",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "last_reviewed_game_date": "2026-05-03"
 }

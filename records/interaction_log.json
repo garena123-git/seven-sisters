@@ -1070,6 +1070,40 @@
         }
       ],
       "notes": "ひよりの返信への既読・返答は未確定。ひよりの内面・将来の承諾は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-D-B-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-20",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "久遠すみれが前日の図書室前での対面へのお礼とともに、今日の午後3時ごろ寮のラウンジで紅茶を飲む誘いを白瀬澪へ送信した（msg-2026-05-04-student_D-01）。",
+        "誘いには紅茶と小さな焼き菓子を用意すること、都合が合わなければ別の日でもよいことが含まれている。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-D-B-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_B",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "澪の既読・返答・承諾・実施は未確定。澪の内面・行動は確定しない。"
     }
   ],
   "entry_schema": {
