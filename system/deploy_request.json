@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "ChatGPT",
-  "turn_id": "2026-12-19:slot-08",
-  "game_date": "2026-05-03",
-  "requested_at": "2026-12-19",
-  "note": "Publish phase-2 slot-08 teacher_T1 update and game-day close transition to 2026-05-04."
+  "turn_id": "2026-12-20:slot-01",
+  "game_date": "2026-05-04",
+  "requested_at": "2026-12-20T05:56:18+09:00",
+  "note": "Publish 2026-05-04 holiday morning student_A slot-01 update."
 }
