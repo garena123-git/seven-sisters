@@ -1264,6 +1264,22 @@
       "related_event_ids": [
         "INT-2026-05-03-A-E-02"
       ]
+    },
+    {
+      "event_id": "INT-2026-05-03-C-F-02",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-06",
+      "initiator_id": "student_C",
+      "target_id": "student_F",
+      "type": "follow_up",
+      "summary": "天音ひよりが神谷莉子からの5月4日午後の撮影承諾を本人として読み既読を記録。素振りを始めるころに声をかけると返信し、撮影は練習を妨げず、撮られたくない場面では止める方針を伝えた。撮影実施は未確定。",
+      "status": "ongoing",
+      "related_message_id": "msg-2026-05-03-student_C-02",
+      "related_event_ids": [
+        "INT-2026-05-03-C-F-01",
+        "INT-2026-05-03-F-C-01"
+      ],
+      "created_at": "2026-05-03"
     }
   ]
 }

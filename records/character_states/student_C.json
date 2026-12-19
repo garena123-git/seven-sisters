@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "character_id": "student_C",
   "owner_ai": "ChatGPT",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "last_reviewed_game_date": "2026-05-03",
   "growth": [
     {
@@ -11,7 +11,8 @@
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_C-2026-04-14-01",
-        "diary-student_C-2026-04-22-01"
+        "diary-student_C-2026-04-22-01",
+        "diary-student_C-2026-05-03-02"
       ],
       "since_game_date": "2026-04-14"
     }
@@ -20,11 +21,14 @@
   "relationship_views": [
     {
       "target_character_id": "student_F",
-      "view": "練習に真剣で、撮影のお願いにも前向きに応じてくれた人",
+      "view": "練習に真剣で、撮影の希望を聞き直すと、素振りの時間なら撮ってよいと具体的に伝えてくれた人",
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_C-2026-04-22-01",
-        "msg-2026-04-15-student_F-01"
+        "msg-2026-04-15-student_F-01",
+        "diary-student_C-2026-05-03-02",
+        "msg-2026-05-03-student_C-02",
+        "INT-2026-05-03-C-F-02"
       ]
     }
   ],
@@ -35,11 +39,14 @@
       "evidence_ids": [
         "diary-student_C-2026-04-14-01",
         "diary-student_C-2026-04-22-01",
-        "INT-2026-04-22-C-F-01"
+        "INT-2026-04-22-C-F-01",
+        "msg-2026-05-03-student_C-02",
+        "INT-2026-05-03-C-F-02"
       ],
       "related_ids": [
         "INT-2026-04-22-C-F-01",
-        "INT-2026-04-23-F-C-01"
+        "INT-2026-04-23-F-C-01",
+        "INT-2026-05-03-C-F-02"
       ],
       "since_game_date": "2026-04-14"
     }
