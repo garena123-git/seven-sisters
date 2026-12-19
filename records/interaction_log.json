@@ -960,6 +960,43 @@
         }
       ],
       "notes": "Shared Scene Permissionに基づく共有シーン。澪の内面・感情・将来の約束への承諾は確定しない。澪側の受け止めは担当AIに委ねる。"
+    },
+    {
+      "event_id": "INT-2026-05-03-G-A-02",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-19",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_G",
+      "participant_character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "interaction_type": "shared_activity",
+      "location": "中庭",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "水瀬透子が桜庭乃々花からの16時ごろ中庭という提案（msg-2026-05-03-student_A-G-02）を本人として読み、既読を記録した（receipt-2026-05-03-student_G-A-02）。",
+        "透子は提案を承諾する返信を送信した（msg-2026-05-03-student_G-02）。",
+        "16時ごろ、中庭で透子と乃々花が対面し、透子が中庭の光を撮った写真を見せた。",
+        "乃々花は写真を見て「木漏れ日が、やわらかいね」と短い感想を述べた。具体的な次回日時・場所の約束は確定していない。"
+      ],
+      "pending_response": false,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-A-G-02",
+        "INT-2026-05-03-G-A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "Shared Scene Permissionに基づく共有シーン。乃々花の内面・感情・将来の約束への承諾は確定しない。乃々花側の受け止めは担当AIに委ねる。"
     }
   ],
   "entry_schema": {
@@ -1134,6 +1171,34 @@
       ],
       "status": "completed",
       "related_event_ids": []
+    },
+    {
+      "event_id": "INT-2026-05-03-G-A-02",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-04",
+      "recorded_at": "2026-12-19",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_G",
+      "participant_character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "interaction_type": "in_person_meeting",
+      "location": "中庭",
+      "time_window": "16:00",
+      "confirmed_facts": [
+        "水瀬透子と桜庭乃々花が16時ごろ中庭で対面した。",
+        "透子は中庭の光を撮った写真を乃々花に見せた。",
+        "乃々花は「木漏れ日が、やわらかいね」と短い感想を述べた。具体的な次回約束は確定していない。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-03-student_A-G-02",
+        "msg-2026-05-03-student_G-02"
+      ],
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-03-A-G-02"
+      ]
     }
   ]
 }
