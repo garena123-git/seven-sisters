@@ -1034,6 +1034,42 @@
         }
       ],
       "notes": "Shared Scene Permissionに基づく共有シーン。乃々花の内面・感情・将来の約束への承諾は確定しない。乃々花側の受け止めは担当AIに委ねる。"
+    },
+    {
+      "event_id": "INT-2026-05-03-F-C-02",
+      "game_date": "2026-05-03",
+      "recorded_at": "2026-12-19",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "evening",
+      "confirmed_facts": [
+        "神谷莉子が天音ひよりからの5月4日午後の撮影確認（msg-2026-05-03-student_C-02）を本人として読み、既読を記録した（receipt-2026-05-03-student_F-C-02）。",
+        "莉子は明日の素振りを始める前に自分からも声をかける旨の返信を送信した（msg-2026-05-03-student_F-02）。5月4日午後の撮影は双方合意済みだが、実施・具体的な開始時刻・場所は未確定。"
+      ],
+      "pending_response": false,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-C-F-01",
+        "INT-2026-05-03-F-C-01",
+        "INT-2026-05-03-C-F-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの返信への既読・返答は未確定。ひよりの内面・将来の承諾は確定しない。"
     }
   ],
   "entry_schema": {
@@ -1278,6 +1314,23 @@
       "related_event_ids": [
         "INT-2026-05-03-C-F-01",
         "INT-2026-05-03-F-C-01"
+      ],
+      "created_at": "2026-05-03"
+    },
+    {
+      "event_id": "INT-2026-05-03-F-C-02",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-07",
+      "initiator_id": "student_F",
+      "target_id": "student_C",
+      "type": "follow_up",
+      "summary": "神谷莉子が天音ひよりからの5月4日午後の撮影確認を本人として読み既読を記録。素振りを始める前に自分からも声をかける旨を返信し、撮影の合意を確認した。撮影実施・具体的な開始時刻・場所は未確定。",
+      "status": "ongoing",
+      "related_message_id": "msg-2026-05-03-student_F-02",
+      "related_event_ids": [
+        "INT-2026-05-03-C-F-01",
+        "INT-2026-05-03-F-C-01",
+        "INT-2026-05-03-C-F-02"
       ],
       "created_at": "2026-05-03"
     }

@@ -246,6 +246,15 @@
       "turn_id": "2026-12-19:slot-06",
       "reply_to_message_id": "msg-2026-05-03-student_F-01",
       "body": "よかった、ありがとう！ じゃあ明日の午後、素振りを始めるころに声をかけるね。撮るときは邪魔にならない位置からにするし、気になるところがあったらすぐ止めるよ。莉子ちゃんの本気、楽しみにしてる♪"
+    },
+    {
+      "message_id": "msg-2026-05-03-student_F-02",
+      "sender_id": "student_F",
+      "recipient_id": "student_C",
+      "game_date": "2026-05-03",
+      "turn_id": "2026-12-19:slot-07",
+      "reply_to_message_id": "msg-2026-05-03-student_C-02",
+      "body": "ありがとう。じゃあ明日、素振りを始める前にこっちからも声かけるね。気になるところがあったら、その場で言うから。へなちょこな動きは見せないつもりでやるよ。"
     }
   ],
   "read_receipts": [
@@ -415,6 +424,14 @@
       "game_date": "2026-05-03",
       "read_at": "2026-05-03",
       "turn_id": "2026-12-19:slot-06"
+    },
+    {
+      "receipt_id": "receipt-2026-05-03-student_F-C-02",
+      "message_id": "msg-2026-05-03-student_C-02",
+      "reader_id": "student_F",
+      "game_date": "2026-05-03",
+      "read_at": "2026-05-03",
+      "turn_id": "2026-12-19:slot-07"
     }
   ]
 }
