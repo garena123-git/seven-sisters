@@ -6,22 +6,14 @@
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_E-2026-04-29-01",
-        "diary-student_E-2026-05-03-01"
+        "diary-student_E-2026-05-03-01",
+        "diary-student_E-2026-05-03-02",
+        "INT-2026-05-03-E-A-02"
       ],
       "since_game_date": "2026-04-29"
     }
   ],
-  "current_concerns": [
-    {
-      "id": "concern-E-01",
-      "statement": "乃々花さんへの午後の提案に、どんな返事が来るか少し落ち着かない",
-      "evidence_ids": [
-        "diary-student_E-2026-04-29-01",
-        "diary-student_E-2026-05-03-01"
-      ],
-      "since_game_date": "2026-04-29"
-    }
-  ],
+  "current_concerns": [],
   "relationship_views": [
     {
       "target_character_id": "student_F",
@@ -41,32 +33,19 @@
     },
     {
       "target_character_id": "student_A",
-      "view": "スケッチと写真を一緒に見たいと言ってくれた人",
+      "view": "スケッチの色の違いに気づいて、言葉で聞いてくれた人",
       "confidence": "provisional",
       "evidence_ids": [
-        "diary-student_E-2026-05-03-01"
-      ]
-    }
-  ],
-  "open_concerns": [
-    {
-      "id": "open-E-01",
-      "statement": "乃々花さんと、スケッチと写真で中庭の花を見比べてみたい",
-      "evidence_ids": [
-        "diary-student_E-2026-04-13-01",
-        "diary-student_E-2026-04-29-01",
         "diary-student_E-2026-05-03-01",
-        "INT-2026-05-03-E-A-01"
-      ],
-      "since_game_date": "2026-04-13",
-      "related_ids": [
-        "INT-2026-05-03-E-A-01"
+        "diary-student_E-2026-05-03-02",
+        "INT-2026-05-03-E-A-02"
       ]
     }
   ],
+  "open_concerns": [],
   "schema_version": "1.0",
   "character_id": "student_E",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19",
   "last_reviewed_game_date": "2026-05-03"
 }
