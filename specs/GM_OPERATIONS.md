@@ -82,7 +82,9 @@ active modeでは、各slot AIは `specs/SKIP_RULES.md` に従って先行する
 
 ## Active executor transaction protocol
 
-Active modeの判定と純粋状態遷移は `scripts/gm-operations-active.js` を正とする。既存の `scripts/gm-operations.js` はmodeを読み、shadowでは従来のread-only inspector、activeではActive plannerへ分岐する。
+Active modeの判定と純粋状態遷移は `scripts/gm-operations-active.js` を正とする。
+
+runtime validationは当日schedule欠落を例外にせず、reconciliation errorとして返す。欠損状態ではfail-closedで停止する。既存の `scripts/gm-operations.js` はmodeを読み、shadowでは従来のread-only inspector、activeではActive plannerへ分岐する。
 
 - **期限切れskip**：`planActiveGMOperations` が返す最古の1件だけを処理する。`buildSkipTransition` が返すrotation schedule、update history、world_state、gm/current_stateを単一Git commitに含める。成功後は最新mainを再取得して再判定する。個人日記、人格状態、subjective relationship、個人メッセージは変更しない。
 - **preflight**：04:00の対象phase・cursor・day_plan一致を確認する。`buildPreflightTransition` に `confirmedEnvironment`、`gmNote`、`recordedAt` を渡し、返された `gmCurrentState` と `operationsState` をcommit対象にする。カレンダー、時間割、確定約束、確定イベント等のGM管理データを更新する場合も同じ原子的commitに含める。不確かな情報を確定扱いしない。phase 2では同じgame_dateのphase 1環境を引き継ぐ。
