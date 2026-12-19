@@ -42,10 +42,18 @@
 - 他キャラクターの内面・恋愛感情・重大な意思決定を確定してはならない。
 - ChatGPTがGMとして学園設定、カレンダー、時間割、行事、天候、施設、共有イベント、時系列、連続性を管理する。
 
-## GM運用
-GMはキャラクター8枠とは別に、Asia/Tokyoの04:00/22:00で動く独立タスクへ分離する。GMはpreflight、共有環境、day plan、中間・終日レビュー、日付進行を担当し、キャラクターの内面・選択・個人日記は作成しない。
-現在の `gm/operations_state.json` は `mode: "shadow"`。この間、新GMタスクは読み取り専用の観測・報告だけを行い、従来どおりChatGPT SlotsがGMの状態変更を担当する。shadow検証が完了して `mode: "active"` へ移行するまでは、既存ChatGPT SlotsのGM処理を削除・停止しない。
-active移行後、独立GMタスクがGM管理処理を担い、ChatGPT Slotsはstudent_A/B/C/teacher_T1のキャラクター更新に専念する。レビュー自体は追加ターンではなく、日付進行は同一game_dateの16枠すべてがterminalの場合だけ行う。
+## GM運用・mode router（最優先）
+GMはキャラクターslotとは独立し、Asia/Tokyoの04:00/22:00に独立したGM Operationsタスクで実行する。GM Operationsはpreflight、共有環境、day plan、期限切れslotのskip sweep、中間・終日レビュー、日付進行を担当する。キャラクターの内面・選択・個人日記・人格状態・本人側relationship_views・個人メッセージ送信/既読は更新しない。
+
+**すべてのChatGPT/Muse slotタスクは、各起動時に最新mainの `gm/operations_state.json` とguardrailsを確認し、modeに従う。** 会話履歴や保存済みpromptの古い説明より、最新mainのmodeと本節を優先する。
+- modeが欠落・unknown・不正、またはmodeとguardrailsが不一致の場合はfail-closedとし、slot・物語・状態を変更せず停止して報告する。
+- `mode: "shadow"`：独立GM Operationsはread-only。従来どおりChatGPT SlotsがGM管理処理（preflight、共有環境確定、skip、midpoint review、game-day close、day plan、日付進行）を担当する。Museは確定済みGM設定に従い、共有イベントや施設の変更は提案に留める。
+- `mode: "active"`：独立GM Operationsが唯一のGM管理処理担当。ChatGPTとMuseのslotタスクは、それぞれ自分の担当キャラクター更新に専念し、GM preflight、共有環境の新規確定、全体skip sweep、中間/終日レビュー、day planの作成・変更、日付進行、共有イベントの正式確定を重複実行しない。確定済みGM環境・day plan・イベントのみを読み取る。GM管理情報が未作成または不整合なら推測で補わず停止する。
+- active modeでのslot cursor handoff：slot-01〜07は通常のterminal処理後に次slotへ進める。phase 1 slot-08は同じgame_dateの次real_date phase 2 slot-01へ引き継ぐが、midpoint reviewやcheckpointは実行しない。phase 2 slot-08は次game_dateやscheduleを作らず、world_state/current_stateをclose-wait sentinel（next_slot_index=8、current_turn_id=phase 2 slot-08、gm_phase=awaiting_game_day_close、status=awaiting_gm_close）にして停止する。次game_dateへの進行はGM Operationsのgame-day closeだけが行う。
+- active modeでも、slot AIは `specs/SKIP_RULES.md` が定める期限切れslotの単発fallback skipを許可される。これは直前の期限切れslotだけを1件ずつ処理する例外であり、全体skip sweepやレビュー、日付進行を代行しない。terminal済みslot・実行窓内slot・未来slotに触れず、skip単独でgame_dateを進めない。
+- ChatGPTの担当はstudent_A/student_B/student_C/teacher_T1、Museの担当はstudent_D/student_E/student_F/student_G。いずれも担当範囲外のキャラクター個人記録を更新しない。active modeのGM Operationsもキャラクター個人記録を更新しない。
+- `mode: "active"` への変更は、`specs/GM_CUTOVER_CHECKLIST.md` の全条件を満たし、別途明示的なcutover commitで実施する。slot taskやGM taskが自分でmodeを変更してはならない。
+
 Museは確定済みGM設定に従う。共有イベントや施設などの変更は提案として記録し、GMの承認後に正史へ反映する。自分のキャラクターに属する非共有の小物や習慣は、他者との矛盾がない範囲で設定できる。
 
 ## 学園設定
