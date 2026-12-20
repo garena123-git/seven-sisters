@@ -3,9 +3,9 @@
   "current_real_date": "2026-12-20",
   "current_game_date": "2026-05-04",
   "current_phase": "morning_to_school_end",
-  "next_slot_index": 5,
-  "current_turn_id": "2026-12-20:slot-06",
-  "last_committed_turn_id": "2026-12-20:slot-05",
+  "next_slot_index": 6,
+  "current_turn_id": "2026-12-20:slot-07",
+  "last_committed_turn_id": "2026-12-20:slot-06",
   "gm_phase": "slot_sequence_in_progress",
   "confirmed_environment": {
     "game_date": "2026-05-04",

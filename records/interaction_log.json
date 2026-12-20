@@ -1172,6 +1172,83 @@
         }
       ],
       "notes": "ひよりの既読・返答・承諾・実施は未確定。ひよりの内面・行動は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-C-F-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-20T16:04:01+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_C",
+      "participant_character_ids": [
+        "student_C",
+        "student_F"
+      ],
+      "interaction_type": "shared_activity",
+      "location": "校内のバドミントン練習場所",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "天音ひよりが、前日に双方で合意した撮影の約束（INT-2026-05-03-C-F-02 / INT-2026-05-03-F-C-02）に沿って練習場所へ行った。",
+        "神谷莉子は素振りを始める前にひよりへ声をかけ、ひよりは練習を妨げない位置から足運びとラケットの軌道を撮影した。",
+        "撮影は実施済み。撮影画像の選別・共有・公開は確定していない。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-03-student_C-02",
+        "msg-2026-05-03-student_F-02"
+      ],
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-03-C-F-02",
+        "INT-2026-05-03-F-C-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "Shared Scene Permissionに基づく合意済み活動。莉子の内面・感情・動機は確定しない。写真の公開や第三者共有は含まない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-C-E-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-20T16:04:01+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_C",
+      "participant_character_ids": [
+        "student_C",
+        "student_E"
+      ],
+      "interaction_type": "invitation_response",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "天音ひよりは小鳥遊ましろからの5月5日午後、中庭の花壇のそばでスケッチと写真を見比べる誘い（msg-2026-05-04-student_E-01）を本人として読み、既読を記録した。",
+        "ひよりは誘いを受ける旨を返信した（msg-2026-05-04-student_C-01）。具体的な時刻は未確定。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-04-student_E-01",
+        "msg-2026-05-04-student_C-01"
+      ],
+      "pending_response": false,
+      "status": "accepted",
+      "related_event_ids": [
+        "INT-2026-05-04-E-C-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "5月5日午後・中庭の花壇そばでの活動への参加意思を確認。具体的な時刻は今後調整可能。"
     }
   ],
   "entry_schema": {
