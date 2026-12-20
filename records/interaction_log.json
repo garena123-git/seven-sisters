@@ -1104,6 +1104,40 @@
         }
       ],
       "notes": "澪の既読・返答・承諾・実施は未確定。澪の内面・行動は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-G-A-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-20",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_G",
+      "participant_character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "水瀬透子が前日中庭で写真を見せたことへのお礼とともに、今日の夕方16時半ごろ中庭で朝の光を撮った別の一枚も見てもらえないかという誘いを桜庭乃々花へ送信した（msg-2026-05-04-student_G-01）。",
+        "誘いには短い時間でよいこと、都合が合わなければまた今度でよいことが含まれている。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-G-A-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "乃々花の既読・返答・承諾・実施は未確定。乃々花の内面・行動は確定しない。"
     }
   ],
   "entry_schema": {
