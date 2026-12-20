@@ -89,11 +89,15 @@
     "github_image_upload": {
       "method": "base64-chunk-transfer-via-chatgpt-files-library",
       "chunk_chars": 12000,
+      "chunk_filename_pattern": "chunk-NNNN.txt",
       "strip_only": [
         "CR",
         "LF"
       ],
       "validation": [
+        "chunk_count",
+        "per_chunk_length",
+        "per_chunk_sha256",
         "base64_character_count",
         "decoded_byte_count",
         "sha256",
@@ -103,9 +107,12 @@
         "create_blob",
         "create_tree",
         "create_commit",
-        "update_ref_expected_sha"
+        "update_ref_force_true_expected_sha"
       ],
-      "atomic_image_and_manifest_commit": true
+      "atomic_image_and_manifest_commit": true,
+      "expected_sha_required": true,
+      "upload_procedure": "docs/GITHUB_WEBP_UPLOAD.md",
+      "staging_script": "scripts/stage-webp-upload.mjs"
     }
   }
 }
