@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-20",
   "assets": [
     {
       "asset_id": "still-2026-04-26-sunlit-lavender-tea",
@@ -17,6 +17,21 @@
       "caption": "寮のラウンジで紅茶を囲み、待つ時間について静かに言葉を交わした午後。",
       "image": "assets/stills/2026-04-26_sunlit-lavender-tea.webp",
       "alt": "寮のラウンジで、久遠すみれが小鳥遊ましろに紅茶を差し出している。テーブルには薄紫の付箋が貼られた手帳が開かれている。",
+      "created_by": "ChatGPT"
+    },
+    {
+      "asset_id": "still-2026-05-04-mashiro-courtyard-sketch",
+      "game_date": "2026-05-04",
+      "diary_entry_ids": [
+        "diary-student_E-2026-05-04-01"
+      ],
+      "character_ids": [
+        "student_E"
+      ],
+      "title": "写真だと、色はどう残るんだろう",
+      "caption": "みどりの日の朝、中庭の花壇で昨日見せた花をもう一度スケッチするましろ。花びらの端に残る桃色を見つめ、写真ならこの色がどう残るのかと思いを巡らせる。",
+      "image": "assets/stills/2026-05-04_mashiro-courtyard-sketch.webp",
+      "alt": "ミントグリーンのショートボブの小鳥遊ましろが、学校指定のライトグレーのVネックカーディガンと制服姿で、中庭の花壇のそばに座り、桃色の花をスケッチブックに描いている。",
       "created_by": "ChatGPT"
     }
   ],
