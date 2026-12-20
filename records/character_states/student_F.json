@@ -8,20 +8,33 @@
         "diary-student_F-2026-05-01-01"
       ],
       "since_game_date": "2026-05-01"
+    },
+    {
+      "id": "growth-F-02",
+      "statement": "見られている場面でも、相手の気遣いを受けて力まずいつもの動きを貫けるようになってきた",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_F-2026-05-04-01",
+        "INT-2026-05-04-C-F-01"
+      ],
+      "since_game_date": "2026-05-04"
     }
   ],
   "current_concerns": [],
   "relationship_views": [
     {
       "target_character_id": "student_C",
-      "view": "練習を見てもらう約束を、気遣いごと受け止めてくれた写真好きな同室の人",
+      "view": "練習のリズムを邪魔せず撮ってくれた、約束を気遣いごと果たしてくれる写真好きな同室の人",
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_F-2026-04-15-01",
         "diary-student_F-2026-04-23-01",
         "diary-student_F-2026-05-03-01",
         "diary-student_F-2026-05-03-02",
-        "INT-2026-05-03-F-C-02"
+        "INT-2026-05-03-F-C-02",
+        "diary-student_F-2026-05-04-01",
+        "INT-2026-05-04-C-F-01",
+        "INT-2026-05-04-F-C-01"
       ]
     },
     {
@@ -33,28 +46,10 @@
       ]
     }
   ],
-  "open_concerns": [
-    {
-      "id": "open-F-01",
-      "statement": "ひよりに練習風景を撮ってもらう約束を、へなちょこでない姿で果たしたい",
-      "evidence_ids": [
-        "diary-student_F-2026-04-15-01",
-        "diary-student_F-2026-04-23-01",
-        "diary-student_F-2026-05-03-01",
-        "INT-2026-05-03-F-C-01",
-        "diary-student_F-2026-05-03-02",
-        "INT-2026-05-03-F-C-02"
-      ],
-      "since_game_date": "2026-04-15",
-      "related_ids": [
-        "INT-2026-05-03-F-C-01",
-        "INT-2026-05-03-F-C-02"
-      ]
-    }
-  ],
+  "open_concerns": [],
   "schema_version": "1.0",
   "character_id": "student_F",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "last_reviewed_game_date": "2026-05-03"
 }

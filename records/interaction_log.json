@@ -1249,6 +1249,40 @@
         }
       ],
       "notes": "5月5日午後・中庭の花壇そばでの活動への参加意思を確認。具体的な時刻は今後調整可能。"
+    },
+    {
+      "event_id": "INT-2026-05-04-F-C-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-20",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "神谷莉子は本日午後の撮影（INT-2026-05-04-C-F-01）のあと、天音ひよりへお礼のメッセージを送信した（msg-2026-05-04-student_F-01）。",
+        "メッセージには、練習を妨げない位置から撮ってもらえたことでいつものリズムで振れたこと、選んだ写真があれば見せてほしいこと、急がなくてよいことが含まれている。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-C-F-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの既読・返答・写真の選別・共有・公開は未確定。ひよりの内面・行動は確定しない。"
     }
   ],
   "entry_schema": {
