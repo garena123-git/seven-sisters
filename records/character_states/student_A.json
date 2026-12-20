@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "character_id": "student_A",
   "owner_ai": "ChatGPT",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "last_reviewed_game_date": "2026-05-04",
   "growth": [
     {
@@ -50,31 +50,5 @@
       ]
     }
   ],
-  "open_concerns": [
-    {
-      "id": "open-A-01",
-      "statement": "透子ちゃんが撮った中庭の写真を見せてもらい、感想を伝えたい",
-      "evidence_ids": [
-        "diary-student_A-2026-04-25-01",
-        "diary-student_A-2026-05-03-01"
-      ],
-      "related_ids": [
-        "INT-2026-04-25-A-G-01",
-        "INT-2026-05-03-A-G-01"
-      ],
-      "since_game_date": "2026-04-25"
-    },
-    {
-      "id": "open-A-02",
-      "statement": "ましろちゃんの花のスケッチと写真を一緒に見比べたい",
-      "evidence_ids": [
-        "diary-student_A-2026-05-03-01",
-        "msg-2026-04-29-student_E-01"
-      ],
-      "related_ids": [
-        "INT-2026-05-03-A-E-01"
-      ],
-      "since_game_date": "2026-05-03"
-    }
-  ]
+  "open_concerns": []
 }
