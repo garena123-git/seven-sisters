@@ -33,6 +33,23 @@
       "image": "assets/stills/2026-05-04_mashiro-courtyard-sketch.webp",
       "alt": "ミントグリーンのショートボブの小鳥遊ましろが、学校指定のライトグレーのVネックカーディガンと制服姿で、中庭の花壇のそばに座り、桃色の花をスケッチブックに描いている。",
       "created_by": "ChatGPT"
+    },
+    {
+      "asset_id": "still-2026-05-04-hiyori-riko-practice-photo",
+      "game_date": "2026-05-04",
+      "diary_entry_ids": [
+        "diary-student_C-2026-05-04-01",
+        "diary-student_F-2026-05-04-01"
+      ],
+      "character_ids": [
+        "student_C",
+        "student_F"
+      ],
+      "title": "いつものリズムを、写真に残して",
+      "caption": "5月4日、練習場所で莉子がいつものリズムで素振りを続ける。その動きを、ひよりが練習の邪魔にならない位置からスマートフォンで撮影した一場面。",
+      "image": "assets/stills/2026-05-04_hiyori-riko-practice-photo.webp",
+      "alt": "アプリコットオレンジのサイドポニーの天音ひよりがスマートフォンを構え、コーラルレッドのショートヘアで濃紺の学校指定ジャージを着た神谷莉子が、タータンチェックのスカート姿でラケットを振る練習の一瞬を撮影している。",
+      "created_by": "ChatGPT"
     }
   ],
   "policy": {
