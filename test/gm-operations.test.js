@@ -193,3 +193,27 @@ test("shadow does not accept a next-day day plan without a matching close record
   });
   assert.equal(result.recommended_action,"day_plan_reconciliation_required");
 });
+
+
+test("shadow runtime audit blocks a cursor pointing at a terminal slot",()=>{
+  const s=schedule("2026-12-20","2026-05-04","morning_to_school_end",i=>i===0?"committed":"pending");
+  const ws={...world(s.real_date,s.phase,0),current_game_date:s.game_date,current_turn_id:s.slots[0].turn_id};
+  const gm={...ws};
+  const rotationSchedule=rotation([s]);
+  rotationSchedule.migration={status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
+  rotationSchedule.time_system_version="2.0-half-day";
+  const timeProgression={time_system_version:"2.0-half-day",migration:{...rotationSchedule.migration}};
+  const errors=validateRuntimeState({worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression});
+  assert.ok(errors.some(x=>x.includes("current cursorのslotはpending")));
+});
+test("shadow runtime audit blocks an unfinished slot before the cursor or a finalized future slot",()=>{
+  const gap=schedule("2026-12-20","2026-05-04","morning_to_school_end",i=>i===0?"committed":i===1?"pending":"pending");
+  const ws={...world(gap.real_date,gap.phase,2),current_game_date:gap.game_date,current_turn_id:gap.slots[2].turn_id};
+  const gm={...ws};
+  const rotationSchedule=rotation([gap]);
+  rotationSchedule.migration={status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
+  rotationSchedule.time_system_version="2.0-half-day";
+  const timeProgression={time_system_version:"2.0-half-day",migration:{...rotationSchedule.migration}};
+  const errors=validateRuntimeState({worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression});
+  assert.ok(errors.some(x=>x.includes("current cursorより前のslot")));
+});

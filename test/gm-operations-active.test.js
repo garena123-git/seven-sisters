@@ -20,3 +20,24 @@ test("oldest overdue slot is skipped atomically and phase-1 end advances only to
 test("phase-2 terminal skip creates close-wait sentinel and does not advance the game date",()=>{const p1=schedule("2026-12-18","2026-05-03","morning_to_school_end","committed"),p2=schedule("2026-12-19","2026-05-03","after_school_to_sleep",i=>i===7?"pending":"committed");const c={current_real_date:p2.real_date,current_game_date:p2.game_date,current_phase:p2.phase,next_slot_index:7,current_turn_id:p2.slots[7].turn_id};const r=runtime([p1,p2],c);const x=gm.buildSkipTransition({now:{real_date:"2026-12-20",time_jst:"04:00"},...r,dayPlan:oldPlan,operationsState:active(),recordedAt:"2026-12-20T04:00:00+09:00"});assert.equal(x.worldState.next_slot_index,8);assert.equal(x.worldState.current_game_date,"2026-05-03");assert.equal(x.worldState.status,"awaiting_gm_close");});
 test("game-day close creates two following schedules and records the transition",()=>{const p1=schedule("2026-12-18","2026-05-03","morning_to_school_end","committed"),p2=schedule("2026-12-19","2026-05-03","after_school_to_sleep","committed");const c={current_real_date:p2.real_date,current_game_date:p2.game_date,current_phase:p2.phase,next_slot_index:8,current_turn_id:p2.slots[7].turn_id,last_committed_turn_id:p2.slots[6].turn_id};const r=runtime([p1,p2],c),next={status:"planned",game_date:"2026-05-04",days_until_next_played_day:1,next_played_date:"2026-05-05",skipped_game_dates:[],protected_dates:["2026-05-05"],reason:"next",plan_revisions:[]};const x=gm.buildCloseTransition({now:{real_date:p2.real_date,time_jst:"22:00"},...r,dayPlan:oldPlan,nextDayPlan:next,operationsState:active(),recordedAt:"2026-12-19T22:00:00+09:00"});assert.equal(x.worldState.current_game_date,"2026-05-04");assert.equal(x.rotationSchedule.schedule_by_real_date["2026-12-20"].phase,"morning_to_school_end");assert.equal(x.rotationSchedule.schedule_by_real_date["2026-12-21"].phase,"after_school_to_sleep");assert.equal(x.timeProgression.progression_history[0].event,"game_day_closed");assert.equal(x.operationsState.completed_checkpoints[0].id,"game_day_close:2026-05-03");});
 test("close refuses to overwrite schedules already present in the future",()=>{const p1=schedule("2026-12-18","2026-05-03","morning_to_school_end","committed"),p2=schedule("2026-12-19","2026-05-03","after_school_to_sleep","committed"),future=schedule("2026-12-20","2026-05-04","morning_to_school_end");const c={current_real_date:p2.real_date,current_game_date:p2.game_date,current_phase:p2.phase,next_slot_index:8,current_turn_id:p2.slots[7].turn_id};const r=runtime([p1,p2,future],c),next={status:"planned",game_date:"2026-05-04",days_until_next_played_day:1,next_played_date:"2026-05-05",skipped_game_dates:[],protected_dates:[],reason:"next",plan_revisions:[]};assert.throws(()=>gm.buildCloseTransition({now:{real_date:p2.real_date,time_jst:"22:00"},...r,dayPlan:oldPlan,nextDayPlan:next,operationsState:active(),recordedAt:"2026-12-19T22:00:00+09:00"}),/already exists/);});
+
+test("runtime validation blocks a cursor that points at an already terminal slot",()=>{
+ const s=schedule("2026-12-20","2026-05-04","morning_to_school_end",i=>i===0?"committed":"pending");
+ const c={current_real_date:s.real_date,current_game_date:s.game_date,current_phase:s.phase,next_slot_index:0,current_turn_id:s.slots[0].turn_id};
+ const r=runtime([s],c);
+ assert.ok(gm.runtimeErrors(r).some(x=>x.includes("cursor slot must be pending")));
+});
+test("runtime validation blocks gaps before the cursor and terminal slots after it",()=>{
+ const gap=schedule("2026-12-20","2026-05-04","morning_to_school_end",i=>i===0?"committed":i===1?"pending":"pending");
+ const c={current_real_date:gap.real_date,current_game_date:gap.game_date,current_phase:gap.phase,next_slot_index:2,current_turn_id:gap.slots[2].turn_id};
+ assert.ok(gm.runtimeErrors(runtime([gap],c)).some(x=>x.includes("slots before cursor must be terminal")));
+ const future=schedule("2026-12-20","2026-05-04","morning_to_school_end",i=>i===0?"pending":i===1?"committed":"pending");
+ const c2={...c,next_slot_index:0,current_turn_id:future.slots[0].turn_id};
+ assert.ok(gm.runtimeErrors(runtime([future],c2)).some(x=>x.includes("slots after cursor must remain pending")));
+});
+test("phase-2 close sentinel requires the preceding phase-1 schedule to be terminal",()=>{
+ const p1=schedule("2026-12-20","2026-05-04","morning_to_school_end",i=>i===7?"pending":"committed");
+ const p2=schedule("2026-12-21","2026-05-04","after_school_to_sleep","committed");
+ const c={current_real_date:p2.real_date,current_game_date:p2.game_date,current_phase:p2.phase,next_slot_index:8,current_turn_id:p2.slots[7].turn_id};
+ assert.ok(gm.runtimeErrors(runtime([p1,p2],c)).some(x=>x.includes("phase-2 predecessor handoff invalid")));
+});

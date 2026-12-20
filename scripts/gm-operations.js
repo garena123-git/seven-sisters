@@ -118,35 +118,53 @@ function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, ti
   if (rm.legacy_closed_turn_id !== "2026-12-17:slot-08" || tm.legacy_closed_turn_id !== "2026-12-17:slot-08") errors.push("legacy_closed_turn_idが不一致または想定値と異なります。");
   if (rm.status !== tm.status || rm.pending_legacy_turn_id !== tm.pending_legacy_turn_id || rm.legacy_closed_turn_id !== tm.legacy_closed_turn_id) errors.push("rotation_scheduleとtime_progressionのmigration情報が不一致です。");
   if (rotationSchedule.time_system_version !== timeProgression.time_system_version) errors.push("rotation_scheduleとtime_progressionのtime_system_versionが不一致です。");
-  const currentSchedule = rotationSchedule.schedule_by_real_date && rotationSchedule.schedule_by_real_date[worldState.current_real_date];
+  const schedules = rotationSchedule.schedule_by_real_date || {};
+  const currentSchedule = schedules[worldState.current_real_date];
   if (!currentSchedule) errors.push("world_state.current_real_dateに対応するscheduleがありません。");
   else {
+    if (currentSchedule.real_date !== worldState.current_real_date) errors.push("current scheduleのreal_dateがキーと不一致です。");
     if (currentSchedule.game_date !== worldState.current_game_date) errors.push("current scheduleとworld_stateのgame_dateが不一致です。");
     if (currentSchedule.phase !== worldState.current_phase) errors.push("current scheduleとworld_stateのphaseが不一致です。");
-    if (worldState.next_slot_index === 8) {
+    const index = worldState.next_slot_index;
+    if (!Number.isInteger(index) || index < 0 || index > 8) {
+      errors.push("world_state.next_slot_indexが0〜8の範囲外です。");
+    } else if (index === 8) {
       const finalSlot = currentSchedule.slots && currentSchedule.slots[7];
-      if (currentSchedule.phase !== "after_school_to_sleep" || !isTerminalPhase(currentSchedule.slots || []) || !finalSlot || finalSlot.turn_id !== worldState.current_turn_id) errors.push("phase 2終端のGM close待ちcursorが不正です。");
+      if (currentSchedule.phase !== "after_school_to_sleep" || !isTerminalPhase(currentSchedule.slots || []) || !finalSlot || finalSlot.turn_id !== worldState.current_turn_id) {
+        errors.push("phase 2終端のGM close待ちcursorが不正です。");
+      }
     } else {
-      const slot = currentSchedule.slots && currentSchedule.slots[worldState.next_slot_index];
+      const slot = currentSchedule.slots && currentSchedule.slots[index];
       if (!slot) errors.push("current cursorに対応するslotがありません。");
       else {
         if (slot.turn_id !== worldState.current_turn_id) errors.push("current slotとworld_state.current_turn_idが不一致です。");
         if (slot.game_date !== worldState.current_game_date) errors.push("current slotとworld_state.current_game_dateが不一致です。");
+        if (slot.status !== "pending") errors.push("current cursorのslotはpendingである必要があります。");
+      }
+      for (let i = 0; i < index; i++) {
+        if (!currentSchedule.slots || !currentSchedule.slots[i] || !["committed", "skipped"].includes(currentSchedule.slots[i].status)) {
+          errors.push("current cursorより前のslotはすべてterminalである必要があります。");
+          break;
+        }
+      }
+      for (let i = index + 1; i < 8; i++) {
+        if (!currentSchedule.slots || !currentSchedule.slots[i] || currentSchedule.slots[i].status !== "pending") {
+          errors.push("current cursorより後のslotはpendingである必要があります。");
+          break;
+        }
       }
     }
-    // Phase-2 slot-01 is a deliberate handoff state, not a stale/blocked GM phase.
-    if (currentSchedule.phase === "after_school_to_sleep" && worldState.next_slot_index === 0) {
-      if (gmCurrentState.gm_phase !== "awaiting_phase_2_slot_01" || gmCurrentState.status !== "ready") {
-        errors.push("phase 2 slot-01にはgm_phase=awaiting_phase_2_slot_01/status=readyが必要です。");
-      }
+    if (currentSchedule.phase === "after_school_to_sleep") {
       const previousDate = new Date(worldState.current_real_date + "T00:00:00Z");
       previousDate.setUTCDate(previousDate.getUTCDate() - 1);
       const previousKey = previousDate.toISOString().slice(0, 10);
-      const previousSchedule = rotationSchedule.schedule_by_real_date && rotationSchedule.schedule_by_real_date[previousKey];
-      if (!previousSchedule || previousSchedule.phase !== "morning_to_school_end" ||
-          previousSchedule.game_date !== worldState.current_game_date ||
-          !isTerminalPhase(previousSchedule.slots || [])) {
-        errors.push("phase 2 slot-01への前半phase引き継ぎが未完了または不一致です。");
+      const previousSchedule = schedules[previousKey];
+      if (!previousSchedule || previousSchedule.real_date !== previousKey || previousSchedule.phase !== "morning_to_school_end" ||
+          previousSchedule.game_date !== worldState.current_game_date || !isTerminalPhase(previousSchedule.slots || [])) {
+        errors.push("phase 2 slot-01/closeへの前半phase引き継ぎが未完了または不一致です。");
+      }
+      if (index === 0 && (gmCurrentState.gm_phase !== "awaiting_phase_2_slot_01" || gmCurrentState.status !== "ready")) {
+        errors.push("phase 2 slot-01にはgm_phase=awaiting_phase_2_slot_01/status=readyが必要です。");
       }
     }
   }
