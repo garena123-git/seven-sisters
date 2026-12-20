@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "assets": [
     {
       "asset_id": "still-2026-04-26-sunlit-lavender-tea",
@@ -17,6 +17,23 @@
       "caption": "寮のラウンジで紅茶を囲み、待つ時間について静かに言葉を交わした午後。",
       "image": "assets/stills/2026-04-26_sunlit-lavender-tea.webp",
       "alt": "寮のラウンジで、久遠すみれが小鳥遊ましろに紅茶を差し出している。テーブルには薄紫の付箋が貼られた手帳が開かれている。",
+      "created_by": "ChatGPT"
+    },
+    {
+      "asset_id": "still-2026-05-03-toko-nonoka-courtyard-photo",
+      "game_date": "2026-05-03",
+      "diary_entry_ids": [
+        "diary-student_G-2026-05-03-02",
+        "diary-student_A-2026-05-03-02"
+      ],
+      "character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "title": "16時、中庭で見せた写真",
+      "caption": "午後4時、中庭で透子がカメラの画面を向けると、乃々花が少し身を寄せた。木漏れ日のやわらかさを一緒に確かめた、短い午後。",
+      "image": "assets/stills/2026-05-03_toko-nonoka-courtyard-photo.webp",
+      "alt": "ディープブルーの長い髪の少女がカメラの画面を見せ、桜花ピンクのセミロングの少女が隣から身を寄せて覗き込んでいる。二人は白いシャツにえんじ色のリボン、紺系のチェック柄スカートを合わせた制服姿で、中庭の木漏れ日の下にいる。",
       "created_by": "ChatGPT"
     },
     {
