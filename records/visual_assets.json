@@ -78,6 +78,13 @@
     "gallery_filters": [
       "game_date",
       "character_id"
-    ]
+    ],
+    "image_export_standard": {
+      "width_px": 1280,
+      "format": "webp",
+      "quality": 84,
+      "source": "original_high_resolution",
+      "max_dimension_px": 1536
+    }
   }
 }
