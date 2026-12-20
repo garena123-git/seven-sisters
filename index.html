@@ -284,6 +284,24 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{
   .pagination button{padding:8px 10px;min-height:36px}
   .pagination .page-status{min-width:94px;font-size:9px}
 }
+
+/* Tap-to-open image viewer */
+.visual-open{display:block;position:relative;width:100%;padding:0;border:0;background:transparent;text-align:inherit;cursor:zoom-in;color:inherit}
+.visual-open img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain}
+.visual-open-hint{position:absolute;right:10px;bottom:10px;padding:6px 10px;border-radius:999px;background:#302633c9;color:#fff;font-size:10px;letter-spacing:.03em;opacity:.88;pointer-events:none}
+.visual-open:focus-visible,.image-open:focus-visible{outline:3px solid #b96f86;outline-offset:3px;border-radius:14px}
+.image-viewer[hidden]{display:none!important}
+.image-viewer{position:fixed;inset:0;z-index:9999;background:rgba(22,18,26,.97);color:#fff;overscroll-behavior:contain}
+.image-viewer-toolbar{position:absolute;z-index:2;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.image-viewer-toolbar button{min-width:42px;min-height:42px;padding:8px 12px;border:1px solid #ffffff35;border-radius:999px;background:#ffffff18;color:#fff;font:600 13px system-ui,sans-serif;backdrop-filter:blur(12px);cursor:pointer}
+.image-viewer-toolbar button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.image-viewer-zoom{min-width:58px;text-align:center;color:#fff;font-size:11px;font-variant-numeric:tabular-nums}
+.image-viewer-stage{position:absolute;inset:64px 0 42px;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:grab}
+.image-viewer-stage.is-dragging{cursor:grabbing}
+.image-viewer-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;transform-origin:center center;will-change:transform}
+.image-viewer-caption{position:absolute;left:14px;right:14px;bottom:max(10px,env(safe-area-inset-bottom));margin:0;text-align:center;color:#ffffffc9;font-size:11px;line-height:1.5;pointer-events:none}
+@media(max-width:600px){.image-viewer-toolbar{left:8px;right:8px;gap:5px}.image-viewer-toolbar button{min-width:38px;min-height:40px;padding:7px 10px;font-size:12px}.image-viewer-stage{inset:60px 0 48px}.visual-open-hint{font-size:9px;padding:5px 8px}}
+
 </style>
 </head>
 <body>
@@ -508,7 +526,12 @@ function characterIdentityMarkup(id,label,sizeClass){
   return '<span class="char-identity char-'+safe(id)+'">'+avatarMarkup(id,name,sizeClass)+'<span class="char-identity-copy"><strong>'+safe(name)+'</strong><small>'+safe(sub)+'</small></span></span>';
 }
 function personName(id,fallback){const person=data.peopleById[id];return person?person.name_ja:(fallback||id||"");}
-function visualMarkupForEntry(entryId){const asset=asArray(data.visualAssets.assets).find(x=>asArray(x.diary_entry_ids).includes(entryId));if(!asset)return "";return '<figure class="reading-visual"><img src="'+safe(asset.image)+'" alt="'+safe(asset.alt||asset.caption||asset.title)+'" loading="lazy" decoding="async"><figcaption>'+safe(asset.caption||asset.title)+'</figcaption></figure>';}
+function visualMarkupForEntry(entryId){
+  const asset=asArray(data.visualAssets.assets).find(x=>asArray(x.diary_entry_ids).includes(entryId));
+  if(!asset)return "";
+  const alt=asset.alt||asset.caption||asset.title||"日記に関連する画像";
+  return '<figure class="reading-visual"><button type="button" class="visual-open" data-viewer-src="'+safe(asset.image)+'" data-viewer-alt="'+safe(alt)+'" aria-label="画像を拡大：'+safe(asset.title||"日記の画像")+'"><img src="'+safe(asset.image)+'" alt="'+safe(alt)+'" loading="lazy" decoding="async"><span class="visual-open-hint">タップして拡大</span></button><figcaption>'+safe(asset.caption||asset.title)+'</figcaption></figure>';
+}
 function diaryRows(){if(data.activeTab==="school")return asArray(data.diaries.school_diaries);if(data.activeTab==="ai")return asArray(data.diaries.ai_update_diaries);return asArray(data.diaries.character_diaries);}
 function detailBlock(label,value){
   if(!value||(Array.isArray(value)&&!value.length))return "";
@@ -693,5 +716,19 @@ document.addEventListener("click",event=>{const button=event.target.closest("[da
 init();
 $("refresh-diary").addEventListener("click",()=>{data.page=0;init()});
 </script>
+
+<div id="image-viewer" class="image-viewer" role="dialog" aria-modal="true" aria-label="画像ビューア" aria-hidden="true" hidden>
+  <div class="image-viewer-toolbar">
+    <button type="button" id="image-viewer-zoom-out" aria-label="縮小">−</button>
+    <span class="image-viewer-zoom" id="image-viewer-zoom" aria-live="polite">100%</span>
+    <button type="button" id="image-viewer-zoom-in" aria-label="拡大">＋</button>
+    <button type="button" id="image-viewer-reset" aria-label="全体表示に戻す">リセット</button>
+    <button type="button" id="image-viewer-close" aria-label="画像ビューアを閉じる">閉じる ×</button>
+  </div>
+  <div id="image-viewer-stage" class="image-viewer-stage"><img id="image-viewer-image" alt="" draggable="false"></div>
+  <p id="image-viewer-caption" class="image-viewer-caption">ピンチで拡大・縮小／ドラッグで移動</p>
+</div>
+
+<script src="assets/js/image-viewer.js" defer></script>
 </body>
 </html>
