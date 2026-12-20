@@ -5,7 +5,8 @@
       "statement": "待つ時間まで予定表に入れなくてもよいと、少し受け入れられるようになってきた",
       "confidence": "provisional",
       "evidence_ids": [
-        "diary-student_D-2026-04-26-01"
+        "diary-student_D-2026-04-26-01",
+        "diary-student_D-2026-05-04-02"
       ],
       "since_game_date": "2026-04-26"
     }
@@ -37,18 +38,20 @@
       "statement": "澪さんと、また紅茶を飲みながらゆっくり話す機会を作りたい",
       "evidence_ids": [
         "diary-student_D-2026-05-03-02",
-        "diary-student_D-2026-05-04-01"
+        "diary-student_D-2026-05-04-01",
+        "diary-student_D-2026-05-04-02"
       ],
       "since_game_date": "2026-05-03",
       "related_ids": [
         "INT-2026-05-03-D-B-02",
-        "INT-2026-05-04-D-B-01"
+        "INT-2026-05-04-D-B-01",
+        "INT-2026-05-04-D-B-02"
       ]
     }
   ],
   "schema_version": "1.0",
   "character_id": "student_D",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "last_reviewed_game_date": "2026-05-03"
 }

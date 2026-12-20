@@ -786,7 +786,7 @@
           "time_jst": "08:00",
           "character_id": "student_D",
           "owner_ai": "Muse",
-          "status": "pending"
+          "status": "committed"
         },
         {
           "slot_index": 2,

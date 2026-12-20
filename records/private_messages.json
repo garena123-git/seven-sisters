@@ -305,6 +305,15 @@
       "turn_id": "2026-12-21:slot-01",
       "reply_to_message_id": "msg-2026-05-04-student_G-01",
       "body": "透子ちゃん、連絡ありがとう。16時半ごろ中庭でぜひ見せてほしいな。昨日の写真とはまた違う光が写っていそうで楽しみ。短い時間でも大丈夫だよ。"
+    },
+    {
+      "message_id": "msg-2026-05-04-student_D-02",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-05-04",
+      "turn_id": "2026-12-21:slot-02",
+      "reply_to_message_id": "msg-2026-05-04-student_D-01",
+      "body": "澪さん、今日の紅茶の件、どうぞお気になさらないでください。返事を急かすつもりはありませんでした。もしまた機会があれば、そのときにゆっくりお話しできたら嬉しいです。"
     }
   ],
   "read_receipts": [
