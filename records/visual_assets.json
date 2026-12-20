@@ -85,6 +85,27 @@
       "quality": 84,
       "source": "original_high_resolution",
       "max_dimension_px": 1536
+    },
+    "github_image_upload": {
+      "method": "base64-chunk-transfer-via-chatgpt-files-library",
+      "chunk_chars": 12000,
+      "strip_only": [
+        "CR",
+        "LF"
+      ],
+      "validation": [
+        "base64_character_count",
+        "decoded_byte_count",
+        "sha256",
+        "git_blob_sha"
+      ],
+      "git_write_sequence": [
+        "create_blob",
+        "create_tree",
+        "create_commit",
+        "update_ref_expected_sha"
+      ],
+      "atomic_image_and_manifest_commit": true
     }
   }
 }
