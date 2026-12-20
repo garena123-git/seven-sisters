@@ -8,7 +8,9 @@
         "diary-student_E-2026-04-29-01",
         "diary-student_E-2026-05-03-01",
         "diary-student_E-2026-05-03-02",
-        "INT-2026-05-03-E-A-02"
+        "INT-2026-05-03-E-A-02",
+        "diary-student_E-2026-05-04-01",
+        "INT-2026-05-04-E-C-01"
       ],
       "since_game_date": "2026-04-29"
     }
@@ -40,12 +42,34 @@
         "diary-student_E-2026-05-03-02",
         "INT-2026-05-03-E-A-02"
       ]
+    },
+    {
+      "target_character_id": "student_C",
+      "view": "写真に色がどう残るか、聞いてみたい人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_E-2026-05-04-01",
+        "INT-2026-05-04-E-C-01"
+      ]
     }
   ],
-  "open_concerns": [],
+  "open_concerns": [
+    {
+      "id": "open-E-01",
+      "statement": "ひよりとスケッチと写真の色を見比べたい",
+      "evidence_ids": [
+        "diary-student_E-2026-05-04-01",
+        "INT-2026-05-04-E-C-01"
+      ],
+      "since_game_date": "2026-05-04",
+      "related_ids": [
+        "INT-2026-05-04-E-C-01"
+      ]
+    }
+  ],
   "schema_version": "1.0",
   "character_id": "student_E",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-19",
+  "updated_at": "2026-12-20",
   "last_reviewed_game_date": "2026-05-03"
 }

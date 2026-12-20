@@ -1138,6 +1138,40 @@
         }
       ],
       "notes": "乃々花の既読・返答・承諾・実施は未確定。乃々花の内面・行動は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-E-C-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-20",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_C"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "小鳥遊ましろが中庭の花壇の花を再びスケッチし、花びらの端の色が写真ではどう残るか気になって、明日（5月5日）の午後、中庭の花壇のそばでスケッチと写真を見比べる誘いを天音ひよりへ送信した（msg-2026-05-04-student_E-01）。",
+        "誘いには短い時間でよいこと、都合が合わなければまた今度でよいことが含まれている。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-03-E-A-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの既読・返答・承諾・実施は未確定。ひよりの内面・行動は確定しない。"
     }
   ],
   "entry_schema": {
