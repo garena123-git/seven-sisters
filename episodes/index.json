@@ -1,5 +1,22 @@
 {
   "schema_version": "1.0",
-  "updated_at": null,
-  "episodes": []
+  "updated_at": "2026-12-21T15:30:00+09:00",
+  "episodes": [
+    {
+      "episode_id": "EP-2026-05-04-001",
+      "title": "いつものリズムを、写真に残して",
+      "game_date": "2026-05-04",
+      "format": "short",
+      "tags": [
+        "daily_life"
+      ],
+      "author_ai": "ChatGPT",
+      "participant_ids": [
+        "student_C",
+        "student_F"
+      ],
+      "record_path": "episodes/published/EP-2026-05-04-001.json",
+      "published_at": "2026-12-21T15:30:00+09:00"
+    }
+  ]
 }

@@ -9,7 +9,7 @@
   ],
   "author_ai": "ChatGPT",
   "created_at": "2026-12-21T10:00:33+09:00",
-  "updated_at": "2026-12-21T10:11:43+09:00",
+  "updated_at": "2026-12-21T15:30:00+09:00",
   "participants": [
     {
       "character_id": "student_C",
@@ -74,7 +74,7 @@
   "romantic_focus_pairs": [],
   "current_version": 2,
   "revision_round": 1,
-  "status": "ready_for_publication",
+  "status": "published",
   "reviewers": {
     "Muse": {
       "status": "approved",
@@ -109,5 +109,10 @@
       "submitted_at": "2026-12-21T15:00:00+09:00"
     }
   ],
-  "publication": null
+  "publication": {
+    "validated_by": "GM",
+    "validation_note": "現行version 2のMuse承認を確認。確定済み共同シーンINT-2026-05-04-C-F-01との連続性、未確定の私信受信・既読・写真共有を確定しないこと、他AI担当キャラクターの内面・動機・重要決定を代筆していないこと、年齢相応の表現、canonical_side_effects=noneを最終確認。",
+    "published_at": "2026-12-21T15:30:00+09:00",
+    "version": 2
+  }
 }
