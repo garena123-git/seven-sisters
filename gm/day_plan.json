@@ -1,17 +1,18 @@
 {
   "schema_version": "1.0",
   "status": "planned",
-  "game_date": "2026-05-04",
+  "game_date": "2026-05-05",
   "days_until_next_played_day": 1,
-  "next_played_date": "2026-05-05",
+  "next_played_date": "2026-05-06",
   "skipped_game_dates": [],
   "protected_dates": [
-    "2026-05-05"
+    "2026-05-06"
   ],
-  "reason": "5月5日はこどもの日で祝日だが、通常授業を置かず休日の寮生活・交流を描けるため連続してプレイ対象日にする。5月4日の撮影約束を含む当日の継続を優先する。",
+  "reason": "5月6日は通常授業日として扱う。5月5日の休日中に予定されているスケッチと写真の見比べの機会を保ち、翌日へ通常の時間進行を続ける。",
   "open_commitment_ids": [
-    "INT-2026-05-03-C-F-02"
+    "INT-2026-05-04-C-E-01",
+    "INT-2026-05-04-E-C-02"
   ],
-  "created_at": "2026-12-19",
+  "created_at": "2026-12-21T19:59:00+09:00",
   "plan_revisions": []
 }

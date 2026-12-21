@@ -98,6 +98,21 @@
         "2026-05-04"
       ],
       "recorded_at": "2026-12-19T19:58:29+09:00"
+    },
+    {
+      "event": "game_day_closed",
+      "real_date": "2026-12-21",
+      "game_date": "2026-05-04",
+      "turn_id": "2026-12-21:slot-08",
+      "status": "completed",
+      "next_game_date": "2026-05-05",
+      "days_until_next_played_day": 1,
+      "skipped_game_dates": [],
+      "reason": "5月5日はこどもの日で通常授業は置かないが、休日の寮生活と合意済みの交流機会を描けるため連続してプレイ対象日にする。",
+      "protected_dates": [
+        "2026-05-05"
+      ],
+      "recorded_at": "2026-12-21T19:59:00+09:00"
     }
   ]
 }
