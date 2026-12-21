@@ -81,7 +81,7 @@ test("phase-2 slot-01 blocks a missing handoff marker or incomplete phase-1 pred
   const rotationSchedule = rotation([first,second]);
   rotationSchedule.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
   rotationSchedule.time_system_version = "2.0-half-day";
-  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"}};
+  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"},progression_history:[]};
   const missingMarker = validateRuntimeState({worldState:ws,gmCurrentState:{...ws,gm_phase:"slot_sequence_in_progress",status:"ready"},rotationSchedule,timeProgression});
   assert.ok(missingMarker.some(x=>x.includes("awaiting_phase_2_slot_01")));
   const completePrevious = {...first,slots:first.slots.map((x,i)=>({...x,status:i===7?"committed":x.status}))};
@@ -142,7 +142,7 @@ test("game-day close requires both phases and a valid close-wait sentinel", () =
   assert.equal(result.recommended_action,"game_day_close");
   const badSentinel = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:cursor,gmCurrentState:gmState(cursor,"slot_sequence_in_progress","ready"),rotationSchedule:rotation([first,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
   assert.equal(badSentinel.recommended_action,"state_reconciliation_required");
-  const incomplete = schedule("2026-12-18","2026-05-03","morning_to_school_end",i=>i===0?"pending":"committed");
+  const incomplete = schedule("2026-12-18","2026-05-03","morning_to_school_end","pending");
   const firstSlotCursor = world("2026-12-18","morning_to_school_end");
   const blocked = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:firstSlotCursor,gmCurrentState:gmState(firstSlotCursor),rotationSchedule:rotation([incomplete,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
   assert.equal(blocked.recommended_action,"skip_sweep_required");
