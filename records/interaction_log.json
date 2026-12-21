@@ -1317,6 +1317,42 @@
         }
       ],
       "notes": "澪の既読・返答・承諾・不参加の理由は未確定。澪の内面・行動は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-G-A-02",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-21T12:01:35+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_G",
+      "participant_character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "interaction_type": "follow_up",
+      "location": "中庭／channel: private_message",
+      "time_window": "evening",
+      "confirmed_facts": [
+        "水瀬透子は桜庭乃々花からの16時半ごろ中庭での写真共有の承諾返信（msg-2026-05-04-student_A-G-01）を本人として読み、既読を記録した。",
+        "透子は約束の時刻に中庭で乃々花と対面し、朝の光を撮った写真を見せた（共有事実はINT-2026-05-04-A-G-02）。乃々花は窓枠の影と青みのある光について感想を述べた。",
+        "透子は帰宅後、乃々花へお礼と、今度は乃々花が見つけた光も見てみたい旨のメッセージを送信した（msg-2026-05-04-student_G-02）。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-G-A-01",
+        "INT-2026-05-04-A-G-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "乃々花の既読・返答・承諾・具体的な次回約束は未確定。乃々花の内面・感情・動機は確定しない。"
     }
   ],
   "entry_schema": {

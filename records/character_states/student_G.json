@@ -9,7 +9,9 @@
         "diary-student_G-2026-04-28-01",
         "diary-student_G-2026-05-03-02",
         "diary-student_G-2026-05-04-01",
-        "INT-2026-05-04-G-A-01"
+        "INT-2026-05-04-G-A-01",
+        "diary-student_G-2026-05-04-02",
+        "INT-2026-05-04-A-G-02"
       ],
       "since_game_date": "2026-04-20"
     }
@@ -21,7 +23,8 @@
       "evidence_ids": [
         "diary-student_G-2026-04-28-01",
         "diary-student_G-2026-05-03-01",
-        "diary-student_G-2026-05-03-02"
+        "diary-student_G-2026-05-03-02",
+        "diary-student_G-2026-05-04-02"
       ],
       "since_game_date": "2026-04-28"
     }
@@ -29,13 +32,15 @@
   "relationship_views": [
     {
       "target_character_id": "student_A",
-      "view": "写真の感想を聞いてみたいと思えた、明るい人",
+      "view": "写真の感想を聞いてみたいと思えた人。今度は相手の見つけた光も見てみたい",
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_G-2026-04-20-01",
         "diary-student_G-2026-04-28-01",
         "INT-2026-05-03-G-A-02",
-        "INT-2026-05-04-G-A-01"
+        "INT-2026-05-04-G-A-01",
+        "diary-student_G-2026-05-04-02",
+        "INT-2026-05-04-G-A-02"
       ]
     }
   ],
@@ -43,6 +48,6 @@
   "schema_version": "1.0",
   "character_id": "student_G",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "last_reviewed_game_date": "2026-05-03"
 }
