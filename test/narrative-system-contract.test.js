@@ -13,8 +13,13 @@ test("initial narrative quality state and empty intervention queue pass their va
   assert.deepEqual(q.validateQualityState(state), []); assert.deepEqual(q.validateInterventionQueue(queue), []);
   assert.deepEqual(state.assessments, []); assert.equal(state.active_parameters.shared_opportunity_level, 1);
 });
-test("published episode index begins empty and is valid", () => {
-  const index = JSON.parse(read("episodes/index.json")); assert.deepEqual(e.validateEpisodeIndex(index), []); assert.equal(index.episodes.length, 0);
+test("published episode index references valid published records", () => {
+  const index = JSON.parse(read("episodes/index.json")); assert.deepEqual(e.validateEpisodeIndex(index), []); assert.ok(index.episodes.length >= 1);
+  for (const item of index.episodes) {
+    const episode = JSON.parse(read(item.record_path));
+    assert.equal(episode.status, "published"); assert.equal(episode.episode_id, item.episode_id);
+    assert.deepEqual(e.validateEpisodeState(episode), []);
+  }
 });
 test("Episode Theater page reads the published index and records only", () => {
   const page = read("episodes.html"); assert.match(page, /episodes\/index\.json/); assert.match(page, /item\.record_path/); assert.match(page, /公開されたエピソードはまだありません/);
