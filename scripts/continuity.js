@@ -45,7 +45,7 @@ function validateInteractionLog(log, options = {}) {
     if (!TIME_WINDOWS.has(entry.time_window)) errors.push(label + ".time_window is invalid.");
     if (!EVENT_STATUSES.has(entry.status)) errors.push(label + ".status is invalid.");
     if (typeof entry.location !== "string" || !entry.location.trim()) errors.push(label + ".location is required.");
-    if (typeof entry.pending_response !== "boolean") errors.push(label + ".pending_response must be boolean.");
+    if (entry.pending_response !== undefined && typeof entry.pending_response !== "boolean") errors.push(label + ".pending_response must be boolean when supplied.");
     if (!Array.isArray(entry.confirmed_facts) || entry.confirmed_facts.some(x => typeof x !== "string" || !x.trim())) errors.push(label + ".confirmed_facts must be an array of non-empty strings.");
     if (!Array.isArray(entry.related_event_ids)) errors.push(label + ".related_event_ids must be an array.");
     else if (new Set(entry.related_event_ids).size !== entry.related_event_ids.length) errors.push(label + ".related_event_ids must be unique.");

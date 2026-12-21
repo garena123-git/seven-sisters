@@ -106,6 +106,7 @@ GMは、交流のきっかけを継続的に用意する。授業、委員会、
 - 予定日と時間帯の合意があれば、具体時刻が未確定でも約束はacceptedとしてよい。時刻の確定状態は `time_confirmation` で別に管理する。
 - 日時・場所・状態の後続変更は、新しい交流entryに `commitment_update` を追加して記録する。初回entryや過去のupdateを編集・削除しない。
 - `records/interaction_log.json.entries` の並び順を追記順として扱い、初回commitmentの後に現れるupdateを順に適用して現在状態を再構築する。
+- `pending_response` は新規entryでは必須のbooleanとする。既存履歴のentryに限り、フィールドがない場合は履歴互換として受け入れる。フィールドが存在する場合は必ずbooleanでなければならない。
 - `gm/day_plan.json.open_commitment_ids` は、現在のgame_dateからnext_played_dateまでに予定された有効なaccepted commitmentのみを参照する。保留中の誘い・時刻提案のevent_idは含めない。
 - `records/story_threads.json` は長期テーマ・伏線・未解決の物語上の問いを扱い、約束の状態を重複管理しない。
 - 受け手が断る、返答しない、保留することも自然な結果であり、GMや送信者AIが承諾を代行してはならない。

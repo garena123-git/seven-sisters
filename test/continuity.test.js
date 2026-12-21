@@ -163,3 +163,13 @@ test("duplicate commitment IDs and malformed dates are rejected", () => {
   assert.ok(errors.some(x => x.includes("Duplicate commitment_id")));
   assert.ok(errors.some(x => x.includes("must be a real YYYY-MM-DD date")));
 });
+
+test("legacy interaction event without pending_response remains readable", () => {
+  const legacy = acceptedEntry({ pending_response: undefined });
+  assert.deepEqual(validateInteractionLog(log([legacy])).errors, []);
+});
+
+test("pending_response is boolean whenever supplied", () => {
+  const entry = acceptedEntry({ pending_response: "false" });
+  assert.ok(validateInteractionLog(log([entry])).errors.some(x => x.includes("pending_response must be boolean")));
+});
