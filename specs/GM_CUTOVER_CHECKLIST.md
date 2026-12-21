@@ -4,7 +4,7 @@
 
 ## 1. Shadow観測の合格条件
 
-最低1つのgame_dateを、phase 1開始からphase 2終端まで丸ごと観測する。シャドータスクの起動ログだけでなく、毎回のmainの状態とChatGPT Slotsが実際に確定した結果を照合する。
+最低1つのgame_dateを、phase 1開始からphase 2終端まで丸ごと観測する。シャドータスクの起動ログだけでなく、毎回のmainの状態とChatGPT Slotsが実際に確定した結果を照合する。各実行の証跡はGM Operations taskの実行レポート履歴に残し、`docs/GM_SHADOW_AUDIT_TEMPLATE.md` の項目を満たす。shadow中はoperations_stateやゲーム状態JSONへcheckpoint証跡を書き込まない。
 
 - phase1_preflight：当日slot-01開始前のcursor、schedule、day_plan、migrationが一致。
 - midpoint_review：phase 1の8 slotがすべてterminal。game_dateは変わっていない。
@@ -13,6 +13,8 @@
 - expired pendingが発生した場合、期限切れの判定とskip順がSKIP_RULESに一致し、terminal済みslotを重複処理しない。
 - 説明できないcursor、real_date、game_date、phase、migration、day_planの不一致が0件。
 - ChatGPT Slotsの従来のGM判断とshadowの判定に差がある場合、理由を解消し記録する。
+- 4種類のPASSレポートはすべて同じ完全なgame_dateに属し、参照main SHA・実行時刻・cursor・schedule・day_plan・close recordが追跡できる。対象が異なる日付のcheckpointを寄せ集めない。
+- shadow中の `completed_checkpoints` が空であることはread-only設計どおりであり、未完了checkpointと誤判定しない。
 
 shadow開始がphase 1の途中だった場合、そのgame_dateは完全な観測対象に数えない。次のphase 1からphase 2 closeまでを観測する。
 

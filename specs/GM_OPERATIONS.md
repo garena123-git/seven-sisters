@@ -142,3 +142,12 @@ After phase-2 slot-01 is committed or skipped, the slot transition changes `gm_p
 - Episode公開によって個人日記・人格状態・relationship_views・interaction_logを自動更新しない。各記録は既存の所有権と追記専用ルールに従う。
 - GitHub Pagesは episodes/index.json と episodes/published/ のみ配信し、draftsを配信物へ含めない。ただしPublic repositoryのdraft branch/commitはGitHub上で公開される点に注意する。
 \n\n## 現実のJST時計と次回cursorの日付を分離する\n\n`world_state.current_real_date` と `gm/current_state.current_real_date` は「次に実行するslotの日付」を示す。phase 2 slot-08のcloseが20:00前後に完了すると、現実の暦日がまだ同日でも、これらのcursorは翌real_dateへ先行する。したがってcursorの日付を現在の壁時計の日付として扱ってはならない。\n\n- checkpoint実行時の `now` は、Asia/Tokyoの現実のJST日時から独立に取得する。offset付きISO 8601日時を優先し、UTC値を使う場合も必ずJSTへ変換する。\n- `world_state` / `gm/current_state` の `current_real_date` はcursor照合にのみ使い、現実時刻の代用にしない。\n- phase 2 slot-08のclose完了後、同じ夜の22:00監査では、当日のphase 2 schedule、16 slot terminal、`game_day_closed` record、次real_dateのcursor、次day planを照合する。一致すれば `already_applied` / `game_day_close_observed` とし、翌日scheduleのpendingを期限切れ扱いしない。\n- 期限切れpendingは、壁時計より前の日付、または壁時計と同日でslot実行窓の終了時刻を過ぎたものだけ。未来real_dateのpendingは期限切れではない。\n- 正確なJST時計を取得できない、または実行時刻とtask実行窓が整合しない場合は、日付を推測せず `clock_unavailable` / `clock_mismatch` としてfail-closedで停止する。\n- 回帰テスト `shadow treats a next-real-date cursor as future after same-night close` は、close後の翌日cursorを持つ22:00監査が前日phase 2のclose観測として扱われることを保証する。\n
+
+## Shadow観測の証跡とread-only境界
+
+shadow中の独立GM Operationsはread-onlyを維持する。観測結果の証跡は、`gm/operations_state.json` やゲーム状態JSONへcheckpointを書き込む方法ではなく、自動化タスクの実行レポート履歴に残す。shadowでは `completed_checkpoints` が空のままであることは正常であり、証跡不足を理由にshadowのread-only制約を破ってはならない。
+
+各04:00/22:00起動のレポートには、`docs/GM_SHADOW_AUDIT_TEMPLATE.md` の項目を含める。最低限、実行時刻（offset付きJST）、対象checkpoint、参照したmain SHA、実際の壁時計日付、world_state/current_stateのcursor、phase schedule、day plan、期限切れpending候補、close recordとの照合結果、差異、read-only遵守を残す。`current_real_date` は次slotの日付であり壁時計日付の代用ではない。
+
+active cutoverでは、同一の完全なgame_dateについてphase1_preflight、midpoint_review、phase2_preflight、game_day_close_observedの4種類のPASSレポートを実行履歴から取り出し、対象game_dateとmain SHAを対応づけて確認する。対象の異なるcheckpointを寄せ集めて1日分とみなさない。期限切れpendingや不整合が発生した場合は、その説明・解消結果も証跡に含める。切替時に証跡の要約をユーザー確認用の監査報告にまとめる。
+

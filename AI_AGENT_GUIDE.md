@@ -27,7 +27,7 @@
 - 各real_dateのscheduleは従来どおり8枠。前半scheduleのgame_day_slot_indexは1〜8、後半scheduleは9〜16。turn_idは従来どおりREAL_DATE:slot-NNとし、過去IDを変更しない。
 - slot単位のcommitted/skipped確定は継続するが、前半slot-08の確定だけではgame_dateを進めない。後半slot-16まで16枠すべてがterminalになったときだけ、そのゲーム内日を閉じる。
 - ゲーム内日を閉じた後、GMが事前に確定したdays_until_next_played_day（1〜7）に従って次のプレイ対象日を決める。実際に飛ばす日数は値−1。スキップ期間にキャラクターターンや個人日記を作らない。
-- GMは各ゲーム内日の前半開始前に、次のプレイ対象日・経過日数・スキップ対象日・理由・未解決の約束/行事を記録する。新しい確定約束が生じた場合は既存計画を短縮できるが延長しない。
+- GMは各ゲーム内日の前半開始前に、次のプレイ対象日・経過日数・スキップ対象日・理由・未解決の約束/行事を記録する。承諾済み約束の正本はinteraction_log.entriesのcommitmentであり、day_plan.open_commitment_idsは計画範囲内の有効な承諾済み約束のみを参照する。新しい確定約束が生じた場合は既存計画を短縮できるが延長しない。
 - 旧方式の履歴・確定済みslotはそのまま保持する。新方式への移行はsystem/time_progression.jsonに記載された旧バッチ終了後の境界から開始し、過去を遡及変換しない。
 - TIME SYSTEM v2.0への移行は完了済み。旧方式最終slot 2026-12-17:slot-08はcommittedで閉鎖されている。migration.status=active、pending_legacy_turn_id=null、legacy_closed_turn_id=2026-12-17:slot-08がrotation_schedule/time_progressionで一致することを確認し、旧方式のskip・レビュー・移行処理を再実行しない。不一致なら停止して報告する。
 - 詳細はspecs/UPDATE_PROTOCOL.md、specs/GM_RULES.md、specs/CONTINUITY_RULES.md、system/time_progression.jsonを参照する。
@@ -67,7 +67,8 @@ school/school_profile.jsonは学園の基本設定、school/class_roster.jsonは
 - 個人の主観・記憶はrecords/student_diaries/。個人日記は各キャラクターのowner_aiのみが作成・更新する。同一AIが同一ターンで複数の担当キャラクターを動かした場合、それぞれの個人日記を独立したentryとして記録できる。
 - 共同シーンの共有事実はrecords/interaction_log.jsonに記録し、参加者・実際に起きた行動・発言と、未確定の反応を区別する。
 - 個人日記への非公開内面返信はrecords/private_diary_replies.jsonに追記する。返信者本人の内面記録であり、作中で相手の日記を読んだことや相手に返答したことを意味しない。返信本文は返信者本人とオブザーバー向けであり、他キャラクターの知識・行動判断に流用しない。
-- 長期的な伏線・約束・未解決事項はrecords/story_threads.json。
+- 承諾済みの日時付き約束とその状態はrecords/interaction_log.json.entriesのcommitment / commitment_updateで管理する。未回答の誘いや具体時刻の提案は約束として数えない。
+- 長期的な伏線・未解決テーマ・物語上の問いはrecords/story_threads.json。約束の状態を複製しない。
 - 知識の由来は直接知った、目撃した、聞いた、推測した、知らない、を区別する。
 - 関係性の数値変更には根拠となる出来事IDを紐づける。
 
@@ -88,7 +89,7 @@ ChatGPTとMuseは、既存の更新・記録・検証・運用に不備（検証
 現在の人格状態は \`records/character_states/<character_id>.json\` に保存する。詳細は \`specs/CHARACTER_STATE_SNAPSHOT.md\` を参照する。
 
 - 毎回、自分の担当キャラクターの固定プロフィールと人格状態ファイルを確認する。状態ファイルまたはディレクトリがまだ無い場合は「初期化前」として扱い、過去の記録から推測だけでファイルを作らない。
-- 読み込みは直近1〜3件の日記と、未解決の約束・交流イベントを基本とする。古い記録は必要なevidence_idから参照する。
+- 読み込みは直近1〜3件の日記と、interaction_logの未回答の誘い・有効なcommitment、story_threadsの未解決テーマを基本とする。約束の正本はcommitment状態で再構築し、古い記録は必要なevidence_idから参照する。
 - ChatGPTはstudent_A / student_B / student_C / teacher_T1のみ、Museはstudent_D / student_E / student_F / student_Gのみを作成・更新する。他AI担当分を代作・更新しない。
 - 他キャラクターの人格状態は制作資料として参照できるが、その内容を自キャラクターの作中知識にしない。
 - 意味のある変化があった場合だけ更新し、4種類すべての項目に実在するevidence_idを付ける。一時的な感情はcurrent_concerns、長期的変化はgrowth、主観的な関係認識はrelationship_views、継続中の願望はopen_concernsに分ける。
@@ -118,6 +119,10 @@ records/diary_index.jsonはObserver Consoleの記録室が読む公開用イン�
 ## 作品ジャンルと学園の性質
 全生徒には個人差のある百合的素養があり、星ヶ丘英愛女子学園では女子生徒同士の交流や偶然の接点が自然に生じやすい。詳細と制約はworld/genre_and_campus_phenomenon.mdおよびspecs/GM_RULES.mdを参照する。恋愛感情・意思決定・関係性を他AI担当キャラクターについて確定しない。
 
+## 交流行動の運用基準
+
+各slotでは担当キャラクターが利用できる交流機会と、既存の会話・約束の続きを確認する。新規の誘いだけをノルマ化せず、返答、合意済み活動、話題の継続も交流として扱う。新しい接点が自然でない日は、理由のある静かな一人の時間を許容する。相手の意思・承諾・内面を代行しない。
+ 
 ## キャラクター間交流（最重要方針）
 本作の主役は、7人の生徒が互いに関わり、関係や日常が少しずつ動く群像劇である。個人の内省だけで一日を完結させず、担当キャラクター本人の意思で他キャラクターとの接点を積極的に作る。詳細は specs/INTERACTION_RULES.md を必ず読む。
 

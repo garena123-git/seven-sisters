@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS Interaction Log",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "purpose",
+    "entries",
+    "entry_schema",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entry_schema": {
+      "type": "object"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "game_date",
+          "recorded_at",
+          "recorded_by_ai",
+          "initiator_character_id",
+          "participant_character_ids",
+          "interaction_type",
+          "location",
+          "time_window",
+          "confirmed_facts",
+          "status",
+          "related_event_ids",
+          "character_knowledge",
+          "notes"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "game_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "recorded_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recorded_by_ai": {
+            "enum": [
+              "ChatGPT",
+              "Muse",
+              "Grok"
+            ]
+          },
+          "initiator_character_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "participant_character_ids": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "interaction_type": {
+            "enum": [
+              "greeting",
+              "conversation",
+              "invitation",
+              "shared_activity",
+              "consultation",
+              "message",
+              "follow_up",
+              "invitation_response",
+              "in_person_meeting",
+              "other"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "time_window": {
+            "enum": [
+              "morning",
+              "lunch",
+              "afternoon",
+              "after_school",
+              "evening",
+              "unspecified"
+            ]
+          },
+          "confirmed_facts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pending_response": {
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "initiated",
+              "ongoing",
+              "accepted",
+              "completed",
+              "declined",
+              "unanswered"
+            ]
+          },
+          "related_event_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "related_message_ids": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "character_knowledge": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "character_id",
+                "basis"
+              ],
+              "properties": {
+                "character_id": {
+                  "type": "string"
+                },
+                "basis": {
+                  "enum": [
+                    "experienced",
+                    "witnessed",
+                    "heard",
+                    "public",
+                    "unknown"
+                  ]
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "string"
+          },
+          "commitment": {
+            "$ref": "#/$defs/commitment"
+          },
+          "commitment_update": {
+            "$ref": "#/$defs/commitmentUpdate"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "commitment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commitment_id",
+        "status",
+        "scheduled_game_date",
+        "time_window",
+        "time_confirmation",
+        "location",
+        "location_confirmation",
+        "participant_character_ids"
+      ],
+      "properties": {
+        "commitment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "const": "accepted"
+        },
+        "scheduled_game_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "time_window": {
+          "enum": [
+            "morning",
+            "lunch",
+            "afternoon",
+            "after_school",
+            "evening",
+            "unspecified"
+          ]
+        },
+        "time_detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time_confirmation": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "not_required"
+          ]
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_confirmation": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "not_required"
+          ]
+        },
+        "participant_character_ids": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "commitmentUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commitment_id"
+      ],
+      "properties": {
+        "commitment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "scheduled_game_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "time_window": {
+          "enum": [
+            "morning",
+            "lunch",
+            "afternoon",
+            "after_school",
+            "evening",
+            "unspecified"
+          ]
+        },
+        "time_detail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time_confirmation": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "not_required"
+          ]
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location_confirmation": {
+          "enum": [
+            "pending",
+            "confirmed",
+            "not_required"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}
