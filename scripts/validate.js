@@ -3,6 +3,7 @@
 const fs=require("node:fs"),path=require("node:path");
 const {CHARACTERS,DAILY_SCHEDULE,SLOT_WINDOW_MINUTES,getSlotWindow,addDays,validateSchedule}=require("./rotation");
 const {validateCharacterStates}=require("./character-state");
+const {validateInteractionLog,validateDayPlanCommitments}=require("./continuity");
 const {validateOperationsState}=require("./gm-operations");
 const {validateQualityState,validateInterventionQueue,validateEpisodeState,validateEpisodeIndex}=(()=>{const q=require("./narrative-quality"),e=require("./episode-theater");return {...q,...e};})();
 const ROOT=path.resolve(__dirname,".."),errors=[],warnings=[],jsonFiles=[];
@@ -77,6 +78,14 @@ if(dayPlan){
   }catch(e){errors.push("gm/day_plan: "+e.message);}
  }
 }
+const interactionLog=docs.get("records/interaction_log.json");
+if(interactionLog){
+ const interactionValidation=validateInteractionLog(interactionLog,{characterIds:profiles.map(p=>p.character_id)});
+ errors.push(...interactionValidation.errors.map(x=>"interaction log: "+x));
+ if(dayPlan&&dayPlan.status==="planned"&&interactionValidation.errors.length===0){
+  errors.push(...validateDayPlanCommitments(dayPlan,interactionLog).map(x=>"commitment/day plan: "+x));
+ }
+}else check(false,"records/interaction_log.jsonがありません。");
 const gmState=docs.get("gm/current_state.json");
 if(state&&gmState){
  check(gmState.current_real_date===state.current_real_date&&gmState.current_game_date===state.current_game_date,"gm/current_stateとworld_stateの日付が不一致です。");

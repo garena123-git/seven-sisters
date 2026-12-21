@@ -34,6 +34,16 @@ Museは確定済みGM設定を使い、共有設定を独自に確定しない�
 現在のgame_dateの行動を作成する。slotの主担当キャラクターを中心に更新する。同じowner_aiが担当する他キャラクターも、同一slot・同一game_dateの中で必要に応じて同時に行動・発言・共同シーンへ参加させてよい。複数キャラクターが意味のある経験をした場合は個人日記を人物ごとに分けて記録する。他owner_aiのキャラクターは、specs/INTERACTION_RULES.md の Shared Scene Permission に従い、許可された共有シーンで外面的な行動・表情・仕草・発言を描写してよい。具体的な日時・場所を示す誘いなら、既知予定に反しない限り誘い手がその場所にいる様子も描写できるが、受け手の参加・合流・約束成立を意味しない。双方合意済みの約束または自然な偶然の遭遇は相手の次回slotを待たず描写できる。内面・感情・動機・恋愛感情・重大な意思決定・私信操作は担当AIだけが確定する。
 
 ## 6. Record and continuity check
+
+### 約束状態とday planの処理
+- `records/interaction_log.json.entries`を交流・約束状態の正本として読む。status=acceptedのentryには`commitment`が必要で、commitment_idは承諾entryのevent_idと一致させる。
+- 誘い・返答待ち・時刻提案だけではcommitmentを作らない。具体時刻が未確定でも日付と時間帯の合意がある場合はaccepted commitmentを記録し、time_confirmation=pendingにする。
+- 具体時刻・場所・日程の確定や変更、実施完了、取消は、新規interaction entryのcommitment_updateで元commitment_idを参照して追記する。既存entryを編集しない。
+- gm/day_plan.jsonのopen_commitment_idsには、game_dateからnext_played_dateまでの有効なaccepted commitmentだけを入れる。pendingの誘いや未回答の時刻提案を入れない。
+- day_planのskipped_game_datesにaccepted commitmentの日付が含まれる場合は検証失敗として停止する。保護日または計画短縮で解消する。
+- story_threads.jsonは長期的な物語テーマ・伏線・未解決の問いを扱い、約束の正本を複製しない。
+
+
 学校日誌、個人日記、関係性、story threads、更新履歴を必要に応じて更新する。時系列、居場所、知識境界、施設利用、イベント整合性を確認する。個人日記は担当AIのみが作成・更新する。
 
 ## 6c. Character state snapshots

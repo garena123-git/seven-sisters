@@ -1248,7 +1248,20 @@
           "basis": "experienced"
         }
       ],
-      "notes": "5月5日午後・中庭の花壇そばでの活動への参加意思を確認。具体的な時刻は今後調整可能。"
+      "notes": "5月5日午後・中庭の花壇そばでの活動への参加意思を確認。具体的な時刻は今後調整可能。",
+      "commitment": {
+        "commitment_id": "INT-2026-05-04-C-E-01",
+        "status": "accepted",
+        "scheduled_game_date": "2026-05-05",
+        "time_window": "afternoon",
+        "time_confirmation": "pending",
+        "location": "中庭の花壇そば",
+        "location_confirmation": "confirmed",
+        "participant_character_ids": [
+          "student_C",
+          "student_E"
+        ]
+      }
     },
     {
       "event_id": "INT-2026-05-04-F-C-01",
@@ -1442,7 +1455,7 @@
       "実際に行われた発言・行動・観察事実のみ"
     ],
     "pending_response": true,
-    "status": "initiated | ongoing | completed | declined | unanswered",
+    "status": "initiated | ongoing | accepted | completed | declined | unanswered",
     "related_event_ids": [
       "関連する既存イベントID"
     ],
@@ -1450,7 +1463,31 @@
       "character_id": "本人が知っている根拠を個別に記載",
       "basis": "experienced | witnessed | heard | public | unknown"
     },
-    "notes": "担当AI間の連続性に必要な最小限のメモ"
+    "notes": "担当AI間の連続性に必要な最小限のメモ",
+    "commitment": {
+      "commitment_id": "承諾済み約束を識別するID（承諾イベントのevent_idと同一）",
+      "status": "accepted | completed | cancelled",
+      "scheduled_game_date": "合意したゲーム内日付",
+      "time_window": "morning | lunch | afternoon | after_school | evening | unspecified",
+      "time_detail": "具体時刻。確定していない場合は省略",
+      "time_confirmation": "pending | confirmed | not_required",
+      "location": "合意した場所、またはnull",
+      "location_confirmation": "pending | confirmed | not_required",
+      "participant_character_ids": [
+        "当事者のcharacter_id"
+      ]
+    },
+    "commitment_update": {
+      "commitment_id": "更新対象となる既存commitment_id",
+      "status": "accepted | completed | cancelled（変更する場合）",
+      "scheduled_game_date": "日程変更後の日付（変更する場合）",
+      "time_window": "時間帯変更後の値（変更する場合）",
+      "time_detail": "確定した具体時刻（変更する場合）",
+      "time_confirmation": "pending | confirmed | not_required（変更する場合）",
+      "location": "場所変更後の値（変更する場合）",
+      "location_confirmation": "pending | confirmed | not_required（変更する場合）",
+      "reason": "更新理由"
+    }
   },
   "rules": [
     "entriesはappend-only。既存レコードの削除・上書きをしない。訂正や応答は同じevent_idを参照する新規レコードとして追記する。",
@@ -1461,7 +1498,11 @@
     "個人日記の内容と矛盾する記録を作らない。対面交流の具体的な描写は本人の日記にも自然に反映する。",
     "恋愛感情、告白、交際、拒絶、和解、接触への同意など重大な意思決定を台帳だけで確定しない。",
     "背景生徒の名前・性格・行動を新設して交流相手にしない。既存プロフィールのある主要キャラクターを優先する。",
-    "教師と生徒の交流は教育者としての境界を守り、恋愛関係として扱わない。"
+    "教師と生徒の交流は教育者としての境界を守り、恋愛関係として扱わない。",
+    "acceptedは提案への返答であり、承諾済みの予定を伴う場合はcommitment構造を必須とする。未回答の誘い・具体時刻の提案はcommitmentに含めない。",
+    "commitmentはinteraction_log.entries内の承諾イベントに一度だけ記録し、commitment_idは当該event_idと一致させる。日程・時刻・場所・状態の変更は後続entryのcommitment_updateとして追記する。",
+    "GM day_plan.open_commitment_idsは、day_plan.game_dateからnext_played_dateまでの範囲にあるstatus=acceptedのcommitment_idだけを列挙する。誘い・返答待ち・時刻提案のみのevent_idは含めない。",
+    "story_threadsは長期的な物語上の問い・伏線・未解決テーマを扱う。承諾済みの日時付き約束やその状態の正本を複製しない。"
   ],
   "events": [
     {

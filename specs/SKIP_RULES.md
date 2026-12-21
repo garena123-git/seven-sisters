@@ -32,7 +32,7 @@ The skip record must include:
 - status: skipped
 - reason_code: ai_execution_unavailable (unless a more precise non-sensitive operational reason is known)
 - recorded_at and finalized_by
-- narrative_note: "担当キャラクターはその日は静かに休養・自由時間を過ごした。特段の出来事は確定しない。"
+- operational_note: "このslotでは担当キャラクターの行動・内面・出来事を確定していない。休養・自由時間などを作中事実として確定しない。"
 
 ## Narrative and authorship boundaries
 - A skipped slot creates no character dialogue, thoughts, decisions, relationship changes, private messages, or personal diary entry.
@@ -70,3 +70,8 @@ The skip record must include:
 Active運用のGM skipも1回につき最古の期限切れpending slotを1件だけ確定し、schedule、update_history、world_state、gm/current_stateを同一commitに含める。commit後は最新mainを再取得して残りを再判定する。
 
 phase 1 slot-08がskipでterminalになったときは次real_dateのphase 2 slot-01へ進め、game_dateを維持する。phase 2 slot-08がskipでterminalになったときはgame_dateを進めず、同一phase 2 schedule上のnext_slot_index=8 / current_turn_id=slot-08 / gm_phase=awaiting_game_day_close / status=awaiting_gm_closeを保持する。これはclose-wait sentinelであり、GM Operationsだけが16 slot reviewと次game_dateへのcloseを実行できる。詳しくは `specs/GM_OPERATIONS.md`。
+
+
+## Skip note compatibility
+
+新規skip recordでは `operational_note` を使用し、slotが物語上の出来事を確定していないことだけを示す。旧記録の `narrative_note` は履歴互換のため変更・削除しないが、今後のキャラクター知識・日記・共有事実の根拠に流用してはならない。
