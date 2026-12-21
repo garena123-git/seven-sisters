@@ -14,7 +14,7 @@
 各軸を1〜5で独立評価する。1は反復・不足が明瞭、3は安定している、5は特に印象的であることを表す。重み付き合計は全体傾向の参考値にすぎず、単一スコアを目標化しない。各軸の個別評価・根拠・定性的所見を優先する。
 
 ## Observation windows
-- 直近3・7・14件の「実際にプレイされたgame_date」を見る。カレンダー上の空白日・スキップ日はサンプルに数えない。 `derivePlayedGameDates()`は `time_progression.progression_history` の `game_day_closed` recordと `update_history` の2日×8枠 terminal turnを突合し、完了したゲーム日だけを返す。`buildQualitySnapshot()`には必ずこの戻り値を `playedGameDates` として渡す。未指定時は評価を一件も採用しない。
+- 直近3・7・14件の「実際にプレイされたgame_date」を見る。 - 各窓は最後の3/7/14件の完了済みgame_dateそのものに固定する。どれか1日でも評価が欠ける・confidence不足ならinsufficient_dataとし、さらに古い評価で穴埋めしない。カレンダー上の空白日・スキップ日はサンプルに数えない。 `derivePlayedGameDates()`は `time_progression.progression_history` の `game_day_closed` recordと `update_history` の2日×8枠 terminal turnを突合し、完了したゲーム日だけを返す。`buildQualitySnapshot()`には必ずこの戻り値を `playedGameDates` として渡す。未指定時は評価を一件も採用しない。
 - 3件未満、または3件の評価根拠の信頼度がlowの場合、介入候補を自動生成しない。
 - まず3ゲーム日を短期監視の基準にする。7・14ゲーム日は長期傾向・一時的な揺れの判別に使う。
 - 1日単位の静かな日を不足とはみなさない。偶然や会話の量を機械的に増やさない。
