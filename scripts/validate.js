@@ -80,18 +80,36 @@ if(dayPlan){
 const gmState=docs.get("gm/current_state.json");
 if(state&&gmState){
  check(gmState.current_real_date===state.current_real_date&&gmState.current_game_date===state.current_game_date,"gm/current_stateとworld_stateの日付が不一致です。");
+ check(gmState.current_phase===state.current_phase,"gm/current_stateとworld_stateのcurrent_phaseが不一致です。");
  check(gmState.next_slot_index===state.next_slot_index,"gm/current_stateとworld_stateのnext_slot_indexが不一致です。");
  check(gmState.current_turn_id===state.current_turn_id,"gm/current_stateとworld_stateのcurrent_turn_idが不一致です。");
+ check(gmState.last_committed_turn_id===state.last_committed_turn_id,"gm/current_stateとworld_stateのlast_committed_turn_idが不一致です。");
 }
 const gmOperationsState=docs.get("gm/operations_state.json");
 if(gmOperationsState)errors.push(...validateOperationsState(gmOperationsState));
 else check(false,"gm/operations_state.jsonがありません。");
 if(state&&rotation){
  const current=rotation.schedule_by_real_date&&rotation.schedule_by_real_date[state.current_real_date];
+ check(Number.isInteger(state.next_slot_index)&&state.next_slot_index>=0&&state.next_slot_index<=8,"world_state.next_slot_indexは0〜8である必要があります。");
  if(current){
   check(current.phase===state.current_phase,"world_state.current_phaseとrotation_schedule phaseが不一致です。");
-  if(state.next_slot_index===8){const finalSlot=current.slots&&current.slots[7];check(!!finalSlot&&finalSlot.turn_id===gmState.current_turn_id&&finalSlot.turn_id===state.current_turn_id,"close-wait sentinelとGM/world stateが不一致です。");}
-  else{const slot=current.slots&&current.slots[state.next_slot_index];if(slot)check(slot.turn_id===gmState.current_turn_id&&slot.game_date===state.current_game_date,"現在slotとGM/world stateが不一致です。");}
+  if(state.next_slot_index===8){
+   const finalSlot=current.slots&&current.slots[7];
+   check(current.phase==="after_school_to_sleep"&&Array.isArray(current.slots)&&current.slots.length===8&&current.slots.every(x=>["committed","skipped"].includes(x.status)),"close-wait sentinelはphase 2の8枠terminal後だけ許可されます。");
+   check(!!finalSlot&&finalSlot.turn_id===gmState.current_turn_id&&finalSlot.turn_id===state.current_turn_id,"close-wait sentinelとGM/world stateが不一致です。");
+   check(gmState.gm_phase==="awaiting_game_day_close"&&gmState.status==="awaiting_gm_close","close-wait sentinelのGM lifecycle markerが不正です。");
+  }else{
+   const slot=current.slots&&current.slots[state.next_slot_index];
+   check(!!slot&&slot.turn_id===gmState.current_turn_id&&slot.game_date===state.current_game_date,"現在slotとGM/world stateが不一致です。");
+   if(slot)check(slot.status==="pending","現在cursorのslotはpendingである必要があります。");
+   for(let i=0;i<state.next_slot_index;i++)check(["committed","skipped"].includes(current.slots[i]?.status),"current cursorより前のslotはすべてterminalである必要があります。");
+   for(let i=state.next_slot_index+1;i<8;i++)check(current.slots[i]?.status==="pending","current cursorより後のslotはpendingである必要があります。");
+   if(current.phase==="after_school_to_sleep"&&state.next_slot_index===0){
+    const previous=rotation.schedule_by_real_date&&rotation.schedule_by_real_date[addDays(state.current_real_date,-1)];
+    check(!!previous&&previous.phase==="morning_to_school_end"&&previous.game_date===state.current_game_date&&previous.slots.every(x=>["committed","skipped"].includes(x.status)),"phase 2 slot-01には同じgame_dateのterminal phase 1 scheduleが必要です。");
+    check(gmState.gm_phase==="awaiting_phase_2_slot_01"&&gmState.status==="ready","phase 2 slot-01のGM handoff markerが不正です。");
+   }
+  }
  }
 }
 const school=docs.get("school/school_profile.json");check(!!school,"school/school_profile.jsonがありません。");
@@ -166,7 +184,66 @@ const characterStateResult=validateCharacterStates({root:ROOT,profiles,docs});
 errors.push(...characterStateResult.errors);
 warnings.push(...characterStateResult.warnings);
 const history=docs.get("system/update_history.json");
-if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){const ids=[...history.committed_turns,...history.skipped_turns].map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
+if(history){
+ check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");
+ check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");
+ if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){
+  const rows=[...history.committed_turns,...history.skipped_turns],ids=rows.map(t=>t.turn_id);
+  check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");
+  if(rotation&&rotation.schedule_by_real_date){
+   const slots=Object.values(rotation.schedule_by_real_date).flatMap(s=>s.slots||[]);
+   const scheduledById=new Map(slots.map(s=>[s.turn_id,s]));
+   const historyById=new Map(rows.map(x=>[x.turn_id,x]));
+   for(const slot of slots){
+    const record=historyById.get(slot.turn_id);
+    const terminal=slot.status==="committed"||slot.status==="skipped";
+    check(terminal?!!record:!record,"scheduleとupdate_historyのterminal状態が不一致です: "+slot.turn_id);
+    if(record){
+     check(record.status===slot.status,"schedule/update_history statusが不一致です: "+slot.turn_id);
+     for(const key of ["game_date","character_id","owner_ai"])check(record[key]===slot[key],"schedule/update_history "+key+"が不一致です: "+slot.turn_id);
+     if(typeof record.real_date==="string")check(record.real_date===slot.real_date,"schedule/update_history real_dateが不一致です: "+slot.turn_id);
+     else if(slot.real_date>="2026-12-17")check(false,"現行時間モデルのupdate_historyにreal_dateがありません: "+slot.turn_id);
+    }
+   }
+   for(const record of rows)check(scheduledById.has(record.turn_id),"update_historyが存在しないschedule slotを参照しています: "+record.turn_id);
+  }
+ }
+}else check(false,"system/update_history.jsonがありません。");
+if(timeProgression){
+ const progression=Array.isArray(timeProgression.progression_history)?timeProgression.progression_history:[];
+ check(Array.isArray(timeProgression.progression_history),"time_progression.progression_historyは配列である必要があります。");
+ const closes=progression.filter(x=>x&&x.event==="game_day_closed"),closeTurnIds=new Set(),closeGameDates=new Set();
+ for(const record of closes){
+  check(record.status==="completed","game_day_closed recordはcompletedである必要があります: "+record.game_date);
+  check(!closeTurnIds.has(record.turn_id),"game_day_closed turn_idが重複しています: "+record.turn_id);closeTurnIds.add(record.turn_id);
+  check(!closeGameDates.has(record.game_date),"game_day_closed game_dateが重複しています: "+record.game_date);closeGameDates.add(record.game_date);
+  const phase2=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[record.real_date];
+  const final=phase2&&phase2.slots&&phase2.slots[7];
+  check(!!phase2&&phase2.phase==="after_school_to_sleep"&&phase2.game_date===record.game_date&&final&&final.turn_id===record.turn_id&&phase2.slots.every(x=>["committed","skipped"].includes(x.status)),"game_day_closed recordとterminal phase 2 scheduleが一致しません: "+record.game_date);
+  const phase1Date=addDays(record.real_date,-1),nextPhase1Date=addDays(record.real_date,1),nextPhase2Date=addDays(record.real_date,2);
+  const phase1=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[phase1Date];
+  check(!!phase1&&phase1.phase==="morning_to_school_end"&&phase1.game_date===record.game_date&&phase1.slots.every(x=>["committed","skipped"].includes(x.status)),"game_day_closed recordに対応するphase 1 scheduleが不正です: "+record.game_date);
+  const next1=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[nextPhase1Date];
+  const next2=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[nextPhase2Date];
+  check(!!next1&&next1.phase==="morning_to_school_end"&&next1.game_date===record.next_game_date,"game_day_closed recordの次phase 1 scheduleが不正です: "+record.game_date);
+  check(!!next2&&next2.phase==="after_school_to_sleep"&&next2.game_date===record.next_game_date,"game_day_closed recordの次phase 2 scheduleが不正です: "+record.game_date);
+  if(Number.isInteger(record.days_until_next_played_day)&&record.days_until_next_played_day>=1&&record.days_until_next_played_day<=7){
+   check(record.next_game_date===addDays(record.game_date,record.days_until_next_played_day),"game_day_closed next_game_dateが日数と一致しません: "+record.game_date);
+   const expected=Array.from({length:record.days_until_next_played_day-1},(_,i)=>addDays(record.game_date,i+1));
+   check(JSON.stringify(record.skipped_game_dates)===JSON.stringify(expected),"game_day_closed skipped_game_datesが不正です: "+record.game_date);
+   check(!(record.protected_dates||[]).some(d=>expected.includes(d)),"game_day_closedが保護対象日をスキップしています: "+record.game_date);
+  }else check(false,"game_day_closed days_until_next_played_dayが不正です: "+record.game_date);
+ }
+ if(rotation&&rotation.schedule_by_real_date){
+  for(const schedule of Object.values(rotation.schedule_by_real_date)){
+   if(schedule.algorithm_version!=="3.0-half-day"||schedule.phase!=="after_school_to_sleep"||!schedule.slots.every(x=>["committed","skipped"].includes(x.status)))continue;
+   const final=schedule.slots[7],closed=closes.some(x=>x.turn_id===final.turn_id&&x.game_date===schedule.game_date&&x.real_date===schedule.real_date);
+   const activeWait=gmOperationsState&&gmOperationsState.mode==="active"&&state&&gmState&&state.current_real_date===schedule.real_date&&state.current_game_date===schedule.game_date&&state.current_phase==="after_school_to_sleep"&&state.next_slot_index===8&&state.current_turn_id===final.turn_id&&gmState.gm_phase==="awaiting_game_day_close"&&gmState.status==="awaiting_gm_close";
+   check(closed||activeWait,"terminal phase 2にgame_day_closed recordがありません: "+schedule.game_date);
+  }
+ }
+}else check(false,"system/time_progression.jsonがありません。");
+
 
 const qualityState=docs.get("gm/narrative_quality/quality_state.json");
 if(qualityState)errors.push(...validateQualityState(qualityState).map(x=>"narrative quality: "+x));
