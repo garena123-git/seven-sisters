@@ -31,7 +31,9 @@ function schedule(date, gameDate, phase, status = "pending") {
   const chars = ["student_A","student_D","student_B","student_G","student_E","student_C","student_F","teacher_T1"];
   const first = phase === "morning_to_school_end" ? 1 : 9;
   return {
-    real_date: date, game_date: gameDate, phase, algorithm_version: "3.0-half-day",
+    real_date: date, first_game_date: gameDate, last_game_date: gameDate, game_date: gameDate,
+    phase, phase_index: phase === "morning_to_school_end" ? 1 : 2, slots_per_phase: 8,
+    timezone: "Asia/Tokyo", algorithm_version: "3.0-half-day",
     slots: times.map((time, i) => ({
       slot_index: i, game_day_slot_index: first + i,
       turn_id: date + ":slot-" + String(i + 1).padStart(2,"0"),
@@ -40,8 +42,18 @@ function schedule(date, gameDate, phase, status = "pending") {
     }))
   };
 }
-function rotation(entries) { return { schedule_by_real_date: Object.fromEntries(entries.map(e => [e.real_date,e])) }; }
-function world(date, phase, index = 0) { return { current_real_date:date, current_game_date:"2026-05-03", current_phase:phase, next_slot_index:index }; }
+const migration = () => ({status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"});
+function rotation(entries) {
+  return {time_system_version:"2.0-half-day",migration:migration(),schedule_by_real_date:Object.fromEntries(entries.map(e => [e.real_date,e]))};
+}
+function progression(history=[]) { return {time_system_version:"2.0-half-day",migration:migration(),progression_history:history}; }
+function world(date, phase, index = 0, gameDate = "2026-05-03") {
+  return {current_real_date:date,current_game_date:gameDate,current_phase:phase,next_slot_index:index,
+    current_turn_id:date+":slot-"+String(Math.min(index+1,8)).padStart(2,"0")};
+}
+function gmState(cursor, phase="slot_sequence_in_progress", status="ready") {
+  return {...cursor,gm_phase:phase,status};
+}
 
 
 test("phase-2 slot-01 accepts the explicit handoff marker after all phase-1 slots are terminal", () => {
@@ -52,7 +64,7 @@ test("phase-2 slot-01 accepts the explicit handoff marker after all phase-1 slot
   const rotationSchedule = rotation([first,second]);
   rotationSchedule.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
   rotationSchedule.time_system_version = "2.0-half-day";
-  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"}};
+  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"},progression_history:[]};
   const args = {now:{real_date:"2026-12-19",time_jst:"04:00"},worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression,dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()};
   const result = inspectGMOperations(args);
   assert.equal(result.status,"ready");
@@ -100,30 +112,39 @@ test("expired pending slots are listed chronologically, without skipping open wi
 
 test("preflight checkpoint is ready only when cursor and day plan match", () => {
   const s = schedule("2026-12-18","2026-05-03","morning_to_school_end");
-  const args = {now:{real_date:"2026-12-18",time_jst:"04:00"},worldState:world("2026-12-18","morning_to_school_end"),rotationSchedule:rotation([s]),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()};
+  const cursor = world("2026-12-18","morning_to_school_end");
+  const args = {now:{real_date:"2026-12-18",time_jst:"04:00"},worldState:cursor,gmCurrentState:gmState(cursor,"awaiting_phase_1_slot_01"),rotationSchedule:rotation([s]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()};
   const result = inspectGMOperations(args);
   assert.equal(result.status,"ready");
   assert.equal(result.recommended_action,"phase1_preflight");
   assert.equal(result.mutations_permitted,false);
-  assert.equal(inspectGMOperations({...args,worldState:world("2026-12-18","after_school_to_sleep")}).recommended_action,"cursor_reconciliation_required");
+  assert.equal(inspectGMOperations({...args,worldState:world("2026-12-18","after_school_to_sleep")}).recommended_action,"state_reconciliation_required");
 });
 
 test("midpoint review requires all eight phase-1 slots terminal and never advances the date", () => {
   const s = schedule("2026-12-18","2026-05-03","morning_to_school_end","committed");
-  const result = inspectGMOperations({now:{real_date:"2026-12-18",time_jst:"22:00"},worldState:world("2026-12-19","after_school_to_sleep"),rotationSchedule:rotation([s]),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
+  const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","pending");
+  const cursor = world("2026-12-19","after_school_to_sleep");
+  const result = inspectGMOperations({now:{real_date:"2026-12-18",time_jst:"22:00"},worldState:cursor,gmCurrentState:gmState(cursor,"awaiting_phase_2_slot_01"),rotationSchedule:rotation([s,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
   assert.equal(result.recommended_action,"midpoint_review");
   const incomplete = schedule("2026-12-18","2026-05-03","morning_to_school_end",i=>i===7?"pending":"committed");
-  const blocked = inspectGMOperations({now:{real_date:"2026-12-18",time_jst:"22:00"},worldState:world("2026-12-19","after_school_to_sleep"),rotationSchedule:rotation([incomplete]),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
+  const firstSlotCursor = world("2026-12-18","morning_to_school_end",7);
+  const blocked = inspectGMOperations({now:{real_date:"2026-12-18",time_jst:"22:00"},worldState:firstSlotCursor,gmCurrentState:gmState(firstSlotCursor),rotationSchedule:rotation([incomplete,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
   assert.equal(blocked.recommended_action,"skip_sweep_required");
 });
 
-test("game-day close requires both phases and all sixteen slots terminal", () => {
+test("game-day close requires both phases and a valid close-wait sentinel", () => {
   const first = schedule("2026-12-18","2026-05-03","morning_to_school_end","committed");
   const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","committed");
-  const result = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:world("2026-12-20","morning_to_school_end"),rotationSchedule:rotation([first,second]),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
+  const cursor = world("2026-12-19","after_school_to_sleep",8);
+  const gm = gmState(cursor,"awaiting_game_day_close","awaiting_gm_close");
+  const result = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:cursor,gmCurrentState:gm,rotationSchedule:rotation([first,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
   assert.equal(result.recommended_action,"game_day_close");
+  const badSentinel = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:cursor,gmCurrentState:gmState(cursor,"slot_sequence_in_progress","ready"),rotationSchedule:rotation([first,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
+  assert.equal(badSentinel.recommended_action,"state_reconciliation_required");
   const incomplete = schedule("2026-12-18","2026-05-03","morning_to_school_end",i=>i===0?"pending":"committed");
-  const blocked = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:world("2026-12-20","morning_to_school_end"),rotationSchedule:rotation([incomplete,second]),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
+  const firstSlotCursor = world("2026-12-18","morning_to_school_end");
+  const blocked = inspectGMOperations({now:{real_date:"2026-12-19",time_jst:"22:00"},worldState:firstSlotCursor,gmCurrentState:gmState(firstSlotCursor),rotationSchedule:rotation([incomplete,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
   assert.equal(blocked.recommended_action,"skip_sweep_required");
 });
 
@@ -169,9 +190,10 @@ test("shadow detects day close already applied by the legacy ChatGPT slot withou
   };
   const result = inspectGMOperations({
     now:{real_date:"2026-12-19",time_jst:"22:00"},
-    worldState:{...world("2026-12-20","morning_to_school_end"),current_real_date:"2026-12-20",current_game_date:"2026-05-04",current_turn_id:"2026-12-20:slot-01",last_committed_turn_id:finalTurn,next_slot_index:0},
-    rotationSchedule:rotation([first,second]),
-    timeProgression:{progression_history:[close]},
+    worldState:{...world("2026-12-20","morning_to_school_end",0,"2026-05-04"),last_committed_turn_id:finalTurn},
+    gmCurrentState:gmState({...world("2026-12-20","morning_to_school_end",0,"2026-05-04"),last_committed_turn_id:finalTurn},"awaiting_phase_1_slot_01","ready"),
+    rotationSchedule:rotation([first,second,schedule("2026-12-20","2026-05-04","morning_to_school_end")]),
+    timeProgression:progression([close]),
     dayPlan:{status:"planned",game_date:"2026-05-04"},
     operationsState:state()
   });
@@ -185,9 +207,10 @@ test("shadow does not accept a next-day day plan without a matching close record
   const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","committed");
   const result = inspectGMOperations({
     now:{real_date:"2026-12-19",time_jst:"22:00"},
-    worldState:{...world("2026-12-20","morning_to_school_end"),current_real_date:"2026-12-20",current_game_date:"2026-05-04",current_turn_id:"2026-12-20:slot-01",last_committed_turn_id:second.slots[7].turn_id,next_slot_index:0},
-    rotationSchedule:rotation([first,second]),
-    timeProgression:{progression_history:[]},
+    worldState:{...world("2026-12-20","morning_to_school_end",0,"2026-05-04"),last_committed_turn_id:second.slots[7].turn_id},
+    gmCurrentState:gmState({...world("2026-12-20","morning_to_school_end",0,"2026-05-04"),last_committed_turn_id:second.slots[7].turn_id},"awaiting_phase_1_slot_01","ready"),
+    rotationSchedule:rotation([first,second,schedule("2026-12-20","2026-05-04","morning_to_school_end")]),
+    timeProgression:progression([]),
     dayPlan:{status:"planned",game_date:"2026-05-04"},
     operationsState:state()
   });
@@ -202,7 +225,7 @@ test("shadow runtime audit blocks a cursor pointing at a terminal slot",()=>{
   const rotationSchedule=rotation([s]);
   rotationSchedule.migration={status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
   rotationSchedule.time_system_version="2.0-half-day";
-  const timeProgression={time_system_version:"2.0-half-day",migration:{...rotationSchedule.migration}};
+  const timeProgression={time_system_version:"2.0-half-day",migration:{...rotationSchedule.migration},progression_history:[]};
   const errors=validateRuntimeState({worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression});
   assert.ok(errors.some(x=>x.includes("current cursorのslotはpending")));
 });
@@ -262,4 +285,26 @@ test("shadow treats a next-real-date cursor as future after same-night close", (
   assert.equal(result.checkpoint.real_date,"2026-12-21");
   assert.equal(result.checkpoint.game_date,"2026-05-04");
   assert.equal(result.mutations_permitted,false);
+});
+
+
+test("shadow runtime validation fails closed when required state is missing", () => {
+  const errors = validateRuntimeState({worldState:{},gmCurrentState:{},rotationSchedule:{},timeProgression:null});
+  assert.ok(errors.some(x=>x.includes("time_progression")));
+  const result = inspectGMOperations({now:{real_date:"2026-12-18",time_jst:"04:00"},worldState:{},gmCurrentState:{},rotationSchedule:{},timeProgression:null,dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()});
+  assert.equal(result.status,"blocked");
+  assert.equal(result.recommended_action,"state_reconciliation_required");
+  assert.equal(result.mutations_permitted,false);
+});
+
+test("shadow review window ends at 23:00 JST and is not offered afterward", () => {
+  const first = schedule("2026-12-18","2026-05-03","morning_to_school_end","committed");
+  const second = schedule("2026-12-19","2026-05-03","after_school_to_sleep","pending");
+  const cursor = world("2026-12-19","after_school_to_sleep");
+  const args = {worldState:cursor,gmCurrentState:gmState(cursor,"awaiting_phase_2_slot_01","ready"),rotationSchedule:rotation([first,second]),timeProgression:progression(),dayPlan:{status:"planned",game_date:"2026-05-03"},operationsState:state()};
+  const at2259 = inspectGMOperations({...args,now:{real_date:"2026-12-18",time_jst:"22:59"}});
+  assert.equal(at2259.recommended_action,"midpoint_review");
+  const at2300 = inspectGMOperations({...args,now:{real_date:"2026-12-18",time_jst:"23:00"}});
+  assert.equal(at2300.status,"no_action");
+  assert.equal(at2300.recommended_action,"none");
 });

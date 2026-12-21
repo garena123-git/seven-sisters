@@ -107,7 +107,17 @@ function appendCompletedCheckpoint(state, checkpoint, recordedAt) {
 
 function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, timeProgression }) {
   const errors = [];
-  if (!worldState || !gmCurrentState || !rotationSchedule || !timeProgression) return errors;
+  const required = [
+    ["world_state", worldState],
+    ["gm/current_state", gmCurrentState],
+    ["rotation_schedule", rotationSchedule],
+    ["time_progression", timeProgression]
+  ];
+  for (const [label, value] of required) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) errors.push(label + "が欠落または不正です。");
+  }
+  if (errors.length) return errors;
+  if (!Array.isArray(timeProgression.progression_history)) errors.push("time_progression.progression_historyは配列である必要があります。");
   for (const key of ["current_real_date", "current_game_date", "current_phase", "next_slot_index", "current_turn_id"]) {
     if (worldState[key] !== gmCurrentState[key]) errors.push("world_stateとgm/current_stateの" + key + "が不一致です。");
   }
@@ -132,6 +142,9 @@ function validateRuntimeState({ worldState, gmCurrentState, rotationSchedule, ti
       const finalSlot = currentSchedule.slots && currentSchedule.slots[7];
       if (currentSchedule.phase !== "after_school_to_sleep" || !isTerminalPhase(currentSchedule.slots || []) || !finalSlot || finalSlot.turn_id !== worldState.current_turn_id) {
         errors.push("phase 2終端のGM close待ちcursorが不正です。");
+      }
+      if (gmCurrentState.gm_phase !== "awaiting_game_day_close" || gmCurrentState.status !== "awaiting_gm_close") {
+        errors.push("phase 2 close-wait sentinelにはgm_phase=awaiting_game_day_close/status=awaiting_gm_closeが必要です。");
       }
     } else {
       const slot = currentSchedule.slots && currentSchedule.slots[index];
@@ -220,7 +233,7 @@ function inspectGMOperations(args) {
     };
   }
 
-  if (minute >= 1260) {
+  if (minute >= 1260 && minute < 1380) {
     const schedule = rotationSchedule && rotationSchedule.schedule_by_real_date && rotationSchedule.schedule_by_real_date[jst.real_date];
     if (!schedule) return { status: "no_action", mode: MODE, now_jst: jst, recommended_action: "none", mutations_permitted: false, reason: "当日のphase scheduleがありません。" };
     if (!isTerminalPhase(schedule.slots || [])) return { status: "blocked", mode: MODE, now_jst: jst, recommended_action: "await_terminal_slots", mutations_permitted: false, reason: "当日8枠がすべてcommitted/skippedではありません。" };
@@ -258,6 +271,21 @@ function inspectGMOperations(args) {
       };
     }
 
+    if (type === "game_day_close" &&
+        (worldState.current_real_date !== jst.real_date ||
+         worldState.current_game_date !== schedule.game_date ||
+         worldState.current_phase !== "after_school_to_sleep" ||
+         worldState.next_slot_index !== 8 ||
+         worldState.current_turn_id !== schedule.slots[7].turn_id ||
+         gmCurrentState.gm_phase !== "awaiting_game_day_close" ||
+         gmCurrentState.status !== "awaiting_gm_close")) {
+      return {
+        status: "blocked", mode: MODE, now_jst: jst,
+        recommended_action: "close_cursor_reconciliation_required",
+        mutations_permitted: false,
+        reason: "未closeのphase 2は同日slot-08終端のclose-wait sentinelに留まる必要があります。"
+      };
+    }
     if (!dayPlan || dayPlan.game_date !== schedule.game_date || dayPlan.status !== "planned") return {
       status: "blocked", mode: MODE, now_jst: jst, recommended_action: "day_plan_reconciliation_required", mutations_permitted: false,
       reason: "レビュー対象game_dateとday_planが一致しません。"

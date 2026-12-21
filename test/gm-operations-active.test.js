@@ -3,7 +3,7 @@ const test=require("node:test"),assert=require("node:assert/strict");
 const gm=require("../scripts/gm-operations-active");
 const active=()=>({schema_version:"1.0",mode:"active",timezone:"Asia/Tokyo",schedule_jst:{preflight:"04:00",review:"22:00"},guardrails:{may_commit:true,may_write_world_state:true,may_finalize_slots:true,may_advance_game_date:true,may_write_character_records:false},completed_checkpoints:[],cutover_criteria:{minimum_complete_game_days:1,require_phase1_preflight:true,require_phase2_preflight:true,require_midpoint_review:true,require_game_day_close:true,zero_unexplained_cursor_mismatches:true,existing_chatgpt_slots_remain_authoritative_during_shadow:true},shadow_started_real_date:"2026-12-19",note:"tests"});
 function schedule(d,g,p,status){const s=gm.makeSchedule(d,g,p);if(status)s.slots=s.slots.map((x,i)=>({...x,status:typeof status==="function"?status(i):status}));return s;}
-function runtime(list,cursor){const m={status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};return {rotationSchedule:{time_system_version:"2.0-half-day",migration:m,schedule_by_real_date:Object.fromEntries(list.map(s=>[s.real_date,s]))},timeProgression:{time_system_version:"2.0-half-day",migration:m,progression_history:[]},worldState:cursor,gmCurrentState:{...cursor},updateHistory:{committed_turns:[],skipped_turns:[]}};}
+function runtime(list,cursor){const m={status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};const closeWait=cursor.next_slot_index===8;const phase2Start=cursor.current_phase==="after_school_to_sleep"&&cursor.next_slot_index===0;return {rotationSchedule:{time_system_version:"2.0-half-day",migration:m,schedule_by_real_date:Object.fromEntries(list.map(s=>[s.real_date,s]))},timeProgression:{time_system_version:"2.0-half-day",migration:m,progression_history:[]},worldState:cursor,gmCurrentState:{...cursor,gm_phase:closeWait?"awaiting_game_day_close":phase2Start?"awaiting_phase_2_slot_01":"slot_sequence_in_progress",status:closeWait?"awaiting_gm_close":"ready"},updateHistory:{committed_turns:[],skipped_turns:[]}};}
 const oldPlan={status:"planned",game_date:"2026-05-03",days_until_next_played_day:1,next_played_date:"2026-05-04",skipped_game_dates:[],protected_dates:["2026-05-04"],reason:"next",plan_revisions:[]};
 test("active mode guardrails are validated and character records remain forbidden",()=>{assert.deepEqual(gm.validateOperationsState(active()),[]);assert.ok(gm.validateOperationsState({...active(),guardrails:{...active().guardrails,may_write_character_records:true}}).length);});
 
@@ -40,4 +40,15 @@ test("phase-2 close sentinel requires the preceding phase-1 schedule to be termi
  const p2=schedule("2026-12-21","2026-05-04","after_school_to_sleep","committed");
  const c={current_real_date:p2.real_date,current_game_date:p2.game_date,current_phase:p2.phase,next_slot_index:8,current_turn_id:p2.slots[7].turn_id};
  assert.ok(gm.runtimeErrors(runtime([p1,p2],c)).some(x=>x.includes("phase-2 predecessor handoff invalid")));
+});
+
+
+test("phase-2 close sentinel requires the exact GM lifecycle marker",()=>{
+ const p1=schedule("2026-12-20","2026-05-04","morning_to_school_end","committed");
+ const p2=schedule("2026-12-21","2026-05-04","after_school_to_sleep","committed");
+ const c={current_real_date:p2.real_date,current_game_date:p2.game_date,current_phase:p2.phase,next_slot_index:8,current_turn_id:p2.slots[7].turn_id};
+ const r=runtime([p1,p2],c);
+ assert.deepEqual(gm.runtimeErrors(r),[]);
+ r.gmCurrentState.gm_phase="slot_sequence_in_progress";
+ assert.ok(gm.runtimeErrors(r).some(x=>x.includes("close sentinel lifecycle marker invalid")));
 });

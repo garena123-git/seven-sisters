@@ -41,6 +41,7 @@ function runtime(a){
  const e=[],w=a.worldState,g=a.gmCurrentState,r=a.rotationSchedule,t=a.timeProgression;
  if(!w||!g||!r||!t)return ["missing runtime state"];
  ["current_real_date","current_game_date","current_phase","next_slot_index","current_turn_id"].forEach(k=>{if(w[k]!==g[k])e.push("cursor mismatch "+k);});
+ if(!Array.isArray(t.progression_history))e.push("progression_history missing or invalid");
  const x=r.migration||{},y=t.migration||{};
  if(x.status!=="active"||y.status!=="active"||x.pending_legacy_turn_id!==null||y.pending_legacy_turn_id!==null||x.legacy_closed_turn_id!=="2026-12-17:slot-08"||y.legacy_closed_turn_id!=="2026-12-17:slot-08"||x.status!==y.status||x.pending_legacy_turn_id!==y.pending_legacy_turn_id||x.legacy_closed_turn_id!==y.legacy_closed_turn_id)e.push("migration mismatch");
  if(r.time_system_version!=="2.0-half-day"||t.time_system_version!==r.time_system_version)e.push("time system mismatch");
@@ -55,6 +56,7 @@ function runtime(a){
   else if(ix===8){
    const f=s.slots&&s.slots[7];
    if(s.phase!=="after_school_to_sleep"||!term(s.slots)||!f||f.turn_id!==w.current_turn_id)e.push("close sentinel invalid");
+   if(g.gm_phase!=="awaiting_game_day_close"||g.status!=="awaiting_gm_close")e.push("close sentinel lifecycle marker invalid");
   }else{
    const q=s.slots&&s.slots[ix];
    if(!q||q.turn_id!==w.current_turn_id||q.game_date!==w.current_game_date)e.push("cursor slot mismatch");
