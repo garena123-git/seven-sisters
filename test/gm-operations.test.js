@@ -217,3 +217,49 @@ test("shadow runtime audit blocks an unfinished slot before the cursor or a fina
   const errors=validateRuntimeState({worldState:ws,gmCurrentState:gm,rotationSchedule,timeProgression});
   assert.ok(errors.some(x=>x.includes("current cursorより前のslot")));
 });
+
+
+test("shadow treats a next-real-date cursor as future after same-night close", () => {
+  const first = schedule("2026-12-20","2026-05-04","morning_to_school_end","committed");
+  const second = schedule("2026-12-21","2026-05-04","after_school_to_sleep","committed");
+  const next = schedule("2026-12-22","2026-05-05","morning_to_school_end","pending");
+  const finalTurn = second.slots[7].turn_id;
+  const close = {
+    event:"game_day_closed", real_date:"2026-12-21", game_date:"2026-05-04",
+    turn_id:finalTurn, status:"completed", next_game_date:"2026-05-05",
+    days_until_next_played_day:1, skipped_game_dates:[], reason:"翌日をプレイ",
+    protected_dates:["2026-05-05"], recorded_at:"2026-12-21T20:00:00+09:00"
+  };
+  const migration = {
+    status:"active", pending_legacy_turn_id:null,
+    legacy_closed_turn_id:"2026-12-17:slot-08"
+  };
+  const rotationSchedule = rotation([first,second,next]);
+  rotationSchedule.migration = migration;
+  rotationSchedule.time_system_version = "2.0-half-day";
+  const timeProgression = {
+    time_system_version:"2.0-half-day", migration,
+    progression_history:[close]
+  };
+  const cursor = {
+    current_real_date:"2026-12-22", current_game_date:"2026-05-05",
+    current_phase:"morning_to_school_end", next_slot_index:0,
+    current_turn_id:next.slots[0].turn_id,
+    last_committed_turn_id:finalTurn
+  };
+  const gmCurrentState = {
+    ...cursor, gm_phase:"awaiting_phase_1_preflight", status:"ready"
+  };
+  const now = "2026-12-21T12:57:00Z"; // 2026-12-21 21:57 JST
+  assert.deepEqual(getExpiredPendingSlots(rotationSchedule,now),[]);
+  const result = inspectGMOperations({
+    now, worldState:cursor, gmCurrentState, rotationSchedule, timeProgression,
+    dayPlan:{status:"planned",game_date:"2026-05-05"},
+    operationsState:state()
+  });
+  assert.equal(result.status,"already_applied");
+  assert.equal(result.recommended_action,"game_day_close_observed");
+  assert.equal(result.checkpoint.real_date,"2026-12-21");
+  assert.equal(result.checkpoint.game_date,"2026-05-04");
+  assert.equal(result.mutations_permitted,false);
+});
