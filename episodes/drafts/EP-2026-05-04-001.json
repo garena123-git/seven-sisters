@@ -5,12 +5,11 @@
   "game_date": "2026-05-04",
   "format": "short",
   "tags": [
-    "daily_life",
-    "yuri"
+    "daily_life"
   ],
   "author_ai": "ChatGPT",
   "created_at": "2026-12-21T10:00:33+09:00",
-  "updated_at": "2026-12-21T10:07:40+09:00",
+  "updated_at": "2026-12-21T15:00:00+09:00",
   "participants": [
     {
       "character_id": "student_C",
@@ -29,7 +28,7 @@
       "beats": [
         {
           "type": "narration",
-          "text": "みどりの日の午後。練習場所に着いたひよりは、ラリーの邪魔にならないよう、コートの端から少し離れた位置を選んだ。今日は莉子の素振りを撮影する約束の日だ。"
+          "text": "みどりの日の午後。練習場所に着いたひよりは、素振りの邪魔にならないよう、コートの端から少し離れた位置を選んだ。今日は莉子の素振りを撮影する約束の日だ。"
         },
         {
           "type": "dialogue",
@@ -62,7 +61,7 @@
         },
         {
           "type": "narration",
-          "text": "撮影は、莉子の練習の流れを崩さずに終わった。あとで届いたメッセージには、選んだ写真があれば見せてほしいことと、急がなくていいことが短く添えられていた。ひよりは返事を急がず、まずは撮った写真を一枚ずつ自分の手元で整理することにした。"
+          "text": "撮影は、莉子の練習の流れを崩さずに終わった。ひよりは撮った写真を一枚ずつ自分の手元で整理し、足の運びやラケットの軌道がよく見えるカットを確かめていく。"
         }
       ]
     }
@@ -73,16 +72,14 @@
   "canonical_side_effects": "none",
   "content_rating": "general_age_appropriate",
   "romantic_focus_pairs": [],
-  "current_version": 1,
-  "revision_round": 0,
-  "status": "revision_requested",
+  "current_version": 2,
+  "revision_round": 1,
+  "status": "review_pending",
   "reviewers": {
     "Muse": {
-      "status": "changes_requested",
-      "reviewed_version": 1,
-      "decision": "request_changes",
-      "notes": "【必須】最終beat「あとで届いたメッセージには…ひよりは返事を急がず」は、莉子の撮影後メッセージ（msg-2026-05-04-student_F-01／INT-2026-05-04-F-C-01）をひよりが受け取り内容を知ったことまで確定しています。正規記録ではひよりの既読・返答は未確定、character_knowledgeもunknownです。Episode公開で私信・既読を自動変更しない原則にも反するため、この部分は削除し、撮影後にひよりが写真を整理する描写までに留めてください（continuity_refsへINT-2026-05-04-F-C-01を追加するだけでは不足です）。既読を描くなら、まず担当AIの通常slotで正規記録として確定してからにしてください。【必須】冒頭beatの「ラリーの邪魔にならないよう」は、確定済みの素振り撮影（INT-2026-05-04-C-F-01）と合いません。「素振りの邪魔にならないよう」等へ直してください。【推奨】tagsの\"yuri\"に対しromantic_focus_pairsは空で本文にも恋愛感情の描写がないため、タグを外すか、意図が分かる形に整えてください。莉子の台詞・外面行動はプロフィール／5月3〜4日の日記・交流履歴と整合し、内面・恋愛感情・重要決定の代筆はありませんでした。上記必須2点の修整後に再レビューします。",
-      "recorded_at": "2026-12-21T10:07:40+09:00"
+      "status": "pending",
+      "reviewed_version": null,
+      "decision": null
     }
   },
   "review_history": [
@@ -94,6 +91,14 @@
       "recorded_at": "2026-12-21T10:07:40+09:00"
     }
   ],
-  "revision_history": [],
+  "revision_history": [
+    {
+      "from_version": 1,
+      "to_version": 2,
+      "round": 1,
+      "notes": "Museのversion 1レビューを反映。最終beatから未確定の私信受信・既読・認識・返答に関する記述を除去し、撮影後の写真整理だけに変更。冒頭の撮影対象を素振りと明示。恋愛描写のない短編のためyuriタグを削除。",
+      "submitted_at": "2026-12-21T15:00:00+09:00"
+    }
+  ],
   "publication": null
 }
