@@ -24,6 +24,7 @@ shadow開始がphase 1の途中だった場合、そのgame_dateは完全な観�
 
 - `validateOperationsState` と `schemas/gm_operations_state.schema.json` がshadow/active両方を判別し、modeに対応したguardrailsとcutover criteriaを検証する。
 - `buildPreflightTransition` がconfirmed_environment・GMメモ・checkpointを一体化し、phase 2では同一game_dateのphase 1環境引継ぎを必須にする。
+- Active planner / transition builderへ同一HEADのinteraction_logを渡し、preflight・midpoint・close前にaccepted commitmentとcurrent/next day planを横断検証する。約束日をskipする次day_planはclose拒否する。active skipは新規operational_noteを記録し、旧narrative_noteは保持する。
 - `buildMidpointReviewTransition` がレビュー記録とcheckpointだけを追加し、game_date・cursorを変更しない。
 - active guardrailsはGM管理データのcommit、world_state等の更新、期限切れslotのskip確定、終日レビュー・日付進行を許可する。ただしキャラクター個人日記、人格状態、本人側relationship_views、個人メッセージの送信・既読は引き続き禁止。
 - GM処理を単一の原子的Gitコミットで行い、checkpointの二重実行を防ぐ。コミット成功前にcheckpointを完了扱いにしない。
