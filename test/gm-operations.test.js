@@ -162,7 +162,7 @@ test("runtime audit blocks migration and cursor mismatches before suggesting wor
   const rotationSchedule = rotation([first]);
   rotationSchedule.migration = {status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"};
   rotationSchedule.time_system_version = "2.0-half-day";
-  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"}};
+  const timeProgression = {time_system_version:"2.0-half-day",migration:{status:"active",pending_legacy_turn_id:null,legacy_closed_turn_id:"2026-12-17:slot-08"},progression_history:[]};
   const ws = {...world("2026-12-18","morning_to_school_end"),current_real_date:"2026-12-18",current_turn_id:"2026-12-18:slot-01"};
   const gm = {...ws};
   const valid = inspectGMOperations({
