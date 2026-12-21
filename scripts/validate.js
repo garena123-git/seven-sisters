@@ -93,21 +93,23 @@ if(state&&rotation){
  check(Number.isInteger(state.next_slot_index)&&state.next_slot_index>=0&&state.next_slot_index<=8,"world_state.next_slot_indexは0〜8である必要があります。");
  if(current){
   check(current.phase===state.current_phase,"world_state.current_phaseとrotation_schedule phaseが不一致です。");
+  const currentSlots=Array.isArray(current.slots)?current.slots:[];
   if(state.next_slot_index===8){
-   const finalSlot=current.slots&&current.slots[7];
-   check(current.phase==="after_school_to_sleep"&&Array.isArray(current.slots)&&current.slots.length===8&&current.slots.every(x=>["committed","skipped"].includes(x.status)),"close-wait sentinelはphase 2の8枠terminal後だけ許可されます。");
-   check(!!finalSlot&&finalSlot.turn_id===gmState.current_turn_id&&finalSlot.turn_id===state.current_turn_id,"close-wait sentinelとGM/world stateが不一致です。");
-   check(gmState.gm_phase==="awaiting_game_day_close"&&gmState.status==="awaiting_gm_close","close-wait sentinelのGM lifecycle markerが不正です。");
+   const finalSlot=currentSlots[7];
+   check(current.phase==="after_school_to_sleep"&&currentSlots.length===8&&currentSlots.every(x=>x&&["committed","skipped"].includes(x.status)),"close-wait sentinelはphase 2の8枠terminal後だけ許可されます。");
+   check(!!gmState&&!!finalSlot&&finalSlot.turn_id===gmState.current_turn_id&&finalSlot.turn_id===state.current_turn_id,"close-wait sentinelとGM/world stateが不一致です。");
+   check(!!gmState&&gmState.gm_phase==="awaiting_game_day_close"&&gmState.status==="awaiting_gm_close","close-wait sentinelのGM lifecycle markerが不正です。");
   }else{
-   const slot=current.slots&&current.slots[state.next_slot_index];
-   check(!!slot&&slot.turn_id===gmState.current_turn_id&&slot.game_date===state.current_game_date,"現在slotとGM/world stateが不一致です。");
+   const slot=currentSlots[state.next_slot_index];
+   check(!!gmState&&!!slot&&slot.turn_id===gmState.current_turn_id&&slot.game_date===state.current_game_date,"現在slotとGM/world stateが不一致です。");
    if(slot)check(slot.status==="pending","現在cursorのslotはpendingである必要があります。");
-   for(let i=0;i<state.next_slot_index;i++)check(["committed","skipped"].includes(current.slots[i]?.status),"current cursorより前のslotはすべてterminalである必要があります。");
-   for(let i=state.next_slot_index+1;i<8;i++)check(current.slots[i]?.status==="pending","current cursorより後のslotはpendingである必要があります。");
+   for(let i=0;i<state.next_slot_index;i++)check(!!currentSlots[i]&&["committed","skipped"].includes(currentSlots[i].status),"current cursorより前のslotはすべてterminalである必要があります。");
+   for(let i=state.next_slot_index+1;i<8;i++)check(!!currentSlots[i]&&currentSlots[i].status==="pending","current cursorより後のslotはpendingである必要があります。");
    if(current.phase==="after_school_to_sleep"&&state.next_slot_index===0){
     const previous=rotation.schedule_by_real_date&&rotation.schedule_by_real_date[addDays(state.current_real_date,-1)];
-    check(!!previous&&previous.phase==="morning_to_school_end"&&previous.game_date===state.current_game_date&&previous.slots.every(x=>["committed","skipped"].includes(x.status)),"phase 2 slot-01には同じgame_dateのterminal phase 1 scheduleが必要です。");
-    check(gmState.gm_phase==="awaiting_phase_2_slot_01"&&gmState.status==="ready","phase 2 slot-01のGM handoff markerが不正です。");
+    const previousSlots=previous&&Array.isArray(previous.slots)?previous.slots:[];
+    check(!!previous&&previous.phase==="morning_to_school_end"&&previous.game_date===state.current_game_date&&previousSlots.length===8&&previousSlots.every(x=>x&&["committed","skipped"].includes(x.status)),"phase 2 slot-01には同じgame_dateのterminal phase 1 scheduleが必要です。");
+    check(!!gmState&&gmState.gm_phase==="awaiting_phase_2_slot_01"&&gmState.status==="ready","phase 2 slot-01のGM handoff markerが不正です。");
    }
   }
  }
@@ -219,10 +221,12 @@ if(timeProgression){
   check(!closeGameDates.has(record.game_date),"game_day_closed game_dateが重複しています: "+record.game_date);closeGameDates.add(record.game_date);
   const phase2=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[record.real_date];
   const final=phase2&&phase2.slots&&phase2.slots[7];
-  check(!!phase2&&phase2.phase==="after_school_to_sleep"&&phase2.game_date===record.game_date&&final&&final.turn_id===record.turn_id&&phase2.slots.every(x=>["committed","skipped"].includes(x.status)),"game_day_closed recordとterminal phase 2 scheduleが一致しません: "+record.game_date);
+  const phase2Slots=phase2&&Array.isArray(phase2.slots)?phase2.slots:[];
+  check(!!phase2&&phase2.phase==="after_school_to_sleep"&&phase2.game_date===record.game_date&&phase2Slots.length===8&&final&&final.turn_id===record.turn_id&&phase2Slots.every(x=>x&&["committed","skipped"].includes(x.status)),"game_day_closed recordとterminal phase 2 scheduleが一致しません: "+record.game_date);
   const phase1Date=addDays(record.real_date,-1),nextPhase1Date=addDays(record.real_date,1),nextPhase2Date=addDays(record.real_date,2);
   const phase1=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[phase1Date];
-  check(!!phase1&&phase1.phase==="morning_to_school_end"&&phase1.game_date===record.game_date&&phase1.slots.every(x=>["committed","skipped"].includes(x.status)),"game_day_closed recordに対応するphase 1 scheduleが不正です: "+record.game_date);
+  const phase1Slots=phase1&&Array.isArray(phase1.slots)?phase1.slots:[];
+  check(!!phase1&&phase1.phase==="morning_to_school_end"&&phase1.game_date===record.game_date&&phase1Slots.length===8&&phase1Slots.every(x=>x&&["committed","skipped"].includes(x.status)),"game_day_closed recordに対応するphase 1 scheduleが不正です: "+record.game_date);
   const next1=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[nextPhase1Date];
   const next2=rotation&&rotation.schedule_by_real_date&&rotation.schedule_by_real_date[nextPhase2Date];
   check(!!next1&&next1.phase==="morning_to_school_end"&&next1.game_date===record.next_game_date,"game_day_closed recordの次phase 1 scheduleが不正です: "+record.game_date);
@@ -236,8 +240,9 @@ if(timeProgression){
  }
  if(rotation&&rotation.schedule_by_real_date){
   for(const schedule of Object.values(rotation.schedule_by_real_date)){
-   if(schedule.algorithm_version!=="3.0-half-day"||schedule.phase!=="after_school_to_sleep"||!schedule.slots.every(x=>["committed","skipped"].includes(x.status)))continue;
-   const final=schedule.slots[7],closed=closes.some(x=>x.turn_id===final.turn_id&&x.game_date===schedule.game_date&&x.real_date===schedule.real_date);
+   const scheduleSlots=Array.isArray(schedule.slots)?schedule.slots:[];
+   if(schedule.algorithm_version!=="3.0-half-day"||schedule.phase!=="after_school_to_sleep"||scheduleSlots.length!==8||!scheduleSlots.every(x=>x&&["committed","skipped"].includes(x.status)))continue;
+   const final=scheduleSlots[7],closed=closes.some(x=>x.turn_id===final.turn_id&&x.game_date===schedule.game_date&&x.real_date===schedule.real_date);
    const activeWait=gmOperationsState&&gmOperationsState.mode==="active"&&state&&gmState&&state.current_real_date===schedule.real_date&&state.current_game_date===schedule.game_date&&state.current_phase==="after_school_to_sleep"&&state.next_slot_index===8&&state.current_turn_id===final.turn_id&&gmState.gm_phase==="awaiting_game_day_close"&&gmState.status==="awaiting_gm_close";
    check(closed||activeWait,"terminal phase 2にgame_day_closed recordがありません: "+schedule.game_date);
   }
