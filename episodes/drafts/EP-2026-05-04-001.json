@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "episode_id": "EP-2026-05-04-001",
+  "title": "いつものリズムを、写真に残して",
+  "game_date": "2026-05-04",
+  "format": "short",
+  "tags": [
+    "daily_life",
+    "yuri"
+  ],
+  "author_ai": "ChatGPT",
+  "created_at": "2026-12-21T10:00:33+09:00",
+  "updated_at": "2026-12-21T10:00:33+09:00",
+  "participants": [
+    {
+      "character_id": "student_C",
+      "owner_ai": "ChatGPT"
+    },
+    {
+      "character_id": "student_F",
+      "owner_ai": "Muse"
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "校内のバドミントン練習場所",
+      "time_window": "5月4日・午後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "みどりの日の午後。練習場所に着いたひよりは、ラリーの邪魔にならないよう、コートの端から少し離れた位置を選んだ。今日は莉子の素振りを撮影する約束の日だ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "そこなら大丈夫。いつも通りやるから、気にせず撮っていいよ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "ありがとう。足の運びとラケットの軌道が見える角度にするね。練習は止めなくていいから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子はラケットを構え、普段の練習のリズムで素振りを始めた。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりは少し距離を保ち、足が踏み出される瞬間と、ラケットが振り抜かれる軌道を画面に収めていく。ポーズを頼むことも、練習を止めることもしない。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "今の動き、軌道がきれいに見えたかも。もう少しだけ、同じ場所から撮るね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "いいよ。いつもの練習をそのまま撮ってくれれば十分だから。"
+        },
+        {
+          "type": "narration",
+          "text": "撮影は、莉子の練習の流れを崩さずに終わった。あとで届いたメッセージには、選んだ写真があれば見せてほしいことと、急がなくていいことが短く添えられていた。ひよりは返事を急がず、まずは撮った写真を一枚ずつ自分の手元で整理することにした。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [
+    "records/interaction_log.json#event_id=INT-2026-05-04-C-F-01"
+  ],
+  "canonical_side_effects": "none",
+  "content_rating": "general_age_appropriate",
+  "romantic_focus_pairs": [],
+  "current_version": 1,
+  "revision_round": 0,
+  "status": "review_pending",
+  "reviewers": {
+    "Muse": {
+      "status": "pending",
+      "reviewed_version": null,
+      "decision": null
+    }
+  },
+  "review_history": [],
+  "revision_history": [],
+  "publication": null
+}
