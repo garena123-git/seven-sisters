@@ -1437,6 +1437,44 @@
         }
       ],
       "notes": "同一owner_ai（Muse）担当キャラ同士の共同シーン。ひよりの既読・返答・写真共有は未確定。関係性数値の変更なし。"
+    },
+    {
+      "event_id": "INT-2026-05-05-A-G-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T05:56:05+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "桜庭乃々花は水瀬透子からのメッセージ（msg-2026-05-04-student_G-02）を本人として読み、既読を記録した。",
+        "乃々花は、今度は自分が見つけた光も見てもらえたら嬉しいこと、見つけたらまた声をかけることを返信した（msg-2026-05-05-student_A-01）。"
+      ],
+      "pending_response": false,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-G-A-02"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-04-student_G-02",
+        "msg-2026-05-05-student_A-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "具体的な日時・場所・次回の約束は確定していない。透子の既読・返答・内面は未確定。"
     }
   ],
   "entry_schema": {
