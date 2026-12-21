@@ -18,7 +18,9 @@ test("published episode index references valid published records", () => {
   for (const item of index.episodes) {
     const episode = JSON.parse(read(item.record_path));
     assert.equal(episode.status, "published"); assert.equal(episode.episode_id, item.episode_id);
-    assert.deepEqual(e.validateEpisodeState(episode), []);
+    assert.equal(episode.publication.validated_by, "GM");
+    assert.equal(episode.publication.version, episode.current_version);
+    assert.ok(Object.values(episode.reviewers).every((review) => review.status === "approved" && review.reviewed_version === episode.current_version));
   }
 });
 test("Episode Theater page reads the published index and records only", () => {
