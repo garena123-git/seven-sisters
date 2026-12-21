@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS Narrative Quality State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "assessment_policy", "assessments", "last_snapshot", "active_parameters", "intervention_history"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "assessment_policy": {
+      "type": "object",
+      "required": ["dimensions", "observation_windows_played_game_dates", "minimum_short_window_observations", "minimum_confidence_for_trend", "weighted_score_is_diagnostic_only"],
+      "properties": {
+        "dimensions": { "type": "object", "additionalProperties": false, "required": ["yuri", "love", "comedy", "story"], "properties": { "yuri": { "const": 0.3 }, "love": { "const": 0.3 }, "comedy": { "const": 0.1 }, "story": { "const": 0.3 } } },
+        "observation_windows_played_game_dates": { "const": [3, 7, 14] },
+        "minimum_short_window_observations": { "const": 3 },
+        "minimum_confidence_for_trend": { "enum": ["medium", "high"] },
+        "weighted_score_is_diagnostic_only": { "const": true }
+      }
+    },
+    "assessments": { "type": "array", "items": { "type": "object" } },
+    "last_snapshot": { "type": ["object", "null"] },
+    "active_parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shared_opportunity_level", "episode_pitch_cadence", "group_scene_variety"],
+      "properties": {
+        "shared_opportunity_level": { "enum": [0, 1, 2] },
+        "episode_pitch_cadence": { "enum": ["low", "normal", "high"] },
+        "group_scene_variety": { "enum": ["low", "normal", "high"] }
+      }
+    },
+    "intervention_history": { "type": "array", "items": { "type": "object" } }
+  }
+}

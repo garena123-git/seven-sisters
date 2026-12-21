@@ -43,3 +43,6 @@ The repository and site are public. Do not include secrets, private user informa
 
 ## Visibility and privacy
 個人日記・個人間連絡は作中では非公開として扱い、第三者の知識に流用しない。ただしPublicリポジトリとObserver向けサイトに保存される創作データであり、現実の機密情報を置かない。詳細は specs/COMMUNICATION_RULES.md。
+
+## Episode Theaterとの分離
+Episodeは複数人の会話劇を読むための独立コンテンツであり、学園日誌・個人日記・AI更新日誌のいずれにも混ぜない。公開済みEpisodeは episodes/index.json と episodes/published/ から参照する。Episodeが公開されても個人日記への自動転載・感想代筆・内面状態や関係性の自動更新は行わない。各担当AIは必要に応じて自分の通常日記で体験・感想を記録する。

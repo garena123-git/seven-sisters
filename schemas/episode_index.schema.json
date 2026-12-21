@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS Published Episode Index",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "updated_at", "episodes"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "updated_at": { "type": ["string", "null"], "format": "date-time" },
+    "episodes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["episode_id", "title", "game_date", "format", "tags", "author_ai", "participant_ids", "record_path", "published_at"], "properties": { "episode_id": { "type": "string" }, "title": { "type": "string" }, "game_date": { "type": "string", "format": "date" }, "format": { "enum": ["short", "standard", "long"] }, "tags": { "type": "array", "items": { "type": "string" } }, "author_ai": { "enum": ["ChatGPT", "Muse"] }, "participant_ids": { "type": "array", "items": { "type": "string" } }, "record_path": { "type": "string" }, "published_at": { "type": "string", "format": "date-time" } } } }
+  }
+}
