@@ -123,20 +123,35 @@ function derivePlayedGameDates({ timeProgression, updateHistory } = {}) {
 }
 
 function buildQualitySnapshot(assessments, { playedGameDates = [] } = {}) {
-  const played = new Set(Array.isArray(playedGameDates) ? playedGameDates.filter(isDate) : []);
-  const eligibleAssessments = (assessments || []).filter(item => item && played.has(item.game_date));
-  const ordered = latestAssessmentPerGameDate(eligibleAssessments);
-  const latest = ordered.at(-1) || null;
+  const playedDates = [...new Set((Array.isArray(playedGameDates) ? playedGameDates : []).filter(isDate))].sort();
+  const played = new Set(playedDates);
+  const eligible = latestAssessmentPerGameDate((assessments || []).filter(item => item && played.has(item.game_date)));
+  const byDate = new Map(eligible.map(item => [item.game_date, item]));
+  const latestDate = playedDates.at(-1) || null;
+  const latest = latestDate ? byDate.get(latestDate) || null : null;
   const dimensions = {};
   for (const key of DIMENSIONS) {
-    const entries = ordered.filter(item => item.dimensions && item.dimensions[key]).map(item => ({ game_date: item.game_date, score: item.dimensions[key].score, confidence: item.dimensions[key].confidence }));
+    const datedEntries = playedDates.map(game_date => {
+      const item = byDate.get(game_date);
+      const dimension = item && item.dimensions ? item.dimensions[key] : null;
+      return {
+        game_date,
+        score: dimension && Number.isInteger(dimension.score) ? dimension.score : null,
+        confidence: dimension ? dimension.confidence : null
+      };
+    });
     const windows = {};
     for (const size of WINDOWS) {
-      const sample = entries.slice(-size);
-      const complete = sample.length === size && sample.every(x => ["medium", "high"].includes(x.confidence));
+      const sample = datedEntries.slice(-size);
+      const assessedCount = sample.filter(x => Number.isInteger(x.score)).length;
+      const complete = sample.length === size && sample.every(x =>
+        Number.isInteger(x.score) && ["medium", "high"].includes(x.confidence)
+      );
       const avg = complete ? mean(sample.map(x => x.score)) : null;
-      const priorSample = entries.length >= size * 2 ? entries.slice(-(size * 2), -size) : [];
-      const priorComplete = priorSample.length === size && priorSample.every(x => ["medium", "high"].includes(x.confidence));
+      const priorSample = datedEntries.length >= size * 2 ? datedEntries.slice(-(size * 2), -size) : [];
+      const priorComplete = priorSample.length === size && priorSample.every(x =>
+        Number.isInteger(x.score) && ["medium", "high"].includes(x.confidence)
+      );
       const prior = complete && priorComplete ? mean(priorSample.map(x => x.score)) : null;
       const delta = prior === null ? null : round2(avg - prior);
       let status = "insufficient_data";
@@ -145,16 +160,28 @@ function buildQualitySnapshot(assessments, { playedGameDates = [] } = {}) {
         else if (delta !== null && delta <= -0.75) status = "declining";
         else status = "steady";
       }
-      windows[size] = { count: sample.length, average: avg, prior_average: prior, delta, status };
+      windows[size] = { count: sample.length, assessed_count: assessedCount, average: avg, prior_average: prior, delta, status };
     }
-    dimensions[key] = { latest_score: entries.length ? entries.at(-1).score : null, observations: entries.length, windows };
+    const observed = datedEntries.filter(x => Number.isInteger(x.score));
+    const currentDimension = latest && latest.dimensions ? latest.dimensions[key] : null;
+    dimensions[key] = {
+      latest_score: currentDimension && Number.isInteger(currentDimension.score) ? currentDimension.score : null,
+      observations: observed.length,
+      windows
+    };
   }
   const latestDimensions = latest && latest.dimensions ? latest.dimensions : null;
   const composite = latestDimensions && DIMENSIONS.every(key => Number.isInteger(latestDimensions[key]?.score))
     ? round2(DIMENSIONS.reduce((sum, key) => sum + latestDimensions[key].score * WEIGHTS[key], 0)) : null;
-  return { latest_game_date: latest ? latest.game_date : null, assessment_count: ordered.length, weighted_orientation_score: composite, weights: { ...WEIGHTS }, dimensions };
+  return {
+    latest_game_date: latestDate,
+    assessment_count: eligible.length,
+    played_game_date_count: playedDates.length,
+    weighted_orientation_score: composite,
+    weights: { ...WEIGHTS },
+    dimensions
+  };
 }
-
 function suggestInterventions(snapshot) {
   const suggestions = [];
   if (!snapshot || !snapshot.dimensions) return suggestions;

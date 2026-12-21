@@ -55,3 +55,18 @@ test("only game dates closed by the 16-slot GM record enter quality windows", ()
   assert.deepEqual(q.derivePlayedGameDates({ timeProgression: badClose, updateHistory: { committed_turns: [...history.committed_turns, { game_date: "2026-05-03", turn_id: "2026-12-20:slot-01" }], skipped_turns: [] } }), []);
   assert.equal(q.buildQualitySnapshot([assessment("2026-05-03")]).dimensions.yuri.windows[3].status, "insufficient_data");
 });
+
+test("missing assessment for a completed game date is not silently filled by an older observation", () => {
+  const dates = ["2026-05-01", "2026-05-02", "2026-05-03"];
+  const rows = [assessment("2026-05-01", { yuri: 2 }, "a"), assessment("2026-05-03", { yuri: 4 }, "c")];
+  const snapshot = q.buildQualitySnapshot(rows, { playedGameDates: dates });
+  assert.equal(snapshot.dimensions.yuri.windows[3].count, 3);
+  assert.equal(snapshot.dimensions.yuri.windows[3].assessed_count, 2);
+  assert.equal(snapshot.dimensions.yuri.windows[3].average, null);
+  assert.equal(snapshot.dimensions.yuri.windows[3].status, "insufficient_data");
+  assert.equal(snapshot.dimensions.yuri.latest_score, 4);
+  const missingLatest = q.buildQualitySnapshot([rows[0]], { playedGameDates: dates });
+  assert.equal(missingLatest.latest_game_date, "2026-05-03");
+  assert.equal(missingLatest.dimensions.yuri.latest_score, null);
+  assert.equal(missingLatest.weighted_orientation_score, null);
+});
