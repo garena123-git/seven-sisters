@@ -1,0 +1,58 @@
+{
+  "catalog_policy": {
+    "suggest_opportunities_not_outcomes": true,
+    "participant_selection_is_character_ai_owned": true,
+    "romantic_outcomes_are_never_preassigned": true
+  },
+  "event_types": [
+    {
+      "id": "shared_task",
+      "dimension_support": [
+        "yuri",
+        "story"
+      ],
+      "prompt": "複数人が自然に関われる共同作業や小さな手伝いの機会"
+    },
+    {
+      "id": "shared_interest",
+      "dimension_support": [
+        "yuri",
+        "love",
+        "story"
+      ],
+      "prompt": "共通の趣味・作品・音楽・写真・本などを話題にできる機会"
+    },
+    {
+      "id": "quiet_pair_time",
+      "dimension_support": [
+        "yuri",
+        "love"
+      ],
+      "prompt": "二人が落ち着いて話せる場所や時間。ただし二人の選択・参加は指定しない"
+    },
+    {
+      "id": "group_preparation",
+      "dimension_support": [
+        "comedy",
+        "story",
+        "yuri"
+      ],
+      "prompt": "行事や展示などの準備で複数人が自然に会話できる状況"
+    },
+    {
+      "id": "callback_and_payoff",
+      "dimension_support": [
+        "love",
+        "story"
+      ],
+      "prompt": "以前の約束・話題・小さな伏線を思い出せる機会"
+    },
+    {
+      "id": "gentle_banter",
+      "dimension_support": [
+        "comedy"
+      ],
+      "prompt": "性格の違いから自然な軽い掛け合いが生まれる余地"
+    }
+  ]
+}

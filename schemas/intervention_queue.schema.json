@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SEVEN SISTERS GM Intervention Queue",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "proposals"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["proposal_id", "game_date", "dimension", "trigger", "objective", "stimulus_type", "intensity", "evidence_refs", "parameter_adjustments", "action", "status", "created_at"],
+        "properties": {
+          "proposal_id": { "type": "string", "minLength": 1 },
+          "game_date": { "type": "string", "format": "date" },
+          "dimension": { "enum": ["yuri", "love", "comedy", "story"] },
+          "trigger": { "type": "string", "minLength": 1 },
+          "objective": { "type": "string", "minLength": 1 },
+          "stimulus_type": { "type": "string", "minLength": 1 },
+          "intensity": { "type": "string", "minLength": 1 },
+          "evidence_refs": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "parameter_adjustments": { "type": "object", "additionalProperties": { "type": ["integer", "string"] } },
+          "action": { "const": "proposal_only" },
+          "status": { "enum": ["proposed", "approved", "declined", "applied"] },
+          "created_at": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

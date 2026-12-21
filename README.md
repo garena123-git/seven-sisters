@@ -66,3 +66,8 @@ node scripts/rotation.js 2026-12-19 2026-05-03 afternoon
 
 ## Commit and deployment policy
 1ターン分の変更は関連ファイル・更新履歴・world_stateを含む単一の原子的Gitコミットにする。ChatGPT/Museは自分の更新後にmain全体を検証し、デプロイ先が有効な場合のみ、前回公開以降の全コミットをまとめてデプロイする。GitHub PagesによるWebデプロイは有効。Publicリポジトリへのコミット自体は直ちに公開される。詳細は specs/PUBLICATION.md。
+
+## Narrative quality & Episode Theater
+- 百合・ラブ・コメディ・物語性を別々に監視し、短期の不足や反復を診断する。評価値はキャラクターの感情や関係性を動かすために使わない。
+- 複数AI担当キャラクターが登場する会話劇を起案し、担当AIの承認・修整を経て公開するEpisode Theaterを導入。
+- 詳細仕様: specs/NARRATIVE_QUALITY.md, specs/GM_INTERVENTION_RULES.md, specs/EPISODE_THEATER.md

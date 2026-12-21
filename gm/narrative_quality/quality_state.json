@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "assessment_policy": {
+    "dimensions": {
+      "yuri": 0.3,
+      "love": 0.3,
+      "comedy": 0.1,
+      "story": 0.3
+    },
+    "observation_windows_played_game_dates": [
+      3,
+      7,
+      14
+    ],
+    "minimum_short_window_observations": 3,
+    "minimum_confidence_for_trend": "medium",
+    "weighted_score_is_diagnostic_only": true
+  },
+  "assessments": [],
+  "last_snapshot": null,
+  "active_parameters": {
+    "shared_opportunity_level": 1,
+    "episode_pitch_cadence": "normal",
+    "group_scene_variety": "normal"
+  },
+  "intervention_history": []
+}

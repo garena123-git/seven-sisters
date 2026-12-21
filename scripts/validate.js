@@ -4,6 +4,7 @@ const fs=require("node:fs"),path=require("node:path");
 const {CHARACTERS,DAILY_SCHEDULE,SLOT_WINDOW_MINUTES,getSlotWindow,addDays,validateSchedule}=require("./rotation");
 const {validateCharacterStates}=require("./character-state");
 const {validateOperationsState}=require("./gm-operations");
+const {validateQualityState,validateInterventionQueue,validateEpisodeState,validateEpisodeIndex}=(()=>{const q=require("./narrative-quality"),e=require("./episode-theater");return {...q,...e};})();
 const ROOT=path.resolve(__dirname,".."),errors=[],warnings=[],jsonFiles=[];
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith(".json"))jsonFiles.push(full);}}
 function check(ok,message){if(!ok)errors.push(message);}
@@ -166,6 +167,37 @@ errors.push(...characterStateResult.errors);
 warnings.push(...characterStateResult.warnings);
 const history=docs.get("system/update_history.json");
 if(history){check(Array.isArray(history.committed_turns),"committed_turnsは配列である必要があります。");check(Array.isArray(history.skipped_turns),"skipped_turnsは配列である必要があります。");if(Array.isArray(history.committed_turns)&&Array.isArray(history.skipped_turns)){const ids=[...history.committed_turns,...history.skipped_turns].map(t=>t.turn_id);check(new Set(ids).size===ids.length,"確定済みturn_idが重複しています。");}}
+
+const qualityState=docs.get("gm/narrative_quality/quality_state.json");
+if(qualityState)errors.push(...validateQualityState(qualityState).map(x=>"narrative quality: "+x));
+else check(false,"gm/narrative_quality/quality_state.jsonがありません。");
+const interventionQueue=docs.get("gm/narrative_quality/intervention_queue.json");
+if(interventionQueue)errors.push(...validateInterventionQueue(interventionQueue).map(x=>"intervention queue: "+x));
+else check(false,"gm/narrative_quality/intervention_queue.jsonがありません。");
+const episodeIndex=docs.get("episodes/index.json");
+if(episodeIndex)errors.push(...validateEpisodeIndex(episodeIndex).map(x=>"episode index: "+x));
+else check(false,"episodes/index.jsonがありません。");
+const episodeRows=episodeIndex&&Array.isArray(episodeIndex.episodes)?episodeIndex.episodes:[];
+const episodeOwners=Object.fromEntries(profiles.map(p=>[p.character_id,p.owner_ai]));
+const episodeRoles=Object.fromEntries(profiles.map(p=>[p.character_id,p.role]));
+const indexedEpisodes=new Set(episodeRows.filter(x=>x&&typeof x==="object").map(x=>x.episode_id));
+for(const [relativePath,episode] of docs.entries()){
+ if(!/^episodes\/(drafts|published)\/[^/]+\.json$/.test(relativePath))continue;
+ errors.push(...validateEpisodeState(episode,{characterOwners:episodeOwners,characterRoles:episodeRoles}).map(x=>relativePath+": "+x));
+ const isPublished=relativePath.startsWith("episodes/published/");
+ const episodeId=episode&&typeof episode==="object"?episode.episode_id:null;
+ check(relativePath.endsWith("/"+episodeId+".json"),relativePath+": episode_idとファイル名が一致しません。");
+ if(episode&&typeof episode==="object"){
+  if(isPublished){check(episode.status==="published",relativePath+": published directoryのepisode statusがpublishedではありません。");check(indexedEpisodes.has(episode.episode_id),relativePath+": 公開済みエピソードがindexにありません。");}
+  else check(episode.status!=="published",relativePath+": 公開済みepisodeをdraftsに置いてはいけません。");
+ }
+}
+for(const entry of episodeRows){
+ if(!entry||typeof entry!=="object")continue;
+ const record=docs.get(entry.record_path);
+ check(!!record,"episode indexが存在しないrecordを参照しています: "+entry.record_path);
+ if(record)check(record.status==="published"&&record.episode_id===entry.episode_id,"episode indexとpublished recordが一致しません: "+entry.episode_id);
+}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}
 else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション / 人格状態 "+characterStateResult.filesChecked+"件 / GM Operations shadow\n");
 if(warnings.length)process.stdout.write("人格状態参照警告 ("+warnings.length+"件・現段階では失敗扱いにしない)\n- "+warnings.join("\n- ")+"\n");

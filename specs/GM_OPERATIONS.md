@@ -130,3 +130,11 @@ After phase-2 slot-01 is committed or skipped, the slot transition changes `gm_p
 復旧時は元の `turn_id`、`real_date`、`game_date`、担当AI、character_idを維持する。schedule slotとupdate historyに `recovery.type=user_authorized_late_recovery`、`authorized_by`、`authorized_at`、`executed_outside_normal_window=true` を記録し、AI更新日誌にも時間外のユーザー承認による一回限りの復旧であることを明記する。キャラクター記録・必要な台帳・schedule・update history・cursor handoff・deploy requestを通常slotと同じ単一の原子的Git commitに含める。
 
 復旧は対象slot一件だけに適用し、他の期限切れslotを遡及実行しない。slotのterminal化に伴う通常のcursor handoff以外に、game_dateの進行、skip履歴の変更、固定ローテーションの変更を行わない。ユーザーの承認は当該turn_idだけに有効であり、今後の時間外実行を包括的に許可するものではない。詳細な記録形式は `specs/UPDATE_PROTOCOL.md` の User-authorized late recovery を正とする。
+
+## Narrative quality監査とEpisode Theater
+物語品質の監視は specs/NARRATIVE_QUALITY.md、環境・機会への介入は specs/GM_INTERVENTION_RULES.md、共同エピソード制作は specs/EPISODE_THEATER.md を正本とする。これらは既存のGM進行処理とは独立した機能であり、GM checkpoint・slot・game_date・cursorを消費しない。
+- shadowでは品質評価、提案、パラメータ、Episodeの状態遷移・公開をGitHubに書き込まない。監査レポート内で候補を報告するだけ。
+- active移行後の環境パラメータ適用はGM管理ファイルに限り、承認済み提案・許可済みパラメータ・同一原子的コミットを必須とする。キャラクター個人記録、内面、恋愛感情、関係性数値、私信、既読は対象外。
+- Episodeの起案・参加AIレビュー・起案者修整は担当AIの通常slotに追加する作業として扱う。公開は全担当AIの現行version承認とGMの公開前検証が揃った場合だけ。
+- Episode公開によって個人日記・人格状態・relationship_views・interaction_logを自動更新しない。各記録は既存の所有権と追記専用ルールに従う。
+- GitHub Pagesは episodes/index.json と episodes/published/ のみ配信し、draftsを配信物へ含めない。ただしPublic repositoryのdraft branch/commitはGitHub上で公開される点に注意する。

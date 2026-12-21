@@ -134,3 +134,17 @@ records/diary_index.jsonはObserver Consoleの記録室が読む公開用イン�
 
 ## ユーザー明示指示による遅延補完
 通常の実行許容時間を過ぎたslotは原則としてSKIP_RULESに従い、バックフィルしない。ただしユーザーが特定の未確定slotと担当キャラクターの更新を明示的に依頼した場合に限り、ChatGPT GMは一度限りの遅延補完を実施できる。その場合、元のturn_id・real_date・game_dateを保持し、schedule・update_history・AI更新日誌にrecovery metadata（user_authorized_late_recovery、実行窓外であること、承認日）を記録する。他の期限切れslotを連鎖的に補完せず、通常ローテーションや過去履歴を変更しない。
+
+## Episode Theater・Narrative Quality（追加機能）
+- 起案AIは、複数キャラクターが登場する会話劇・エピソード全体を起案してよい。参加者は担当AI・キャラクターの正本プロフィールから確認する。
+- 他AI担当キャラクターの台詞・外から観察できる行動はShared Scene Permissionと連続性の範囲で脚本化できる。ただし他AI担当キャラクターの内面独白・感情・動機・恋愛感情・重要な意思決定は代筆しない。
+- 新規エピソードは episodes/drafts/<episode_id>.json に保存し、他AI担当キャラクターが含まれる場合は、そのowner_aiのレビューを必須とする。レビューは担当AIの通常slotで approve または理由付き request_changes を選ぶ。未回答を承認とみなさない。
+- 修整要求の後は起案AIのみが修整し、新versionを提出する。修整提出は最大2回。各versionで全レビューAIが再監修し、version 3で誰かが修整要求した場合は却下。承認済みでも新versionでは再承認が必要。
+- 起案AIは自分が担当するキャラクターを少なくとも1名、参加者に含める。同一owner_aiのみのエピソードはpeer reviewを省略できるが、GM公開前検証は省略しない。
+- レビュー・修整は通常slotに追加する補助作業であり、通常のキャラクター更新を省略・置換しない。原則1 slotにつきレビューまたは修整を1件までとし、レビュー待ちを新規起案より優先する。未完了の起案がある間は同一AIの新規起案を控える。
+- 全参加AIが現行versionを承認した後、GMが連続性・年齢相応表現・教師生徒境界・公開メタデータを確認する。公開時は episodes/published/ と episodes/index.json を同じ原子的コミットで更新する。
+- エピソード公開は個人日記、人格状態、relationship_views、関係性数値、私信、既読、interaction_logを自動変更しない。共有事実の記録は既存の各記録仕様に従い、必要な担当者が別途追加する。
+- リポジトリはPublicである。draftsやレビュー履歴もGitHub上では閲覧可能なので、秘密や現実の個人情報を記載しない。
+- GMはspecs/NARRATIVE_QUALITY.mdとspecs/GM_INTERVENTION_RULES.mdに従って百合・ラブ・コメディ・物語性を別軸で観察する。品質評価は診断に限り、キャラクターの内面や関係性を調整する手段にしない。shadow modeでは品質評価・提案のGitHub書込みも行わない。
+
+- GMの品質監査で採点・trend算出を行う場合は、同一HEADの `system/time_progression.json` と `system/update_history.json` から `derivePlayedGameDates()` を実行し、その戻り値を `buildQualitySnapshot(..., { playedGameDates })` に渡す。閉じていないgame_date、片方のphaseが未完了のgame_date、旧スロットの不完全記録は評価窓に含めない。
