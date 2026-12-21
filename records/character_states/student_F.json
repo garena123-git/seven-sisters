@@ -44,12 +44,21 @@
       "evidence_ids": [
         "diary-student_F-2026-04-21-01"
       ]
+    },
+    {
+      "target_character_id": "student_G",
+      "view": "光だけでなく影の形まで見る、写真の見方が面白い人",
+      "confidence": "provisional",
+      "evidence_ids": [
+        "diary-student_F-2026-05-04-02",
+        "INT-2026-05-04-F-G-01"
+      ]
     }
   ],
   "open_concerns": [],
   "schema_version": "1.0",
   "character_id": "student_F",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-20",
+  "updated_at": "2026-12-21",
   "last_reviewed_game_date": "2026-05-03"
 }

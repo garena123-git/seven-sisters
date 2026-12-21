@@ -1388,6 +1388,42 @@
         }
       ],
       "notes": "ひよりの既読・15時提案への返答は未確定。ひよりの内面・感情・動機は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-04-F-G-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-21T18:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_G"
+      ],
+      "interaction_type": "in_person_meeting",
+      "location": "寮ラウンジ",
+      "time_window": "evening",
+      "confirmed_facts": [
+        "神谷莉子と水瀬透子は夕方、寮ラウンジで短く会話した。",
+        "透子は今日中庭で朝の光と窓枠の影を撮った写真を見せたことを話し、莉子は光だけでなく影の形まで見ることに興味を示した。",
+        "莉子は天音ひよりにバドミントンの素振りを撮ってもらい、選んだ写真を見せてもらうのを待っていることを話した。"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-04-F-C-01",
+        "INT-2026-05-04-G-A-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "同一owner_ai（Muse）担当キャラ同士の共同シーン。ひよりの既読・返答・写真共有は未確定。関係性数値の変更なし。"
     }
   ],
   "entry_schema": {
