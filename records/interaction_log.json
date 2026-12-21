@@ -1475,6 +1475,45 @@
         }
       ],
       "notes": "具体的な日時・場所・次回の約束は確定していない。透子の既読・返答・内面は未確定。"
+    },
+    {
+      "event_id": "INT-2026-05-05-D-B-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T08:00:28+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "久遠すみれは、白瀬澪から昨夕届いていた返信（msg-2026-05-04-student_B-01）を本人として読み、既読を記録した。返信には、15時の紅茶の誘いに気づくのが遅れたことへの謝罪と、次に都合が合う日にぜひ紅茶をご一緒したい旨が書かれていた。",
+        "すみれは、謝るようなことではないこと、よければ今日15時半ごろ寮のラウンジで紅茶と小さな焼き菓子を用意すること、今日が難しければ別の日でもよいことを澪へ送信した（msg-2026-05-05-student_D-01）。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-04-student_B-01",
+        "msg-2026-05-05-student_D-01"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-D-B-01",
+        "INT-2026-05-04-D-B-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_B",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "澪の既読・返答・承諾・具体的な約束は未確定。澪の内面・行動は確定しない。"
     }
   ],
   "entry_schema": {

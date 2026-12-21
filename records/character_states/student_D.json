@@ -6,7 +6,8 @@
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_D-2026-04-26-01",
-        "diary-student_D-2026-05-04-02"
+        "diary-student_D-2026-05-04-02",
+        "diary-student_D-2026-05-05-01"
       ],
       "since_game_date": "2026-04-26"
     }
@@ -39,19 +40,21 @@
       "evidence_ids": [
         "diary-student_D-2026-05-03-02",
         "diary-student_D-2026-05-04-01",
-        "diary-student_D-2026-05-04-02"
+        "diary-student_D-2026-05-04-02",
+        "diary-student_D-2026-05-05-01"
       ],
       "since_game_date": "2026-05-03",
       "related_ids": [
         "INT-2026-05-03-D-B-02",
         "INT-2026-05-04-D-B-01",
-        "INT-2026-05-04-D-B-02"
+        "INT-2026-05-04-D-B-02",
+        "INT-2026-05-05-D-B-01"
       ]
     }
   ],
   "schema_version": "1.0",
   "character_id": "student_D",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "last_reviewed_game_date": "2026-05-03"
 }
