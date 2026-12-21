@@ -332,6 +332,15 @@
       "turn_id": "2026-12-21:slot-04",
       "reply_to_message_id": "msg-2026-05-04-student_A-G-01",
       "body": "乃々花さん、今日はありがとうございました。窓枠の影まで見てもらえて、嬉しかったです。今度は、乃々花さんが見つけた光も見てみたいです。もしよければ、また今度。急がなくて大丈夫です。"
+    },
+    {
+      "message_id": "msg-2026-05-04-student_E-02",
+      "sender_id": "student_E",
+      "recipient_id": "student_C",
+      "game_date": "2026-05-04",
+      "turn_id": "2026-12-21:slot-05",
+      "reply_to_message_id": "msg-2026-05-04-student_C-01",
+      "body": "ひよりさん、ありがとうございます。写真を選んでおいてくださるのも、嬉しいです。明日（5月5日）の15時ごろ、中庭の花壇のそばはどうですか。私はスケッチを持っていきます。ご都合が合わなければ、別の時間でも大丈夫です。"
     }
   ],
   "read_receipts": [
@@ -549,6 +558,14 @@
       "game_date": "2026-05-04",
       "read_at": "2026-12-21T12:01:35+09:00",
       "turn_id": "2026-12-21:slot-04"
+    },
+    {
+      "receipt_id": "receipt-2026-05-04-student_E-C-01",
+      "message_id": "msg-2026-05-04-student_C-01",
+      "reader_id": "student_E",
+      "game_date": "2026-05-04",
+      "read_at": "2026-12-21T14:01:13+09:00",
+      "turn_id": "2026-12-21:slot-05"
     }
   ]
 }
