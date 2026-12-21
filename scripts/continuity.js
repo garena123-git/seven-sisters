@@ -48,8 +48,14 @@ function validateInteractionLog(log, options = {}) {
     if (typeof entry.pending_response !== "boolean") errors.push(label + ".pending_response must be boolean.");
     if (!Array.isArray(entry.confirmed_facts) || entry.confirmed_facts.some(x => typeof x !== "string" || !x.trim())) errors.push(label + ".confirmed_facts must be an array of non-empty strings.");
     if (!Array.isArray(entry.related_event_ids)) errors.push(label + ".related_event_ids must be an array.");
+    else if (new Set(entry.related_event_ids).size !== entry.related_event_ids.length) errors.push(label + ".related_event_ids must be unique.");
     if (entry.related_message_ids !== undefined && !Array.isArray(entry.related_message_ids)) errors.push(label + ".related_message_ids must be an array when supplied.");
+    else if (Array.isArray(entry.related_message_ids) && new Set(entry.related_message_ids).size !== entry.related_message_ids.length) errors.push(label + ".related_message_ids must be unique.");
     if (!Array.isArray(entry.character_knowledge)) errors.push(label + ".character_knowledge must be an array.");
+    else for (const knowledge of entry.character_knowledge) {
+      if (!knowledge || typeof knowledge !== "object" || typeof knowledge.character_id !== "string" || !["experienced", "witnessed", "heard", "public", "unknown"].includes(knowledge.basis)) errors.push(label + ".character_knowledge contains an invalid record.");
+      else if (allowedCharacters && !allowedCharacters.has(knowledge.character_id)) errors.push(label + ".character_knowledge contains an unknown character: " + knowledge.character_id);
+    }
 
     if (entry.status === "accepted" && !entry.commitment) errors.push(label + " has status=accepted but no structured commitment. Record the accepted date/time/location separately from the invitation.");
     if (entry.commitment !== undefined) {
@@ -86,6 +92,12 @@ function validateInteractionLog(log, options = {}) {
       else {
         const current = commitments.get(update.commitment_id);
         if (!current) errors.push(label + ".commitment_update refers to an unknown or not-yet-created commitment: " + update.commitment_id);
+        if (current) {
+          if (!(entry.participant_character_ids || []).some(id => current.participant_character_ids.includes(id))) errors.push(label + ".commitment_update must be recorded by an event involving one of the commitment participants.");
+          if (["completed", "cancelled"].includes(current.status)) errors.push(label + ".commitment_update cannot modify a terminal commitment.");
+          if (update.scheduled_game_date !== undefined && update.scheduled_game_date !== current.scheduled_game_date && (typeof update.reason !== "string" || !update.reason.trim())) errors.push(label + ".commitment_update requires a reason when rescheduling.");
+          if (update.status !== undefined && update.status !== current.status && (typeof update.reason !== "string" || !update.reason.trim())) errors.push(label + ".commitment_update requires a reason when changing status.");
+        }
         if (update.status !== undefined && !COMMITMENT_STATUSES.has(update.status)) errors.push(label + ".commitment_update.status is invalid.");
         if (update.scheduled_game_date !== undefined && !isDate(update.scheduled_game_date)) errors.push(label + ".commitment_update.scheduled_game_date is invalid.");
         if (update.time_window !== undefined && !TIME_WINDOWS.has(update.time_window)) errors.push(label + ".commitment_update.time_window is invalid.");
@@ -112,6 +124,8 @@ function validateDayPlanCommitments(plan, interactionLog) {
   errors.push(...validated.errors);
   if (validated.errors.length) return errors;
 
+  if (!Array.isArray(plan.skipped_game_dates)) errors.push("gm/day_plan.skipped_game_dates must be an array.");
+  if (!Array.isArray(plan.protected_dates)) errors.push("gm/day_plan.protected_dates must be an array.");
   const skipped = new Set(Array.isArray(plan.skipped_game_dates) ? plan.skipped_game_dates : []);
   const protectedDates = new Set(Array.isArray(plan.protected_dates) ? plan.protected_dates : []);
   const expectedOpen = [];
