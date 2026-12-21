@@ -314,6 +314,15 @@
       "turn_id": "2026-12-21:slot-02",
       "reply_to_message_id": "msg-2026-05-04-student_D-01",
       "body": "澪さん、今日の紅茶の件、どうぞお気になさらないでください。返事を急かすつもりはありませんでした。もしまた機会があれば、そのときにゆっくりお話しできたら嬉しいです。"
+    },
+    {
+      "message_id": "msg-2026-05-04-student_B-01",
+      "sender_id": "student_B",
+      "recipient_id": "student_D",
+      "game_date": "2026-05-04",
+      "turn_id": "2026-12-21:slot-03",
+      "reply_to_message_id": "msg-2026-05-04-student_D-02",
+      "body": "すみれさん、気にしないでと言ってくれてありがとう。15時のお誘い、気づいたときには時間を過ぎてしまっていて、ごめんなさい。次に都合が合う日に、ぜひ紅茶をご一緒させてください。私も今度は早めに連絡するね。"
     }
   ],
   "read_receipts": [
@@ -507,6 +516,22 @@
       "game_date": "2026-05-04",
       "read_at": "2026-12-21T05:56:03+09:00",
       "turn_id": "2026-12-21:slot-01"
+    },
+    {
+      "receipt_id": "receipt-msg-2026-05-04-student_D-01-student_B",
+      "message_id": "msg-2026-05-04-student_D-01",
+      "reader_id": "student_B",
+      "game_date": "2026-05-04",
+      "read_at": "2026-12-21T10:02:05+09:00",
+      "turn_id": "2026-12-21:slot-03"
+    },
+    {
+      "receipt_id": "receipt-msg-2026-05-04-student_D-02-student_B",
+      "message_id": "msg-2026-05-04-student_D-02",
+      "reader_id": "student_B",
+      "game_date": "2026-05-04",
+      "read_at": "2026-12-21T10:02:05+09:00",
+      "turn_id": "2026-12-21:slot-03"
     }
   ]
 }

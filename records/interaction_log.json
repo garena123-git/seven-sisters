@@ -1609,6 +1609,29 @@
       "related_event_ids": [
         "INT-2026-05-04-G-A-01"
       ]
+    },
+    {
+      "event_id": "INT-2026-05-04-B-D-01",
+      "game_date": "2026-05-04",
+      "recorded_at": "2026-12-21T10:02:05+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_B",
+      "participant_character_ids": [
+        "student_B",
+        "student_D"
+      ],
+      "interaction_type": "message",
+      "summary": "白瀬澪が久遠すみれからの紅茶の誘いと、その後の気遣いのメッセージを読み、返事が遅れたことを詫びて次に都合が合う日に紅茶をご一緒したいと返信。具体的な次回日時・場所は未確定。",
+      "related_message_ids": [
+        "msg-2026-05-04-student_D-01",
+        "msg-2026-05-04-student_D-02",
+        "msg-2026-05-04-student_B-01"
+      ],
+      "status": "awaiting_response",
+      "related_event_ids": [
+        "INT-2026-05-04-D-B-01",
+        "INT-2026-05-04-D-B-02"
+      ]
     }
   ]
 }
