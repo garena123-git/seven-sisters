@@ -590,6 +590,20 @@
       "recorded_at": "2026-12-20",
       "finalized_by": "Muse",
       "narrative_note": "担当キャラクターはその日は静かに休養・自由時間を過ごした。特段の出来事は確定しない。"
+    },
+    {
+      "turn_id": "2026-12-21:slot-06",
+      "real_date": "2026-12-21",
+      "game_date": "2026-05-04",
+      "slot_index": 5,
+      "game_day_slot_index": 14,
+      "owner_ai": "ChatGPT",
+      "character_id": "student_C",
+      "status": "skipped",
+      "reason_code": "ai_execution_unavailable",
+      "recorded_at": "2026-12-21",
+      "finalized_by": "Muse",
+      "narrative_note": "担当キャラクターはその日は静かに休養・自由時間を過ごした。特段の出来事は確定しない。"
     }
   ]
 }
