@@ -136,6 +136,8 @@ records/diary_index.jsonはObserver Consoleの記録室が読む公開用イン�
 通常の実行許容時間を過ぎたslotは原則としてSKIP_RULESに従い、バックフィルしない。ただしユーザーが特定の未確定slotと担当キャラクターの更新を明示的に依頼した場合に限り、ChatGPT GMは一度限りの遅延補完を実施できる。その場合、元のturn_id・real_date・game_dateを保持し、schedule・update_history・AI更新日誌にrecovery metadata（user_authorized_late_recovery、実行窓外であること、承認日）を記録する。他の期限切れslotを連鎖的に補完せず、通常ローテーションや過去履歴を変更しない。
 
 ## Episode Theater・Narrative Quality（追加機能）
+- ChatGPTとMuseは、自分の通常slotごとに通常キャラクター更新を完了した後、新規Episodeに値する題材があるかを任意に確認する。起案はノルマではなく、題材がなければ作成しない。特定の日付・曜日・GM checkpointを待つ必要はないが、独立したEpisode専用スケジュールや追加slotは設けない。
+- 題材は最新mainに記録された日記・interaction_log・story_threads・確定済み約束などから選び、重複や未確定事項の既成事実化を避ける。レビュー待ち・自分の修整待ちを新規起案より優先し、未完了草稿がある間は新規起案を控える。通常slotあたりEpisode補助作業は最大1件とし、通常更新を省略しない。
 - 起案AIは、複数キャラクターが登場する会話劇・エピソード全体を起案してよい。参加者は担当AI・キャラクターの正本プロフィールから確認する。
 - 他AI担当キャラクターの台詞・外から観察できる行動はShared Scene Permissionと連続性の範囲で脚本化できる。ただし他AI担当キャラクターの内面独白・感情・動機・恋愛感情・重要な意思決定は代筆しない。
 - 新規エピソードは episodes/drafts/<episode_id>.json に保存し、他AI担当キャラクターが含まれる場合は、そのowner_aiのレビューを必須とする。レビューは担当AIの通常slotで approve または理由付き request_changes を選ぶ。未回答を承認とみなさない。
