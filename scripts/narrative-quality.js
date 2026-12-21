@@ -99,18 +99,25 @@ function derivePlayedGameDates({ timeProgression, updateHistory } = {}) {
   const skipped = updateHistory && Array.isArray(updateHistory.skipped_turns) ? updateHistory.skipped_turns : [];
   const terminal = [...committed, ...skipped];
   const played = [];
+  const slotPattern = /^(\d{4}-\d{2}-\d{2}):slot-(\d{2})$/;
+  const addDays = (date, count) => new Date(Date.parse(date + "T00:00:00Z") + count * 86400000).toISOString().slice(0, 10);
   for (const close of progression) {
-    if (!close || close.event !== "game_day_closed" || close.status !== "completed" || !isDate(close.game_date)) continue;
+    if (!close || close.event !== "game_day_closed" || close.status !== "completed" || !isDate(close.game_date) || !isDate(close.real_date) || typeof close.turn_id !== "string") continue;
+    const closeMatch = slotPattern.exec(close.turn_id);
+    if (!closeMatch || closeMatch[1] !== close.real_date || Number(closeMatch[2]) !== 8) continue;
+    const expectedDates = [addDays(close.real_date, -1), close.real_date];
     const turns = terminal.filter(row => row && row.game_date === close.game_date && typeof row.turn_id === "string");
-    const slotsByRealDate = new Map();
+    const slotsByRealDate = new Map(expectedDates.map(date => [date, new Set()]));
     for (const row of turns) {
-      const match = /^(\\d{4}-\\d{2}-\\d{2}):slot-(\\d{2})$/.exec(row.turn_id);
-      if (!match) continue;
-      if (!slotsByRealDate.has(match[1])) slotsByRealDate.set(match[1], new Set());
+      const match = slotPattern.exec(row.turn_id);
+      if (!match || !slotsByRealDate.has(match[1])) continue;
       slotsByRealDate.get(match[1]).add(Number(match[2]));
     }
-    const completeRealDates = [...slotsByRealDate.values()].filter(slots => slots.size === 8 && [1,2,3,4,5,6,7,8].every(n => slots.has(n)));
-    if (completeRealDates.length === 2 && slotsByRealDate.size === 2 && turns.some(row => row.turn_id === close.turn_id)) played.push(close.game_date);
+    const bothPhasesComplete = expectedDates.every(date => {
+      const slots = slotsByRealDate.get(date);
+      return slots.size === 8 && [1,2,3,4,5,6,7,8].every(n => slots.has(n));
+    });
+    if (bothPhasesComplete && turns.some(row => row.turn_id === close.turn_id)) played.push(close.game_date);
   }
   return [...new Set(played)].sort();
 }

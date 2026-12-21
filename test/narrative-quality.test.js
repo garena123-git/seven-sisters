@@ -47,9 +47,11 @@ test("quality state rejects character-specific fields", () => {
 test("only game dates closed by the 16-slot GM record enter quality windows", () => {
   const history = { committed_turns: [], skipped_turns: [] };
   for (const day of ["2026-12-18", "2026-12-19"]) for (let slot = 1; slot <= 8; slot++) history.committed_turns.push({ game_date: "2026-05-03", turn_id: day + ":slot-" + String(slot).padStart(2, "0") });
-  const progression = { progression_history: [{ event: "game_day_closed", status: "completed", game_date: "2026-05-03", turn_id: "2026-12-19:slot-08" }] };
+  const progression = { progression_history: [{ event: "game_day_closed", status: "completed", game_date: "2026-05-03", real_date: "2026-12-19", turn_id: "2026-12-19:slot-08" }] };
   assert.deepEqual(q.derivePlayedGameDates({ timeProgression: progression, updateHistory: history }), ["2026-05-03"]);
   history.committed_turns.pop();
   assert.deepEqual(q.derivePlayedGameDates({ timeProgression: progression, updateHistory: history }), []);
+  const badClose = { progression_history: [{ ...progression.progression_history[0], real_date: "2026-12-20", turn_id: "2026-12-19:slot-08" }] };
+  assert.deepEqual(q.derivePlayedGameDates({ timeProgression: badClose, updateHistory: { committed_turns: [...history.committed_turns, { game_date: "2026-05-03", turn_id: "2026-12-20:slot-01" }], skipped_turns: [] } }), []);
   assert.equal(q.buildQualitySnapshot([assessment("2026-05-03")]).dimensions.yuri.windows[3].status, "insufficient_data");
 });
