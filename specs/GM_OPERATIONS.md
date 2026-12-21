@@ -108,6 +108,16 @@ slot AIは、担当キャラクターの記録と同じ原子的commitで通常�
 
 Pure transition builderは状態候補を返すだけでGitHubへ書き込まない。GMタスクは常に最新mainを取得し、候補の全ファイルを一つのGit Data API commitにまとめ、expected SHA付きでmainを更新する。
 
+### Active plannerにおける約束・day planのfail-closed検証
+
+- Active modeのpreflight、midpoint review、game-day closeでは、`planActiveGMOperations` と各transition builderへ、同一HEADから取得した `records/interaction_log.json` 全体を `interactionLog` として渡す。ファイル欠落時に空のentriesへ置き換えない。
+- `planActiveGMOperations` は `scripts/continuity.js` の `validateInteractionLog` と `validateDayPlanCommitments` を利用し、day_plan.open_commitment_ids・accepted commitment・protected_dates・skipped_game_datesの一致を事前に確認する。不一致時は `commitment_day_plan_reconciliation_required` で停止し、preflight・midpoint・date closeを実行しない。
+- `buildCloseTransition` は現行day_planだけでなく、次の `nextDayPlan` も同じinteractionLogで検証する。次の計画がaccepted commitmentをスキップする、保護していない、open IDが不足・過剰の場合は遷移を拒否する。
+- 期限切れslotの単発skipは、GM全体の日付進行とは別の端末確定として引き続き処理できる。ただしskipそのものはgame_dateを進めず、accepted commitmentを変更しない。
+- `buildSkipTransition` が作る新規記録の注記は `operational_note` とする。既存履歴の `narrative_note` は変更せず、作中の事実やキャラクター知識として扱わない。
+- Active executorのテストでは、accepted commitmentがopen_commitment_idsから欠けたpreflight、次のday planが約束日をskipするclose、正常な保護済み約束、skip noteのフィールドをそれぞれ検証する。
+
+
 ## Phase-2 slot-01 handoff contract
 
 The transition after phase-1 slot-08 deliberately sets `gm/current_state.json` to `gm_phase: "awaiting_phase_2_slot_01"` and `status: "ready"`. This marker is the expected handoff state for phase-2 slot-01; it is not a stale GM lock and must not block the assigned character slot. The marker is GM lifecycle metadata and is not required to be duplicated in `system/world_state.json`. The shared cursor fields (`current_real_date`, `current_game_date`, `current_phase`, `next_slot_index`, `current_turn_id`) must still match exactly in both state files.
@@ -141,7 +151,19 @@ After phase-2 slot-01 is committed or skipped, the slot transition changes `gm_p
 - Episodeの起案・参加AIレビュー・起案者修整は担当AIの通常slotに追加する作業として扱う。公開は全担当AIの現行version承認とGMの公開前検証が揃った場合だけ。
 - Episode公開によって個人日記・人格状態・relationship_views・interaction_logを自動更新しない。各記録は既存の所有権と追記専用ルールに従う。
 - GitHub Pagesは episodes/index.json と episodes/published/ のみ配信し、draftsを配信物へ含めない。ただしPublic repositoryのdraft branch/commitはGitHub上で公開される点に注意する。
-\n\n## 現実のJST時計と次回cursorの日付を分離する\n\n`world_state.current_real_date` と `gm/current_state.current_real_date` は「次に実行するslotの日付」を示す。phase 2 slot-08のcloseが20:00前後に完了すると、現実の暦日がまだ同日でも、これらのcursorは翌real_dateへ先行する。したがってcursorの日付を現在の壁時計の日付として扱ってはならない。\n\n- checkpoint実行時の `now` は、Asia/Tokyoの現実のJST日時から独立に取得する。offset付きISO 8601日時を優先し、UTC値を使う場合も必ずJSTへ変換する。\n- `world_state` / `gm/current_state` の `current_real_date` はcursor照合にのみ使い、現実時刻の代用にしない。\n- phase 2 slot-08のclose完了後、同じ夜の22:00監査では、当日のphase 2 schedule、16 slot terminal、`game_day_closed` record、次real_dateのcursor、次day planを照合する。一致すれば `already_applied` / `game_day_close_observed` とし、翌日scheduleのpendingを期限切れ扱いしない。\n- 期限切れpendingは、壁時計より前の日付、または壁時計と同日でslot実行窓の終了時刻を過ぎたものだけ。未来real_dateのpendingは期限切れではない。\n- 正確なJST時計を取得できない、または実行時刻とtask実行窓が整合しない場合は、日付を推測せず `clock_unavailable` / `clock_mismatch` としてfail-closedで停止する。\n- 回帰テスト `shadow treats a next-real-date cursor as future after same-night close` は、close後の翌日cursorを持つ22:00監査が前日phase 2のclose観測として扱われることを保証する。\n
+
+
+## 現実のJST時計と次回cursorの日付を分離する
+
+`world_state.current_real_date` と `gm/current_state.current_real_date` は「次に実行するslotの日付」を示す。phase 2 slot-08のcloseが20:00前後に完了すると、現実の暦日がまだ同日でも、これらのcursorは翌real_dateへ先行する。したがってcursorの日付を現在の壁時計の日付として扱ってはならない。
+
+- checkpoint実行時の `now` は、Asia/Tokyoの現実のJST日時から独立に取得する。offset付きISO 8601日時を優先し、UTC値を使う場合も必ずJSTへ変換する。
+- `world_state` / `gm/current_state` の `current_real_date` はcursor照合にのみ使い、現実時刻の代用にしない。
+- phase 2 slot-08のclose完了後、同じ夜の22:00監査では、当日のphase 2 schedule、16 slot terminal、`game_day_closed` record、次real_dateのcursor、次day planを照合する。一致すれば `already_applied` / `game_day_close_observed` とし、翌日scheduleのpendingを期限切れ扱いしない。
+- 期限切れpendingは、壁時計より前の日付、または壁時計と同日でslot実行窓の終了時刻を過ぎたものだけ。未来real_dateのpendingは期限切れではない。
+- 正確なJST時計を取得できない、または実行時刻とtask実行窓が整合しない場合は、日付を推測せず `clock_unavailable` / `clock_mismatch` としてfail-closedで停止する。
+- 回帰テスト `shadow treats a next-real-date cursor as future after same-night close` は、close後の翌日cursorを持つ22:00監査が前日phase 2のclose観測として扱われることを保証する。
+
 
 ## Shadow観測の証跡とread-only境界
 
