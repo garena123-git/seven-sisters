@@ -1861,6 +1861,53 @@
         "status": "completed",
         "reason": "16時半ごろ中庭で実際に対面し、乃々花が写真を見せたため。"
       }
+    },
+    {
+      "event_id": "INT-2026-05-05-D-B-02",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-23T08:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_D",
+      "participant_character_ids": [
+        "student_D",
+        "student_B"
+      ],
+      "interaction_type": "shared_activity",
+      "location": "寮ラウンジ",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "久遠すみれは白瀬澪からの承諾返信（msg-2026-05-05-student_B-01）を本人として読み、既読を記録した（receipt-2026-05-05-student_D-B-02）。",
+        "15時半ごろ、寮ラウンジですみれと澪が対面し、すみれが用意した紅茶と小さな焼き菓子を囲んだ。澪は文庫本を持って来て「遅れずに来られました」と言った。",
+        "二人は紅茶の香りや、図書室前で話した本のことを短く話した。次回の具体的な日時・場所は決めていない。",
+        "すみれは帰宅後、今日のお礼を澪へ送信した（msg-2026-05-05-student_D-02）。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_D-01",
+        "msg-2026-05-05-student_B-01",
+        "msg-2026-05-05-student_D-02"
+      ],
+      "pending_response": true,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-05-D-B-01",
+        "INT-2026-05-05-B-D-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_D",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_B",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "Shared Scene Permissionに基づく合意済み約束の実施。澪の内面・感情・動機・将来の約束への承諾は確定しない。お礼メッセージへの澪の既読・返答は未確定。関係性数値の変更なし。",
+      "commitment_update": {
+        "commitment_id": "INT-2026-05-05-B-D-01",
+        "status": "completed",
+        "reason": "15時半ごろ寮ラウンジで実際に対面し、紅茶の約束を実施したため。"
+      }
     }
   ],
   "entry_schema": {

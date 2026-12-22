@@ -413,6 +413,15 @@
       "turn_id": "2026-12-22:slot-07",
       "reply_to_message_id": "msg-2026-05-05-student_C-01",
       "body": "ひよりさん、返事ありがとう！ 足運びとラケットの軌道が伝わるカットを選んでくれてるんだね。急かすつもりは全然ないから、ゆっくりで大丈夫だよ。もし今夜見せてもらえるなら、部屋で一緒に見たいな。別の日でも平気。楽しみに待ってるね。"
+    },
+    {
+      "message_id": "msg-2026-05-05-student_D-02",
+      "sender_id": "student_D",
+      "recipient_id": "student_B",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-23:slot-02",
+      "reply_to_message_id": "msg-2026-05-05-student_B-01",
+      "body": "澪さん、今日はありがとうございました。紅茶の香りの話も、本の話も、ゆっくりできて嬉しかったです。返事は急がなくて大丈夫です。よい夜を。"
     }
   ],
   "read_receipts": [
@@ -702,6 +711,14 @@
       "game_date": "2026-05-05",
       "read_at": "2026-12-23T06:02:19+09:00",
       "turn_id": "2026-12-23:slot-01"
+    },
+    {
+      "receipt_id": "receipt-2026-05-05-student_D-B-02",
+      "message_id": "msg-2026-05-05-student_B-01",
+      "reader_id": "student_D",
+      "game_date": "2026-05-05",
+      "read_at": "2026-12-23T08:01:00+09:00",
+      "turn_id": "2026-12-23:slot-02"
     }
   ]
 }

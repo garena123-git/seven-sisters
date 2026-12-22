@@ -7,7 +7,9 @@
       "evidence_ids": [
         "diary-student_D-2026-04-26-01",
         "diary-student_D-2026-05-04-02",
-        "diary-student_D-2026-05-05-01"
+        "diary-student_D-2026-05-05-01",
+        "diary-student_D-2026-05-05-02",
+        "INT-2026-05-05-D-B-02"
       ],
       "since_game_date": "2026-04-26"
     }
@@ -21,7 +23,9 @@
       "evidence_ids": [
         "diary-student_D-2026-04-18-01",
         "diary-student_D-2026-05-03-01",
-        "diary-student_D-2026-05-03-02"
+        "diary-student_D-2026-05-03-02",
+        "diary-student_D-2026-05-05-02",
+        "INT-2026-05-05-D-B-02"
       ]
     },
     {
@@ -33,28 +37,10 @@
       ]
     }
   ],
-  "open_concerns": [
-    {
-      "id": "open-D-02",
-      "statement": "澪さんと、また紅茶を飲みながらゆっくり話す機会を作りたい",
-      "evidence_ids": [
-        "diary-student_D-2026-05-03-02",
-        "diary-student_D-2026-05-04-01",
-        "diary-student_D-2026-05-04-02",
-        "diary-student_D-2026-05-05-01"
-      ],
-      "since_game_date": "2026-05-03",
-      "related_ids": [
-        "INT-2026-05-03-D-B-02",
-        "INT-2026-05-04-D-B-01",
-        "INT-2026-05-04-D-B-02",
-        "INT-2026-05-05-D-B-01"
-      ]
-    }
-  ],
+  "open_concerns": [],
   "schema_version": "1.0",
   "character_id": "student_D",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "last_reviewed_game_date": "2026-05-03"
 }
