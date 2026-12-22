@@ -22,6 +22,18 @@ For each character, distinguish:
 These are tendencies, not mandatory beats or hidden-state values. A character may act against a tendency. Never manufacture jealousy, romance, conflict, or cruelty solely to make a scene dramatic.
 
 
+## Authority and calibration
+
+The character-specific Want, Need, Self-interest, Friction, Defense, Blind spot, and Growth condition entries in this guide are descriptive writing hypotheses and scene-level tendencies. They are not new canonical personality facts, state variables, diagnoses, or mandatory behavior rules.
+
+- The canonical character profile in `characters/` remains authoritative. This guide may enrich how an established trait appears in a diary, but it must not redefine, contradict, or silently expand the fixed profile.
+- Use a tendency only when the current scene, established history, or the character's own recorded experience gives it a credible trigger. Do not make a character display a listed weakness merely to prove the guide is being followed.
+- A single diary entry showing irritation, jealousy, avoidance, pride, or another reaction does not establish a permanent trait or ongoing emotional state. Do not carry it forward without new evidence.
+- If a guide tendency and the canonical profile appear to conflict, follow the canonical profile and treat the guide wording as an optional interpretation to be revised during a later review, not as permission to alter the character.
+- Growth conditions describe possibilities, not arcs that must happen. Do not infer growth, regression, or relationship progression from diary quality or from the passage of time alone.
+
+
+
 ## Student-age writing variation
 
 Student diaries should sound like writing produced by individual teenagers, not eight equally polished professional authors. Character voice is not only a matter of vocabulary and sentence rhythm: it also includes how well each student organizes thoughts, explains context, chooses words, notices contradictions, and revises an idea while writing.
