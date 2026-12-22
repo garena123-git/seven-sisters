@@ -1726,6 +1726,45 @@
         }
       ],
       "notes": "活動自体はINT-2026-05-04-C-E-01でaccepted。15時提案には応じず16時半をcounterofferとして提案。ましろの返答・承諾・来場・実施は未確定。"
+    },
+    {
+      "event_id": "INT-2026-05-05-F-C-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T18:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "寮の自室／channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "神谷莉子は、天音ひよりから届いていた返信（msg-2026-05-05-student_C-01）を本人として読み、既読を記録した。返信には、素振り写真のうち足運びとラケットの軌道が伝わるカットを選んでいるところで、整理してから送ることが書かれていた。",
+        "莉子はひよりへ、お礼とゆっくりで大丈夫なこと、もし今夜見せてもらえるなら同室の部屋で一緒に見たいこと、別の日でもよいことを送信した（msg-2026-05-05-student_F-01）。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_C-01",
+        "msg-2026-05-05-student_F-01"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-05-C-F-01",
+        "INT-2026-05-04-F-C-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの既読・返答・今夜の提案への承諾・写真共有は未確定。ひよりの内面・感情・動機は確定しない。"
     }
   ],
   "entry_schema": {

@@ -34,7 +34,9 @@
         "INT-2026-05-03-F-C-02",
         "diary-student_F-2026-05-04-01",
         "INT-2026-05-04-C-F-01",
-        "INT-2026-05-04-F-C-01"
+        "INT-2026-05-04-F-C-01",
+        "diary-student_F-2026-05-05-01",
+        "INT-2026-05-05-F-C-01"
       ]
     },
     {
@@ -59,6 +61,6 @@
   "schema_version": "1.0",
   "character_id": "student_F",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "last_reviewed_game_date": "2026-05-03"
 }
