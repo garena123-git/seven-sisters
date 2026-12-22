@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "assets": [
     {
       "asset_id": "still-2026-04-26-sunlit-lavender-tea",
@@ -66,6 +66,21 @@
       "caption": "5月4日、練習場所で莉子がいつものリズムで素振りを続ける。その動きを、ひよりが練習の邪魔にならない位置からスマートフォンで撮影した一場面。",
       "image": "assets/stills/2026-05-04_hiyori-riko-practice-photo.webp",
       "alt": "アプリコットオレンジのサイドポニーの天音ひよりがスマートフォンを構え、コーラルレッドのショートヘアで濃紺の学校指定ジャージを着た神谷莉子が、タータンチェックのスカート姿でラケットを振る練習の一瞬を撮影している。",
+      "created_by": "ChatGPT"
+    },
+    {
+      "asset_id": "still-2026-05-05-riko-waiting-message",
+      "game_date": "2026-05-05",
+      "diary_entry_ids": [
+        "diary-student_F-2026-05-05-01"
+      ],
+      "character_ids": [
+        "student_F"
+      ],
+      "title": "待ってる時間も、悪くない",
+      "caption": "こどもの日の朝。ひよりから届いた返信を読み、今夜一緒に写真を見られたらと伝えた莉子。急かさずに待つ時間にも、小さな期待が灯る。",
+      "image": "assets/stills/2026-05-05_riko-waiting-message.webp",
+      "alt": "コーラルレッドのショートヘアとアンバーの瞳の神谷莉子が、寮の自室のベッドに座り、濃紺の学校指定ジャージと制服のリボン姿でスマートフォンを見つめ、頬杖をついて柔らかく微笑んでいる。",
       "created_by": "ChatGPT"
     }
   ],
