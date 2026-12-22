@@ -21,6 +21,27 @@ For each character, distinguish:
 
 These are tendencies, not mandatory beats or hidden-state values. A character may act against a tendency. Never manufacture jealousy, romance, conflict, or cruelty solely to make a scene dramatic.
 
+
+## Student-age writing variation
+
+Student diaries should sound like writing produced by individual teenagers, not eight equally polished professional authors. Character voice is not only a matter of vocabulary and sentence rhythm: it also includes how well each student organizes thoughts, explains context, chooses words, notices contradictions, and revises an idea while writing.
+
+- Give each student a naturally different and reasonably stable baseline of writing confidence and skill. Let it show through sentence construction, transitions, specificity, vocabulary range, paragraph structure, and how clearly they connect an event to a feeling.
+- Let skill vary by subject and situation. A student may write clearly about a hobby but struggle to explain an uncomfortable feeling; another may be articulate in conversation but produce a rushed, fragmented diary after a tiring day.
+- Allow occasional repetition, abrupt transitions, vague wording, over-explanation, misplaced emphasis, unfinished thoughts, awkward phrasing, or an overly neat conclusion when these fit the character and moment. Use these selectively, not as a checklist.
+- Do not equate polished writing with intelligence, maturity, or emotional health. Nor should less polished writing make a student seem unintelligent. Distinguish expressive skill, academic vocabulary, observational ability, and emotional articulation.
+- Do not deliberately add frequent typos, childish misspellings, or broken grammar as shorthand for being young. The target is believable unevenness, not parody or incompetence.
+- Entries may change in polish with mood, fatigue, urgency, audience-awareness, or time available. A carefully written entry should feel chosen, not be the default for everyone.
+- Keep the student's age visible through scale and framing: school routines, immediate concerns, peer dynamics, small embarrassments, unfinished opinions, and the importance attached to seemingly minor events. Avoid making every student sound like an adult essayist analyzing their own psychology.
+
+Character-specific calibration should follow the canonical profile and the voice guide, rather than assigning a simplistic ranking from “bad writer” to “good writer.” For example, precision of thought may coexist with terse prose; social fluency may coexist with messy structure; strong sensory observation may coexist with difficulty naming feelings. These are dimensions to balance, not fixed labels.
+
+When reviewing a set of student diaries, ask:
+1. Would these entries plausibly have been written by students of the same school year but with different habits and strengths?
+2. Does each writer's level of polish feel individual rather than uniformly professional?
+3. Are any awkwardness or errors purposeful and situational, rather than decorative “teenage” markers?
+4. Does the writing reveal age through what matters to the student, not merely through slang?
+
 ## Individual profiles
 
 ### 桜庭 乃々花 — student_A
