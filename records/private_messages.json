@@ -694,6 +694,14 @@
       "game_date": "2026-05-05",
       "read_at": "2026-12-22T18:01:00+09:00",
       "turn_id": "2026-12-22:slot-07"
+    },
+    {
+      "receipt_id": "receipt-2026-05-05-student_A-G-02",
+      "message_id": "msg-2026-05-05-student_G-01",
+      "reader_id": "student_A",
+      "game_date": "2026-05-05",
+      "read_at": "2026-12-23T06:02:19+09:00",
+      "turn_id": "2026-12-23:slot-01"
     }
   ]
 }

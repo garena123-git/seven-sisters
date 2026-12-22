@@ -1765,6 +1765,102 @@
         }
       ],
       "notes": "ひよりの既読・返答・今夜の提案への承諾・写真共有は未確定。ひよりの内面・感情・動機は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-05-A-G-02",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-23T06:02:19+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "invitation_response",
+      "location": "中庭",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "桜庭乃々花は水瀬透子からの「見つけたら夕方16時半ごろ中庭にいるので声をかけてほしい」というメッセージ（msg-2026-05-05-student_G-01）を本人として読み、16時半ごろ中庭へ向かった。",
+        "乃々花は中庭で透子に会い、見つけた光の写真を見せるために来たと伝えた。これにより、同日16時半ごろ中庭で会う誘いへの参加意思が確認された。"
+      ],
+      "pending_response": false,
+      "status": "accepted",
+      "related_event_ids": [
+        "INT-2026-05-05-G-A-01"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_G-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "受け手である乃々花が実際に来場し、参加意思を示した。透子の内面・未表明の意図は記録しない。",
+      "commitment": {
+        "commitment_id": "INT-2026-05-05-A-G-02",
+        "status": "accepted",
+        "scheduled_game_date": "2026-05-05",
+        "time_window": "afternoon",
+        "time_detail": "16:30ごろ",
+        "time_confirmation": "confirmed",
+        "location": "中庭",
+        "location_confirmation": "confirmed",
+        "participant_character_ids": [
+          "student_A",
+          "student_G"
+        ]
+      }
+    },
+    {
+      "event_id": "INT-2026-05-05-A-G-03",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-23T06:02:19+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "in_person_meeting",
+      "location": "中庭",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "16時半ごろ、桜庭乃々花と水瀬透子が中庭で短く対面した。",
+        "乃々花は寮の談話スペースで見つけた、カップの縁に室内照明が丸く映った写真を透子に見せた。",
+        "透子は、カップそのものではなく縁に映った光を撮ったことに気づき、その見え方について短い感想を伝えた。",
+        "二人は同じものを見ても目に留まるところが違うことを話した。次回の具体的な日時・場所は決めていない。"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-05-G-A-01",
+        "INT-2026-05-05-A-G-02"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_G-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "観察可能な会話と共有行動のみを記録。透子の内面・感情・動機は確定しない。",
+      "commitment_update": {
+        "commitment_id": "INT-2026-05-05-A-G-02",
+        "status": "completed",
+        "reason": "16時半ごろ中庭で実際に対面し、乃々花が写真を見せたため。"
+      }
     }
   ],
   "entry_schema": {
@@ -2108,6 +2204,102 @@
         "INT-2026-05-04-D-B-01",
         "INT-2026-05-04-D-B-02"
       ]
+    },
+    {
+      "event_id": "INT-2026-05-05-A-G-02",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-23T06:02:19+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "invitation_response",
+      "location": "中庭",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "桜庭乃々花は水瀬透子からの「見つけたら夕方16時半ごろ中庭にいるので声をかけてほしい」というメッセージ（msg-2026-05-05-student_G-01）を本人として読み、16時半ごろ中庭へ向かった。",
+        "乃々花は中庭で透子に会い、見つけた光の写真を見せるために来たと伝えた。これにより、同日16時半ごろ中庭で会う誘いへの参加意思が確認された。"
+      ],
+      "pending_response": false,
+      "status": "accepted",
+      "related_event_ids": [
+        "INT-2026-05-05-G-A-01"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_G-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "受け手である乃々花が実際に来場し、参加意思を示した。透子の内面・未表明の意図は記録しない。",
+      "commitment": {
+        "commitment_id": "INT-2026-05-05-A-G-02",
+        "status": "accepted",
+        "scheduled_game_date": "2026-05-05",
+        "time_window": "afternoon",
+        "time_detail": "16:30ごろ",
+        "time_confirmation": "confirmed",
+        "location": "中庭",
+        "location_confirmation": "confirmed",
+        "participant_character_ids": [
+          "student_A",
+          "student_G"
+        ]
+      }
+    },
+    {
+      "event_id": "INT-2026-05-05-A-G-03",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-23T06:02:19+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_A",
+      "participant_character_ids": [
+        "student_A",
+        "student_G"
+      ],
+      "interaction_type": "in_person_meeting",
+      "location": "中庭",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "16時半ごろ、桜庭乃々花と水瀬透子が中庭で短く対面した。",
+        "乃々花は寮の談話スペースで見つけた、カップの縁に室内照明が丸く映った写真を透子に見せた。",
+        "透子は、カップそのものではなく縁に映った光を撮ったことに気づき、その見え方について短い感想を伝えた。",
+        "二人は同じものを見ても目に留まるところが違うことを話した。次回の具体的な日時・場所は決めていない。"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-05-G-A-01",
+        "INT-2026-05-05-A-G-02"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_G-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_A",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "観察可能な会話と共有行動のみを記録。透子の内面・感情・動機は確定しない。",
+      "commitment_update": {
+        "commitment_id": "INT-2026-05-05-A-G-02",
+        "status": "completed",
+        "reason": "16時半ごろ中庭で実際に対面し、乃々花が写真を見せたため。"
+      }
     }
   ]
 }
