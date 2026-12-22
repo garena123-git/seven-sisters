@@ -69,3 +69,17 @@ This is the verified direct Git Data API workflow for adding or replacing binary
 ## Reusable staging script
 
 `scripts/stage-webp-upload.mjs` creates the Base64 transfer pack and hash manifest. It does not call GitHub or modify the repository. It refuses a non-empty output directory and never deletes pre-existing files. It requires Node.js and Git, and should be run from inside a Git working tree.
+
+## Failure recovery and autonomous retry policy
+
+A transient failure is not a reason to stop after the first attempt. Make bounded, evidence-based recovery attempts without waiting for a new user instruction.
+
+1. **Classify before retrying.** Separate transfer/readback failures, GitHub API failures, compare-and-swap conflicts, manifest/schema failures, CI failures, and Pages propagation/browser failures. Preserve the source image and verified hashes.
+2. **Retry transient reads and API operations.** For timeouts, rate limits, temporary 5xx errors, incomplete fetches, or queued/running workflow checks, wait briefly and retry the exact read/check. If a write response was lost, inspect GitHub first; do not create duplicate blobs or commits blindly.
+3. **Recover transfer failures.** Re-read all numbered chunks, reassemble, and verify chunk hashes, total Base64 length, decoded byte count, SHA-256, and Git Blob SHA. If a chunk is missing or damaged, regenerate the pack from the preserved source image into a new empty staging directory. Never patch Base64 by guesswork.
+4. **Recover a branch lease conflict.** Fetch the new main HEAD, its tree, and the current manifest. Rebuild the intended image+manifest change on that exact state, re-check duplicate asset IDs and paths, recreate the tree and commit, then retry update_ref with force=true and expected_sha equal to the newly fetched HEAD. Never retry against stale state.
+5. **Recover CI/deployment failures.** Inspect failed job logs, fix only the identified cause, commit the correction, and verify Validate and Pages Deploy again. Queued or in-progress is neither success nor failure; poll until a conclusion. If Pages succeeds but the site is still propagating, retry the public URL after a short delay and distinguish propagation delay from deployment failure.
+6. **Keep retries bounded and safe.** Make up to three recovery cycles for transient or mechanically repairable failures. Do not repeat an identical failing write without changing the cause. Never weaken validation, skip hashes, overwrite unrelated files, or publish an image without its manifest entry. Stop for genuine content contradictions, missing source evidence, permission denial, or unresolved schema ambiguity.
+7. **Prevent duplicates.** Before each retry, inspect main and records/visual_assets.json for the target asset ID and image path. If both exist and hashes match, treat the upload as already committed and continue verification. If only one side exists, reconcile the partial state from latest main instead of appending a second copy.
+8. **Report accurately.** State failure class, retry count, recovery performed, final commit, byte/hash checks, Validate/Deploy conclusions, and whether Gallery and diary view were visually confirmed. Never describe an unverified state as published successfully.
+
