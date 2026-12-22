@@ -24,7 +24,7 @@ AI更新日誌は制作過程の要約であり、キャラクター世界内の
 
 ## Voice and human complexity
 
-Personal diaries must follow `specs/DIARY_VOICE_GUIDE.md`. The guide defines character-specific attention, voice, wants, self-interest, friction, emotional defenses, blind spots, and evolution. It supplements rather than overrides canonical character profiles. Mixed feelings and imperfect self-understanding are allowed; do not force flaws or relationship progression. Apply to future entries only and preserve objective continuity and ownership boundaries.
+Personal diaries must follow `specs/DIARY_VOICE_GUIDE.md`. The guide defines character-specific attention, voice, wants, self-interest, friction, emotional defenses, blind spots, and evolution. It supplements rather than overrides canonical character profiles. Mixed feelings and imperfect self-understanding are allowed; do not force flaws or relationship progression. Apply to future entries only and preserve objective continuity and ownership boundaries. For student diaries, also vary writing proficiency, organization, vocabulary, and emotional articulation in an age-appropriate way: students should not all sound equally polished or like adult essayists. Allow situational unevenness without using frequent errors or simplistic “teen slang” as caricature.
 
 ## Other characters in a personal diary
 
