@@ -22,6 +22,10 @@ Observer Consoleの「記録室」から、作中の日常記録と複数AIに�
 
 AI更新日誌は制作過程の要約であり、キャラクター世界内の記録ではない。キャラクターに読ませたり、作中の知識として扱ったりしない。内部の逐語的な思考過程を記録する必要はなく、判断の結果・根拠の要約・実施内容・引継ぎ事項を簡潔に記す。
 
+## Voice and human complexity
+
+Personal diaries must follow `specs/DIARY_VOICE_GUIDE.md`. The guide defines character-specific attention, voice, wants, self-interest, friction, emotional defenses, blind spots, and evolution. It supplements rather than overrides canonical character profiles. Mixed feelings and imperfect self-understanding are allowed; do not force flaws or relationship progression. Apply to future entries only and preserve objective continuity and ownership boundaries.
+
 ## Other characters in a personal diary
 
 個人日記は本人の主観的な記録であり、本人の内面・記憶・選択は担当AIだけが確定する。一方、日記の場面に登場する他キャラクターの外面的な行動・表情・仕草・発言は、specs/INTERACTION_RULES.md の Shared Scene Permission に従って描写してよい。
