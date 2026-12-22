@@ -1514,6 +1514,61 @@
         }
       ],
       "notes": "澪の既読・返答・承諾・具体的な約束は未確定。澪の内面・行動は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-05-B-D-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T09:55:45+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_B",
+      "participant_character_ids": [
+        "student_B",
+        "student_D"
+      ],
+      "interaction_type": "invitation_response",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "白瀬澪は久遠すみれからの15時半ごろ寮ラウンジで紅茶を飲む提案（msg-2026-05-05-student_D-01）を本人として読み、既読を記録した。",
+        "澪は今日の提案を承諾し、15時半ごろ寮ラウンジで紅茶をご一緒する旨を返信した（msg-2026-05-05-student_B-01）。",
+        "双方の参加意思、日付、時間帯・時刻、場所、活動内容が確認された。実際の合流・活動はまだ発生していない。"
+      ],
+      "pending_response": false,
+      "status": "accepted",
+      "related_event_ids": [
+        "INT-2026-05-05-D-B-01",
+        "INT-2026-05-04-D-B-01",
+        "INT-2026-05-04-D-B-02"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_D-01",
+        "msg-2026-05-05-student_B-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_B",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_D",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "澪の返信により15時半ごろ・寮ラウンジでの紅茶が合意済み。すみれ側の既読は未確定。実施結果は同日phase 2で描写する。",
+      "commitment": {
+        "commitment_id": "INT-2026-05-05-B-D-01",
+        "status": "accepted",
+        "scheduled_game_date": "2026-05-05",
+        "time_window": "afternoon",
+        "time_detail": "15:30ごろ",
+        "time_confirmation": "confirmed",
+        "location": "寮ラウンジ",
+        "location_confirmation": "confirmed",
+        "participant_character_ids": [
+          "student_B",
+          "student_D"
+        ]
+      }
     }
   ],
   "entry_schema": {
