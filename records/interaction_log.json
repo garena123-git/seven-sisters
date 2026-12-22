@@ -1608,6 +1608,46 @@
         }
       ],
       "notes": "乃々花の既読・返答・来場・承諾・具体的な約束は未確定。乃々花の内面・感情・動機は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-05-E-C-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T14:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "寮の自室／channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "小鳥遊ましろは朝、乃々花に見てもらった花のスケッチと昨日描き直した花のスケッチを並べて確認した。",
+        "ましろは天音ひよりへ、今日の午後はスケッチを二枚とも持っていくこと、15時ごろ中庭の花壇のそばが難しければ別の時間でも大丈夫なことを送信した（msg-2026-05-05-student_E-01）。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-04-student_C-01",
+        "msg-2026-05-04-student_E-02",
+        "msg-2026-05-05-student_E-01"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-C-E-01",
+        "INT-2026-05-04-E-C-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの既読・返答・15時提案への承諾・来場は未確定。午後の見比べへの参加合意はINT-2026-05-04-C-E-01で維持され、具体時刻のみ確定待ち。ひよりの内面・感情・動機は確定しない。"
     }
   ],
   "entry_schema": {
