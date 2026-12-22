@@ -84,7 +84,7 @@ The canonical window is configured by `system/rotation_schedule.json.slot_execut
 
 
 ## 6a. AI update diary (required)
-個人日記の執筆時は `specs/DIARY_VOICE_GUIDE.md` を参照し、担当キャラクター固有の視点・文体・欲求・利己性・弱さ・感情の防衛・盲点を反映する。既存の固定プロフィールを上書きせず、欠点・嫉妬・葛藤を毎回の必須要素にしない。感情や関係性をイベント・品質評価から自動進行させない。同じ場面の描写は、観察対象・記憶の選択・解釈・省略・文章リズムまで差別化する。他キャラクターの内面を事実として代筆しない。
+個人日記の執筆前に `specs/DIARY_VOICE_GUIDE.md` の全文を直接読む。担当キャラクター固有の視点・文体・欲求・利己性・弱さ・感情の防衛・盲点を、現在の場面や確定済みの経験に根拠がある場合だけ反映する。ガイドの個別要素は描写上の仮説・傾向であり、新しい確定プロフィールや必須行動ではない。既存の固定プロフィールを上書きせず、両者が食い違う場合は固定プロフィールを優先する。単発の反応を恒常的な性格・感情状態として引き継がない。欠点・嫉妬・葛藤を毎回の必須要素にしない。感情や関係性をイベント・品質評価から自動進行させない。同じ場面の描写は、観察対象・記憶の選択・解釈・省略・文章リズムまで差別化する。他キャラクターの内面を事実として代筆しない。
 
 各slotの主担当キャラクター更新につきrecords/diary_index.jsonのai_update_diariesへ1件追記する。real_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを記録する。これはメタ視点の制作ログであり、作中の出来事・キャラクターの知識とは分離する。逐語的な内部思考ではなく、更新結果・判断の要約・引継ぎを記す。
 学園日誌と個人日記も同ファイルのschool_diaries、character_diariesへ追記する。個人日記は当該キャラクターのowner_aiのみが更新する。同一slotで複数の自分担当キャラクターが意味のある経験をした場合、人物ごとに独立した個人日記entryを作成し、同じturn_idを付けてよい。AI更新日誌は1slotにつき1件のままとする。既存エントリーは上書き・削除しない。今回の記録をターンの他の変更と同じ原子的コミットに含める。
