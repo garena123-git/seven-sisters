@@ -48,6 +48,8 @@ Student diaries should sound like writing produced by individual teenagers, not 
 
 Character-specific calibration should follow the canonical profile and the voice guide, rather than assigning a simplistic ranking from “bad writer” to “good writer.” For example, precision of thought may coexist with terse prose; social fluency may coexist with messy structure; strong sensory observation may coexist with difficulty naming feelings. These are dimensions to balance, not fixed labels.
 
+For the first calibration period, do not assign or publish fixed writer-skill rankings for individual students. Observe actual entries across roughly seven game days, then review four separate dimensions: (1) organization and structure, (2) vocabulary and expressive range, (3) ability to turn observations into prose, and (4) ability to articulate feelings. Treat any assessment as a revisable working hypothesis, not a canonical profile fact. Consider subject, mood, fatigue, urgency, and available time before concluding that a pattern is a stable strength or limitation.
+
 When reviewing a set of student diaries, ask:
 1. Would these entries plausibly have been written by students of the same school year but with different habits and strengths?
 2. Does each writer's level of polish feel individual rather than uniformly professional?
