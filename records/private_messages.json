@@ -386,6 +386,24 @@
       "turn_id": "2026-12-22:slot-05",
       "reply_to_message_id": "msg-2026-05-04-student_C-01",
       "body": "ひよりさん、おはようございます。今日の午後、スケッチを二枚とも持っていきますね。15時ごろ、中庭の花壇のそばが難しければ、別の時間でも大丈夫です。花びらの端の色が、写真と並べるとどう見えるのか、楽しみにしています。"
+    },
+    {
+      "message_id": "msg-2026-05-05-student_C-01",
+      "sender_id": "student_C",
+      "recipient_id": "student_F",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-22:slot-06",
+      "reply_to_message_id": "msg-2026-05-04-student_F-01",
+      "body": "莉子ちゃん、連絡ありがとう。あの日の写真、動きの流れがきれいに残っているものが何枚かあったよ。今、足運びとラケットの軌道が伝わるカットを選んでいるところ。ちゃんと見てもらえるように整理してから送るね。もう少しだけ待っていて♪"
+    },
+    {
+      "message_id": "msg-2026-05-05-student_C-02",
+      "sender_id": "student_C",
+      "recipient_id": "student_E",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-22:slot-06",
+      "reply_to_message_id": "msg-2026-05-05-student_E-01",
+      "body": "ましろさん、メッセージありがとう。二枚とも持ってきてくれるの、楽しみ。15時ごろは少し間に合わなさそうだから、もし大丈夫なら16時半ごろ、中庭の花壇のそばではどうかな？ 難しければ午後の別の時間でも、また今度でも大丈夫だよ。写真も見比べやすいものを選んでいくね。"
     }
   ],
   "read_receipts": [
@@ -643,6 +661,22 @@
       "game_date": "2026-05-05",
       "read_at": "2026-12-22T12:01:00+09:00",
       "turn_id": "2026-12-22:slot-04"
+    },
+    {
+      "receipt_id": "receipt-2026-05-05-student_C-E-01",
+      "message_id": "msg-2026-05-05-student_E-01",
+      "reader_id": "student_C",
+      "game_date": "2026-05-05",
+      "read_at": "2026-12-22T16:04:24+09:00",
+      "turn_id": "2026-12-22:slot-06"
+    },
+    {
+      "receipt_id": "receipt-2026-05-05-student_C-F-01",
+      "message_id": "msg-2026-05-04-student_F-01",
+      "reader_id": "student_C",
+      "game_date": "2026-05-05",
+      "read_at": "2026-12-22T16:04:24+09:00",
+      "turn_id": "2026-12-22:slot-06"
     }
   ]
 }

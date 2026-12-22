@@ -1648,6 +1648,84 @@
         }
       ],
       "notes": "ひよりの既読・返答・15時提案への承諾・来場は未確定。午後の見比べへの参加合意はINT-2026-05-04-C-E-01で維持され、具体時刻のみ確定待ち。ひよりの内面・感情・動機は確定しない。"
+    },
+    {
+      "event_id": "INT-2026-05-05-C-F-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T16:04:24+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_C",
+      "participant_character_ids": [
+        "student_C",
+        "student_F"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "天音ひよりは神谷莉子から5月4日の撮影へのお礼と、選んだ写真があれば見せてほしい旨のメッセージ（msg-2026-05-04-student_F-01）を本人として読み、既読を記録した。",
+        "ひよりは写真のうち足運びとラケットの軌道が伝わるカットを選んでいること、整理してから見せることを莉子へ返信した（msg-2026-05-05-student_C-01）。写真の共有はまだ行っていない。"
+      ],
+      "pending_response": false,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-C-F-01",
+        "INT-2026-05-04-F-C-01"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-04-student_F-01",
+        "msg-2026-05-05-student_C-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_F",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "写真の選別・送信・共有は未完了。莉子の既読・返答は未確定。写真公開は確定していない。"
+    },
+    {
+      "event_id": "INT-2026-05-05-C-E-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T16:04:24+09:00",
+      "recorded_by_ai": "ChatGPT",
+      "initiator_character_id": "student_C",
+      "participant_character_ids": [
+        "student_C",
+        "student_E"
+      ],
+      "interaction_type": "invitation_response",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "天音ひよりは小鳥遊ましろから5月5日15時ごろ中庭の花壇そばでスケッチと写真を見比べたい旨のメッセージ（msg-2026-05-05-student_E-01）を本人として読み、既読を記録した。",
+        "ひよりは15時ごろには間に合わない見込みを伝え、16時半ごろ中庭の花壇そばで会うことを提案した（msg-2026-05-05-student_C-02）。ましろの返答・承諾は未確定。"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-C-E-01",
+        "INT-2026-05-04-E-C-02"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_E-01",
+        "msg-2026-05-05-student_C-02"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_E",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "活動自体はINT-2026-05-04-C-E-01でaccepted。15時提案には応じず16時半をcounterofferとして提案。ましろの返答・承諾・来場・実施は未確定。"
     }
   ],
   "entry_schema": {
