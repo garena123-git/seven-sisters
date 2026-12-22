@@ -368,6 +368,15 @@
       "turn_id": "2026-12-22:slot-03",
       "reply_to_message_id": "msg-2026-05-05-student_D-01",
       "body": "すみれさん、お誘いありがとうございます。今日の15時半ごろでしたら、ぜひご一緒したいです。寮のラウンジですね。紅茶も焼き菓子も楽しみにしています。今度は遅れずに伺いますね。"
+    },
+    {
+      "message_id": "msg-2026-05-05-student_G-01",
+      "sender_id": "student_G",
+      "recipient_id": "student_A",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-22:slot-04",
+      "reply_to_message_id": "msg-2026-05-05-student_A-01",
+      "body": "乃々花さん、お返事ありがとうございます。見つけたら声をかけてもらえるの、嬉しいです。無理に探さなくて大丈夫です。もし今日見つけたら、夕方16時半ごろ中庭にいるので、声をかけてください。見つからなければ、別の日で大丈夫です。"
     }
   ],
   "read_receipts": [
@@ -617,6 +626,14 @@
       "game_date": "2026-05-05",
       "read_at": "2026-12-22T09:55:45+09:00",
       "turn_id": "2026-12-22:slot-03"
+    },
+    {
+      "receipt_id": "receipt-2026-05-05-student_G-A-01",
+      "message_id": "msg-2026-05-05-student_A-01",
+      "reader_id": "student_G",
+      "game_date": "2026-05-05",
+      "read_at": "2026-12-22T12:01:00+09:00",
+      "turn_id": "2026-12-22:slot-04"
     }
   ]
 }

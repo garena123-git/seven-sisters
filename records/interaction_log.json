@@ -1569,6 +1569,45 @@
           "student_D"
         ]
       }
+    },
+    {
+      "event_id": "INT-2026-05-05-G-A-01",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-22T12:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_G",
+      "participant_character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "interaction_type": "invitation",
+      "location": "channel: private_message",
+      "time_window": "morning",
+      "confirmed_facts": [
+        "水瀬透子は、桜庭乃々花から届いていた返信（msg-2026-05-05-student_A-01）を本人として読み、既読を記録した。返信には、今度は自分が見つけた光も見てもらえたら嬉しいこと、見つけたらまた声をかけることが書かれていた。",
+        "透子は、無理に探さなくてよいこと、もし今日見つけたら夕方16時半ごろ中庭にいるので声をかけてほしいこと、見つからなければ別の日でもよいことを乃々花へ送信した（msg-2026-05-05-student_G-01）。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_A-01",
+        "msg-2026-05-05-student_G-01"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-04-G-A-02",
+        "INT-2026-05-05-A-G-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "乃々花の既読・返答・来場・承諾・具体的な約束は未確定。乃々花の内面・感情・動機は確定しない。"
     }
   ],
   "entry_schema": {
