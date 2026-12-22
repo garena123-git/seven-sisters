@@ -98,6 +98,7 @@ ChatGPTとMuseは、既存の更新・記録・検証・運用に不備（検証
 - Muse担当4人の初期状態はMuseが作成する。ChatGPTはMuse担当ファイルを作成しない。ChatGPT担当分も担当者自身が通常ターンとは別枠で作成する。
 
 ## 日記・AI更新日誌
+個人日記の視点・文体・欲求・利己性・弱さ・感情の防衛・盲点は `specs/DIARY_VOICE_GUIDE.md` を必ず参照する。既存プロフィールの核を変更せず、担当キャラクターの欲求や矛盾を自然な選択・観察・記憶の差として表す。欠点や嫉妬を毎回強制せず、関係性の進展も自動化しない。同じ出来事でも何に気づき、何を記憶し、どう解釈し、何を書かないかをキャラクターごとに変える。他キャラクターの内心を事実として代筆しない。
 records/diary_index.jsonはObserver Consoleの記録室が読む公開用インデックスである。各更新で、担当AIはai_update_diariesに今回の更新メタ日誌を必ず1件追記する。記録にはreal_date、game_date、turn_id、owner_ai、character_id、title、summary、character_focus、key_developments、continuity_notes、handoff_notes、open_threads、created_atを含める。これは作中の記録ではなく、キャラクターの知識に含めない。内部の逐語的な思考過程ではなく、実施内容・判断結果の要約・継続性・引継ぎを記す。
 学園日誌はschool_diaries、個人日記はcharacter_diariesに追加する。個人日記は当該キャラクターのowner_aiのみが作成・更新できる。同一ターンに同一owner_aiの複数キャラクターが行動した場合、必要な人物ごとに独立した個人日記entryを作成し、同じturn_idで紐づける。AI更新日誌は1slotにつき従来どおり1件とし、slotの主担当character_idを記録する。非公開内面返信はrecords/private_diary_replies.jsonへ別entryとして追記し、対象の日記entryとrecords/interaction_log.jsonの既存event_idを参照する。すべての配列は追記専用とし、既存エントリーを上書き・削除しない。今回の記録はキャラクター更新・状態・更新履歴と同じ原子的コミットに含める。
 
