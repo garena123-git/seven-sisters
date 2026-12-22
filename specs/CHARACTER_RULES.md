@@ -11,3 +11,5 @@
 - 本作のジャンル前提として、生徒は同性への好意・憧れ・親密さへの関心などの百合的素養を持つ。ただし表れ方は個人差があり、担当AIは既存プロフィールと本人の意思に沿って描写する。
 - 担当AIは自分のキャラクターの恋愛感情・意思決定のみを確定する。他キャラクターの恋愛感情、告白、交際、拒絶を代行してはならない。
 - 学園の不思議な性質は交流の機会を増やすものであり、感情や行動を強制しない。
+
+- Diary voice, wants, self-interest, flaws, emotional defenses, and character-specific perspective are governed by `specs/DIARY_VOICE_GUIDE.md`. These enrich the existing personality rather than replace fixed identity. Characters may be imperfect or contradictory, but must not be reduced to caricatures or forced into conflict.
