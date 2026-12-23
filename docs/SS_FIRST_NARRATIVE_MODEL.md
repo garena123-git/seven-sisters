@@ -119,7 +119,7 @@ Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実
 ## 11. 自動検証
 
 - `scripts/ss-first.js validate [repoRoot]`: ワークスペース全体を検証（カード/エピソード/台帳/state/監査ログ、参照解決、重複、レビュー機械判定、台帳整合）。
-- `scripts/validate.js`: `ss-first/` が存在する場合に上記を組み込み、成功メッセージにSS-first件数を表示する。既存のGitHub Actions Validateがそのまま実行するため、workflowファイルの変更は不要（本実装でも変更していない）。
+- `scripts/validate.js`: `ss-first/` ワークスペースを必須とし（欠落はfail-closedで検証エラー。ディレクトリ削除による検証迂回を防ぐ）、上記を組み込んで成功メッセージにSS-first件数を表示する。既存のGitHub Actions Validateがそのまま実行するため、workflowファイルの変更は不要（本実装でも変更していない）。
 - `test/ss-first.test.js`: パイロットの失敗型（文字化け、自己レビュー誤認、台帳不一致、提案の約束誤分類、knowledge_fact出典なし、数値・人物名混入、監査ログ改変、重複idempotency_key）が検出されることと、正常系が通ることを固定する。
 
 ## 12. 既存資産の継承（将来接続マッピング）
@@ -149,7 +149,9 @@ Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実
 - 日記を主成果物にする形式は、独白と段取りを量産する。日記は余韻メモに降格すべきであり、主成果物は場面であるべきだ。
 - 関係性数値や人格状態の自動更新は、物語より管理を肥大化させる。台帳は事実だけを残し、数値化は人間の判断を挟むべきだ。
 
-## 15. 独立監査（PR #8）への対応（2026-12-23）
+## 15. 独立監査（PR #8）への対応（2026-12-23）【監査履歴】
+
+> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第17節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
 
 ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定した。対応の再現テストは `test/ss-first-audit.test.js`。
 
@@ -190,9 +192,11 @@ ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定し�
 - 漢数字の複合数値（二十三、百五、二百三十四、千、一万二千等）を正規化して台帳混入検出に使う。
 - カード候補生成は、直近3本の場所・活動・同一キャストを硬く回避し、決定性（同seed+同履歴で同結果）をテストで固定した。
 
-## 16. 再監査（PR #8）への対応（2026-12-23）
+## 16. 再監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テストは `test/ss-first-reaudit.test.js`。第15節の記述と食い違う場合は本節が優先する。
+> 監査履歴。現行仕様は第17節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
+
+ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テストは `test/ss-first-reaudit.test.js`。
 
 ### BLOCK 1: 人間承認の真正性とscope強制
 - **承認の記録と承認者の認証は別物である。** `approver` 名や `--actor human:<名前>` は自己申告の文字列であり、コード内の文字列照合で本人認証は実現できない。本実装の保証は「AI actor（`Muse` / `ChatGPT` / `NarrativeGM`）や別名のhuman actorによる人間承認登録をopsが拒否すること」と「承認記録に外部から確認できる証跡を必須化すること」までであり、真正性は証跡先（GitHubの認証済みPRレビュー等）の認証に依存する。
@@ -217,3 +221,23 @@ ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テス�
 ### P2: その他
 - `scripts/validate.js` は `ss-first/` ワークスペースを必須とし、ディレクトリ全体の削除による検証迂回をfail-closedで防ぐ（欠落テストあり）。
 - commitment判定の限界: 合意マーカーによる判定は簡易ヒューリスティックであり、皮肉・否定・文脈依存の合意表現を取り違え得る。今回、agreement beatを本文中の出現順に並べ替え、提案者（最初の発言者）とは別の参加者がその後に合意表現を発した場合のみ双方合意とみなすよう改善したが、最終判断はPeerレビューと人間承認に委ねる。
+
+## 17. 再々監査（PR #8）への対応と現行仕様（2026-12-23）
+
+ChatGPT側の再々監査指摘への対応。再現テストは `test/ss-first-reaudit.test.js` 後半。第15・16節と食い違う場合は本節が優先する。
+
+### P1: ロック競合の解消
+- stale lockの自動引き継ぎ（古いlockfileをunlinkして再取得）は廃止した。2プロセスが同じ古いlockを確認すると、片方の新しいlockをもう片方が消して両方取得状態になる競合窓があるためである。
+- lockfileにはランダムなowner token・pid・actor・取得時刻を記録し、解放時は自分のtokenと一致する場合のみ削除する（他者のlockを消さない）。
+- 残留lockの復旧は明示コマンド `recover-lock` のみ。理由（`--reason`）と所有プロセス停止の確認（`--confirm-process-stopped yes`）が必須で、復旧は監査ログに `lock_recovered` として理由・旧ownerごと記録される。復旧の直列化点はlockfileのquarantine名へのrenameであり、同時実行しても成功は1つだけ（テストあり）。
+- マシン跨ぎの最終的な排他・原子性境界は従来どおりGitコミット。
+
+### P1: author_rotation必須化
+- `state.author_rotation` は必須オブジェクト。`authors` はChatGPTとClaudeの両方を含み、`next_author_ai` は `authors` 内でなければならない（欠落・一人配列・配列外nextは検証エラー）。
+- `assignCard()` も `next_author_ai` 欠落/不正時は割当を拒否する（fail-closed）。
+
+### P2: その他
+- idempotency: 対象を持つaction（`issue-card` / `register-episode`）では予約時・実行時ともtarget必須で完全一致を要求する。target未指定の予約・消費は拒否し、state検証でも `target_id` 必須とした。
+- Ledger再候補化防止: `ledger-candidate` は `experimental_noncanonical` → `candidate` のみ許可。人間が `approved` / `rejected` にした台帳をAI操作で再候補化することはできない。再審査が必要な場合は、人間が理由と外部証跡を伴う明示的な再審査手順を別途定めてから行う（現時点では未実装であり、通常操作からは到達不能）。
+- journal原子性: トランザクションjournal自体の更新もtemp file+fsync+renameで行い、旧journalを `.ops-journal.prev` として保持する。journal更新途中の停止では旧journalが残り、破損したjournalは `.prev` へフォールバックして全戻し（all-old）に復旧する。両方破損した場合はfail-closedで手動確認を要求する。
+- evidence形式: `reference` はsourceに対応した形式のみ受理する。`github-pr-review` はレビューID（`#pullrequestreview-<id>`）、`github-pr-comment` はコメントID（`#issuecomment-<id>` / `#discussion_r<id>`）、`github-commit` は40桁commit SHAを含むURL。素のPR URLはレビュー証跡として受理しない。参照先の実在・内容の自動確認は行わない（第三者が辿るためのポインタであり、真正性は証跡先の認証に依存する、という限界は従来どおり）。

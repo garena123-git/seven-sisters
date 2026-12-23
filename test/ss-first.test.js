@@ -221,7 +221,7 @@ test("正史承認は人間承認者なしではerror", () => {
   ep.review = peerReview(ep, ledger);
   const r = validateLedger(ledger, ep, CTX);
   assert.ok(r.errors.some((e) => e.includes("自動承認は禁止")), r.errors.join("\n"));
-  const ok = makeLedger({ canonical_status: "approved", approval: { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" } } });
+  const ok = makeLedger({ canonical_status: "approved", approval: { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } } });
   ep.review = peerReview(ep, ok);
   assert.deepEqual(validateLedger(ok, ep, CTX).errors, []);
 });

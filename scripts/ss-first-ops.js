@@ -19,6 +19,7 @@
  * cryptographic authentication of which AI actually ran. Peer review
  * therefore also requires external evidence (review.evidence).
  */
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const {
@@ -77,27 +78,64 @@ function characterContext(root) {
   return { characterIds, characterNames, knownRefs: { interaction_event: interactionIds } };
 }
 // --- Concurrency: exclusive lockfile (O_EXCL) around every operation.
-// A stale lock (older than lockStaleMs, default 5 min) is taken over.
+// The lock carries a random owner token; release deletes the file only if
+// the token still matches, so a process can never delete another's lock.
+// There is NO automatic stale takeover: unlink-and-recreate has a race
+// window where two processes both believe they hold the lock. A leftover
+// lock (crashed process) is cleared only via the explicit recover-lock
+// command, which requires a reason and confirmation that the owning
+// process has stopped, and records the recovery in the audit log.
 // The Git commit remains the final atomicity boundary across machines.
+function lockFileFor(root) { return path.join(baseDir(root), ".ops.lock"); }
+function readLockOwner(lockFile) {
+  try { return JSON.parse(fs.readFileSync(lockFile, "utf8")); } catch (_) { return null; }
+}
 function acquireLock(root, opts = {}) {
   const base = baseDir(root);
   fs.mkdirSync(base, { recursive: true });
-  const lockFile = path.join(base, ".ops.lock");
-  const staleMs = opts.lockStaleMs !== undefined ? opts.lockStaleMs : 5 * 60 * 1000;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const fd = fs.openSync(lockFile, "wx");
-      fs.writeSync(fd, JSON.stringify({ pid: process.pid, actor: opts.actor || null, acquired_at: nowIso(opts) }) + "\n");
-      fs.closeSync(fd);
-      return () => { try { fs.unlinkSync(lockFile); } catch (_) {} };
-    } catch (e) {
-      if (e.code !== "EEXIST") throw e;
-      const age = Date.now() - fs.statSync(lockFile).mtimeMs;
-      if (age > staleMs) { fs.unlinkSync(lockFile); continue; }
-      throw new Error("別のSS-first操作が実行中です（lockfile: " + lockFile + "）。並列実行は拒否されます。");
-    }
+  const lockFile = lockFileFor(root);
+  const token = crypto.randomBytes(16).toString("hex");
+  let fd;
+  try {
+    fd = fs.openSync(lockFile, "wx");
+  } catch (e) {
+    if (e.code !== "EEXIST") throw e;
+    const owner = readLockOwner(lockFile);
+    throw new Error("別のSS-first操作が実行中です（lockfile: " + lockFile + ", owner: " + JSON.stringify(owner) + "）。並列実行は拒否されます。所有プロセスの停止を確認できた場合のみ recover-lock（理由必須）で明示的に復旧してください。stale lockの自動引き継ぎは競合窓があるため行いません。");
   }
-  throw new Error("lockfileを取得できませんでした: " + lockFile);
+  fs.writeSync(fd, JSON.stringify({ token, pid: process.pid, actor: opts.actor || null, acquired_at: nowIso(opts) }) + "\n");
+  fs.fsyncSync(fd);
+  fs.closeSync(fd);
+  return () => {
+    const owner = readLockOwner(lockFile);
+    if (owner && owner.token === token) { try { fs.unlinkSync(lockFile); } catch (_) {} }
+  };
+}
+// Explicit stale-lock recovery. The rename to a unique quarantine name is
+// the serialization point: if two processes recover concurrently, exactly
+// one rename succeeds and the other fails, so both can never proceed.
+function recoverLock(root, opts = {}) {
+  const actor = requireActor(opts);
+  if (!opts.reason || !String(opts.reason).trim()) throw new Error("recover-lockには理由（reason）が必須です。");
+  if (opts.confirmProcessStopped !== true) throw new Error("recover-lockには所有プロセス停止の確認（confirmProcessStopped）が必須です。");
+  const lockFile = lockFileFor(root);
+  const auditFile = path.join(baseDir(root), "audit_log.json");
+  if (!fs.existsSync(auditFile)) throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed）。");
+  const quarantine = lockFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  try {
+    fs.renameSync(lockFile, quarantine);
+  } catch (e) {
+    if (e.code === "ENOENT") throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+    throw e;
+  }
+  const previousOwner = readLockOwner(quarantine);
+  const auditLog = appendAuditEntry(readJson(auditFile), {
+    recorded_at: nowIso(opts), actor, action: "lock_recovered", target_id: ".ops.lock",
+    detail: "reason=" + opts.reason + " previous_owner=" + JSON.stringify(previousOwner)
+  });
+  atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
+  try { fs.unlinkSync(quarantine); } catch (_) {}
+  return { recovered: true, previous_owner: previousOwner };
 }
 function journalFileFor(root) { return path.join(baseDir(root), ".ops-journal"); }
 // Transaction journal + recovery. Phases:
@@ -116,10 +154,23 @@ function atomicWriteFiles(writes, opts = {}) {
     backup: file + ".bak-" + process.pid,
     existed: fs.existsSync(file)
   }));
-  const writeJournal = (phase) => fs.writeFileSync(journalFile, JSON.stringify({ phase, entries }, null, 2) + "\n");
+  // Journal updates are atomic (temp + fsync + rename), keeping the
+  // previous journal as .prev so a crash mid-journal-update still leaves
+  // a parseable journal (current or previous phase) for recovery.
+  const writeJournal = (phase) => {
+    const tmp = journalFile + ".tmp-" + process.pid;
+    const fd = fs.openSync(tmp, "w");
+    fs.writeSync(fd, JSON.stringify({ phase, entries }, null, 2) + "\n");
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    if (opts.failDuringJournalWrite === phase) throw new Error("injected I/O error during journal write: " + phase);
+    if (fs.existsSync(journalFile)) fs.renameSync(journalFile, journalFile + ".prev");
+    fs.renameSync(tmp, journalFile);
+    try { const dfd = fs.openSync(path.dirname(journalFile), "r"); fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (_) {}
+  };
   const cleanup = () => {
     for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
-    try { fs.unlinkSync(journalFile); } catch (_) {}
+    for (const f of [journalFile, journalFile + ".prev", journalFile + ".tmp-" + process.pid]) { try { fs.unlinkSync(f); } catch (_) {} }
   };
   try {
     for (const e of entries) fs.mkdirSync(path.dirname(e.file), { recursive: true });
@@ -149,8 +200,24 @@ function atomicWriteFiles(writes, opts = {}) {
   }
 }
 function recoverJournal(journalFile) {
-  if (!fs.existsSync(journalFile)) return { recovered: false };
-  const journal = JSON.parse(fs.readFileSync(journalFile, "utf8"));
+  const candidates = [journalFile, journalFile + ".prev"];
+  if (!candidates.some((f) => fs.existsSync(f))) {
+    // Stray journal temp from a crash during journal write: no phase was
+    // committed, originals are untouched; just clean up.
+    const dir = path.dirname(journalFile);
+    if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(path.basename(journalFile) + ".tmp-")) { try { fs.unlinkSync(path.join(dir, f)); } catch (_) {} }
+    return { recovered: false };
+  }
+  let journal = null, usedPrev = false;
+  for (const f of candidates) {
+    if (!fs.existsSync(f)) continue;
+    try { journal = JSON.parse(fs.readFileSync(f, "utf8")); usedPrev = f.endsWith(".prev"); break; } catch (_) { /* torn journal: fall back to .prev */ }
+  }
+  // Falling back to .prev means the current phase is uncertain (crash
+  // during journal update, possibly after some data renames): always
+  // roll back to all-old, which is consistent in every phase.
+  if (usedPrev) journal.phase = "committing";
+  if (!journal) throw new Error("トランザクションjournalが破損しており復旧できません（fail-closed、手動確認が必要）: " + journalFile);
   const entries = journal.entries || [];
   if (journal.phase === "committing") {
     // Roll back to all-old.
@@ -163,7 +230,9 @@ function recoverJournal(journalFile) {
   }
   // prepared: originals untouched. committed: all-new already in place.
   for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
-  fs.unlinkSync(journalFile);
+  for (const f of [journalFile, journalFile + ".prev"]) { try { fs.unlinkSync(f); } catch (_) {} }
+  const dir = path.dirname(journalFile);
+  if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(path.basename(journalFile) + ".tmp-")) { try { fs.unlinkSync(path.join(dir, f)); } catch (_) {} }
   return { recovered: true, phase: journal.phase };
 }
 function recoverWorkspace(root) { return recoverJournal(journalFileFor(root)); }
@@ -183,15 +252,18 @@ function commit(root, ws, writes, auditFields) {
   validateOrThrow(root, ws);
   atomicWriteFiles([...writes, { file: ws.stateFile, data: ws.state }, { file: ws.auditFile, data: ws.auditLog }], { journalFile: journalFileFor(root) });
 }
+const TARGETED_ACTIONS = ["issue-card", "register-episode"];
 function reserveKey(ws, key, action, opts, targetId) {
   if (!key) throw new Error("idempotency_keyが必須です。");
+  if (!targetId) throw new Error("idempotency_keyの実行には対象（target_id）が必須です: " + action);
   ws.state.idempotency_reservations = ws.state.idempotency_reservations || [];
   const existing = ws.state.idempotency_reservations.find((r) => r.key === key);
   if (existing) {
     if ((existing.status || "reserved") === "consumed") throw new Error("idempotency_keyは既に消費済みです（二重実行防止）: " + key + " (" + existing.action + ")");
     // A prior reserve() is consumed by the matching operation only.
     if (existing.action !== action) throw new Error("idempotency_keyは別action用に予約されています（流用拒否）: " + key + " reserved=" + existing.action + " actual=" + action);
-    if (existing.target_id && targetId && existing.target_id !== targetId) throw new Error("idempotency_keyは別対象用に予約されています（流用拒否）: " + key + " reserved=" + existing.target_id + " actual=" + targetId);
+    if (!existing.target_id || !targetId) throw new Error("idempotency_keyの予約・実行には対象（target_id）が必須です（対象未指定の流用防止）: " + key);
+    if (existing.target_id !== targetId) throw new Error("idempotency_keyは別対象用に予約されています（流用拒否）: " + key + " reserved=" + existing.target_id + " actual=" + targetId);
     existing.status = "consumed";
     existing.consumed_at = nowIso(opts);
     if (targetId) existing.target_id = targetId;
@@ -199,7 +271,7 @@ function reserveKey(ws, key, action, opts, targetId) {
   }
   const usedInRecords = [...ws.cards, ...ws.episodes].some((x) => x.data.idempotency_key === key);
   if (usedInRecords) throw new Error("idempotency_keyは既存レコードで使用済みです: " + key);
-  const entry = { key, action, target_id: targetId || null, actor: requireActor(opts), reserved_at: nowIso(opts), status: "consumed", consumed_at: nowIso(opts) };
+  const entry = { key, action, target_id: targetId, actor: requireActor(opts), reserved_at: nowIso(opts), status: "consumed", consumed_at: nowIso(opts) };
   ws.state.idempotency_reservations.push(entry);
   return entry;
 }
@@ -225,10 +297,12 @@ function transition(table, from, to, label) {
 function reserve(root, key, action, opts = {}) {
   const ws = loadAll(root);
   if (!key || !action) throw new Error("reserveにはkeyとactionが必須です。");
+  if (!TARGETED_ACTIONS.includes(action)) throw new Error("reserveできるactionは " + TARGETED_ACTIONS.join("/") + " のみです: " + action);
+  if (!opts.targetId) throw new Error("reserveには対象（targetId）が必須です（対象未指定予約は流用検出できないため拒否）: " + action);
   ws.state.idempotency_reservations = ws.state.idempotency_reservations || [];
   if (ws.state.idempotency_reservations.some((r) => r.key === key)) throw new Error("idempotency_keyは既に予約済みです（二重実行防止）: " + key);
   if ([...ws.cards, ...ws.episodes].some((x) => x.data.idempotency_key === key)) throw new Error("idempotency_keyは既存レコードで使用済みです: " + key);
-  ws.state.idempotency_reservations.push({ key, action, target_id: opts.targetId || null, actor: requireActor(opts), reserved_at: nowIso(opts), status: "reserved" });
+  ws.state.idempotency_reservations.push({ key, action, target_id: opts.targetId, actor: requireActor(opts), reserved_at: nowIso(opts), status: "reserved" });
   commit(root, ws, [], { recorded_at: nowIso(opts), actor: requireActor(opts), action: "idempotency_reserved", target_id: key, detail: action });
   return { reserved: key };
 }
@@ -249,8 +323,9 @@ function assignCard(root, cardId, authorAi, opts = {}) {
   const entry = findCard(ws, cardId);
   transition(CARD_TRANSITIONS, entry.data.status, "assigned", "card " + cardId);
   const nextAuthor = ws.state.author_rotation && ws.state.author_rotation.next_author_ai;
+  if (!nextAuthor || !AUTHOR_AIS.includes(nextAuthor)) throw new Error("state.author_rotation.next_author_aiが欠落/不正です。作者交代制約を検証できないため割当を拒否します（fail-closed）。");
   let detail = "author=" + authorAi;
-  if (nextAuthor && authorAi !== nextAuthor) {
+  if (authorAi !== nextAuthor) {
     if (!opts.exceptionReason || !String(opts.exceptionReason).trim()) {
       throw new Error("作者交代違反: 次作者は " + nextAuthor + " です。" + authorAi + " への割当には例外理由（exceptionReason）が必須です。");
     }
@@ -384,6 +459,13 @@ function setLedgerCandidate(root, episodeId, opts = {}) {
   if (!(ep.data.status === "approved" && ep.data.review.status === "peer_approved" && ep.data.review.decision === "approve")) {
     throw new Error("candidate化にはEpisodeのapproved + peer_approved（decision=approve）が必要です。");
   }
+  // Only experimental_noncanonical -> candidate. A human-approved/rejected
+  // ledger must never be silently re-candidated by an AI operation;
+  // re-examination requires an explicit human re-review procedure
+  // (not implemented; see design doc section 17).
+  if (led.data.canonical_status !== "experimental_noncanonical") {
+    throw new Error("candidate化はexperimental_noncanonical状態の台帳に対してのみ可能です（現在: " + led.data.canonical_status + "）。approved/rejectedからの再候補化は人間の明示的な再審査手順が必要です。");
+  }
   led.data.canonical_status = "candidate";
   ep.data.canonical_status = "candidate";
   commit(root, ws, [{ file: led.file, data: led.data }, { file: ep.file, data: ep.data }],
@@ -423,10 +505,13 @@ if (require.main === module) {
   const opt = {};
   for (let i = 0; i < rest.length; i++) if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[++i];
   const root = path.resolve(opt.root || path.join(__dirname, ".."));
-  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target };
+  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target, reason: opt.reason, confirmProcessStopped: opt["confirm-process-stopped"] === "yes" };
   const input = opt.input ? readJson(path.resolve(opt.input)) : null;
   let releaseLock = null;
   try {
+    if (command === "recover-lock") {
+      process.stdout.write(JSON.stringify(recoverLock(root, opts), null, 2) + "\n");
+    } else {
     releaseLock = acquireLock(root, opts);
     recoverWorkspace(root);
     let result;
@@ -442,10 +527,11 @@ if (require.main === module) {
       case "approve-ledger": result = approveLedger(root, opt.episode, input, opts); break;
       case "recover": result = recoverWorkspace(root); break;
       default:
-        process.stderr.write("使い方: node scripts/ss-first-ops.js <reserve|issue-card|assign|register-episode|submit-review|record-review|revise-episode|ledger-candidate|approve-ledger|recover> --actor <actor> [--root dir] [--input file.json] [--card id] [--episode id] [--author ai] [--key k] [--action a]\n");
+        process.stderr.write("使い方: node scripts/ss-first-ops.js <reserve|issue-card|assign|register-episode|submit-review|record-review|revise-episode|ledger-candidate|approve-ledger|recover|recover-lock> --actor <actor> [--root dir] [--input file.json] [--card id] [--episode id] [--author ai] [--key k] [--action a]\n");
         process.exitCode = 2;
     }
     if (result) process.stdout.write(JSON.stringify(result, null, 2) + "\n");
+    }
   } catch (e) {
     process.stderr.write("エラー: " + e.message + "\n");
     process.exitCode = 1;
@@ -469,5 +555,5 @@ module.exports = {
   registerEpisode: withLock(registerEpisode), submitForReview: withLock(submitForReview),
   recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
   setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
-  atomicWriteFiles, recoverWorkspace, acquireLock, loadAll
+  atomicWriteFiles, recoverWorkspace, acquireLock, recoverLock, loadAll
 };

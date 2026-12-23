@@ -35,8 +35,14 @@ function validateEvidence(evidence, label) {
   if (!EVIDENCE_SOURCES.includes(ev.source)) errors.push(label + ": evidence.sourceは " + EVIDENCE_SOURCES.join("/") + " のいずれかである必要があります: " + ev.source);
   const ref = ev.reference || "";
   const isGithubUrl = /^https:\/\/github\.com\/[^\s]+$/.test(ref);
-  if (typeof ev.source === "string" && ev.source.startsWith("github-") && !isGithubUrl) {
-    errors.push(label + ": evidence.referenceはGitHub URL（https://github.com/...）である必要があります: " + ref);
+  // Source-specific reference forms: a bare PR URL is not a review record.
+  const GITHUB_EVIDENCE_PATTERNS = {
+    "github-pr-review": /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+#pullrequestreview-\d+$/,
+    "github-pr-comment": /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(pull|issues)\/\d+#(issuecomment|discussion_r)-?\d+$/,
+    "github-commit": /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/commit\/[0-9a-f]{40}$/
+  };
+  if (GITHUB_EVIDENCE_PATTERNS[ev.source] && !GITHUB_EVIDENCE_PATTERNS[ev.source].test(ref)) {
+    errors.push(label + ": evidence.referenceはsource=" + ev.source + " に対応した形式（レビューID/コメントID/commit SHAを含むURL）である必要があります: " + ref);
   } else if (ev.source === "chat-record" && !/^chat:[A-Za-z0-9._\-\/]+$/.test(ref)) {
     errors.push(label + ": evidence.referenceは chat:<id> 形式である必要があります: " + ref);
   } else if (ev.source === "human-approval-record" && !(isGithubUrl || /^record:[A-Za-z0-9._\-\/]+$/.test(ref))) {
@@ -471,7 +477,19 @@ function validateState(state) {
   if (!legacyPaused && !hasScope("legacy_slot")) {
     errors.push("state: legacy_slot_statusは停止状態（paused...）である必要があります。再開にはscopesにlegacy_slotを含む切替承認が必要です: " + legacy);
   }
-  if (state.author_rotation && !AUTHOR_AIS.includes(state.author_rotation.next_author_ai)) errors.push("state: author_rotation.next_author_aiが不正です。");
+  // author_rotation is mandatory (fail-closed): without it the alternation
+  // constraint silently disappears.
+  const rotation = state.author_rotation;
+  if (!rotation || typeof rotation !== "object" || Array.isArray(rotation)) {
+    errors.push("state: author_rotationは必須オブジェクトです（欠落時は作者交代制約が無効化されるためfail-closed）。");
+  } else {
+    if (!Array.isArray(rotation.authors) || !AUTHOR_AIS.every((a) => rotation.authors.includes(a)) || rotation.authors.some((a) => !AUTHOR_AIS.includes(a)) || new Set(rotation.authors).size !== rotation.authors.length) {
+      errors.push("state: author_rotation.authorsはChatGPTとClaudeの両方を含む必要があります: " + JSON.stringify(rotation.authors));
+    }
+    if (!AUTHOR_AIS.includes(rotation.next_author_ai) || (Array.isArray(rotation.authors) && !rotation.authors.includes(rotation.next_author_ai))) {
+      errors.push("state: author_rotation.next_author_aiはauthors内の作者である必要があります: " + rotation.next_author_ai);
+    }
+  }
   if (!state.canon_approval_policy || state.canon_approval_policy.requires_human_approver !== true || state.canon_approval_policy.auto_approval !== false) {
     errors.push("state: canon_approval_policyはrequires_human_approver=true / auto_approval=falseが必須です。");
   }
@@ -480,7 +498,7 @@ function validateState(state) {
     else {
       const keys = new Set();
       for (const r of state.idempotency_reservations) {
-        if (!r || !isText(r.key) || !isText(r.action) || !isTimestamp(r.reserved_at) || !isKnownActor(r.actor) || !["reserved", "consumed"].includes(r.status || "reserved")) errors.push("state: idempotency_reservationの形式が不正です: " + JSON.stringify(r));
+        if (!r || !isText(r.key) || !isText(r.action) || !isText(r.target_id) || !isTimestamp(r.reserved_at) || !isKnownActor(r.actor) || !["reserved", "consumed"].includes(r.status || "reserved")) errors.push("state: idempotency_reservationの形式が不正です: " + JSON.stringify(r));
         else if (keys.has(r.key)) errors.push("state: idempotency_reservation keyが重複しています: " + r.key);
         else keys.add(r.key);
       }

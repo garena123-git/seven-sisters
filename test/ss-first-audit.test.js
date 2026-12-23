@@ -108,7 +108,7 @@ test("BLOCK1: productionは切替承認なしではerror", () => {
   assert.ok(r.errors.some((e) => e.includes("cutover_approval")), r.errors.join("\n"));
   const ok = validateState(makeState({
     mode: "production", canon_writes_enabled: true,
-    cutover_approval: { approver_type: "human", approver: "garena", approved_at: "2026-12-24T09:00:00+09:00", scopes: ["production", "canon_writes"], evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" } }
+    cutover_approval: { approver_type: "human", approver: "garena", approved_at: "2026-12-24T09:00:00+09:00", scopes: ["production", "canon_writes"], evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } }
   }));
   assert.deepEqual(ok.errors, []);
 });
@@ -137,7 +137,7 @@ test("BLOCK2: candidateはapproved+peer_approvedでのみ許可", () => {
   assert.deepEqual(validateLedger(ledger, ep, CTX).errors, []);
 });
 test("BLOCK2: approvedはPeer承認と人間承認の両方が必須", () => {
-  const approval = { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" } };
+  const approval = { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } };
   const ledger = makeLedger({ canonical_status: "approved", approval });
   const noPeer = validateLedger(ledger, makeEpisode(), CTX);
   assert.ok(noPeer.errors.some((e) => e.includes("Peer承認")), noPeer.errors.join("\n"));
@@ -295,13 +295,13 @@ test("P1 ops: 発行→割当→登録→レビュー→候補化→承認と作
   assert.throws(() => ops.setLedgerCandidate(root, "SS-EP-0001", opts), /peer_approved/);
   // Peer approval rotates the author and unlocks candidate -> human approval.
   ops.recordReview(root, "SS-EP-0001",
-    { reviewer_ai: "ChatGPT", decision: "approve", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" } },
+    { reviewer_ai: "ChatGPT", decision: "approve", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } },
     { actor: "ChatGPT", at: "2026-12-24T13:00:00+09:00" });
   state = JSON.parse(fs.readFileSync(path.join(root, "ss-first", "state.json"), "utf8"));
   assert.equal(state.author_rotation.next_author_ai, "ChatGPT");
   ops.setLedgerCandidate(root, "SS-EP-0001", opts);
   ops.approveLedger(root, "SS-EP-0001",
-    { approver_type: "human", approver: "garena", decision: "approved", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" } },
+    { approver_type: "human", approver: "garena", decision: "approved", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } },
     { actor: "human:garena", at: "2026-12-24T14:00:00+09:00" });
   const ledger = JSON.parse(fs.readFileSync(path.join(root, "ss-first", "ledger", "SS-LEDGER-0001.json"), "utf8"));
   assert.equal(ledger.canonical_status, "approved");
@@ -310,7 +310,7 @@ test("P1 ops: 発行→割当→登録→レビュー→候補化→承認と作
   assert.ok(audit.entries.length >= 7);
   // Idempotency: reserve -> matching operation consumes the key; reuse refused.
   ops.reserve(root, "op-key-1", "issue-card", { ...opts, targetId: "SS-CARD-0002" });
-  assert.throws(() => ops.reserve(root, "op-key-1", "issue-card", opts), /二重実行防止/);
+  assert.throws(() => ops.reserve(root, "op-key-1", "issue-card", { ...opts, targetId: "SS-CARD-0002" }), /二重実行防止/);
   ops.issueCard(root, makeCard({ card_id: "SS-CARD-0002", idempotency_key: "op-key-1", status: "ready", assigned_author_ai: null }), opts);
   assert.throws(() => ops.issueCard(root, makeCard({ card_id: "SS-CARD-0003", idempotency_key: "op-key-1", status: "ready", assigned_author_ai: null }), opts), /消費済み/);
   fs.rmSync(root, { recursive: true, force: true });
