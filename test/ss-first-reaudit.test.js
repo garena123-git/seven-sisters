@@ -92,11 +92,12 @@ function makeAudit() {
 }
 function peerApprove(ep, ledger) {
   ep.status = "approved";
+  ep.canonical_status = ledger.canonical_status;
   ep.review = {
     status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "ChatGPT", decision: "approve",
     notes: "ok", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: ep.version,
     reviewed_episode_hash: ep.content_hash, reviewed_ledger_hash: computeLedgerHash(ledger),
-    evidence: { source: "chat-record", reference: "chat:peer-1", recorded_at: "2026-12-23T22:00:00+09:00" }
+    evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-111111111", recorded_at: "2026-12-23T22:00:00+09:00" }
   };
   return ep;
 }
@@ -129,7 +130,7 @@ function approvedWorkspace() {
 // BLOCK 1
 test("再監査BLOCK1: AI actorによる人間承認の偽装登録は拒否", () => {
   const root = approvedWorkspace();
-  const approval = { approver_type: "human", approver: "garena", decision: "approved", evidence: EVIDENCE };
+  const approval = { approver_type: "human", approver: "garena", decision: "approved", evidence: { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8#issuecomment-222222222" } };
   for (const actor of ["Muse", "ChatGPT", "NarrativeGM", "human:someone-else"]) {
     assert.throws(() => ops.approveLedger(root, "SS-EP-0001", approval, { actor, at: "2026-12-24T13:00:00+09:00" }), /偽装登録は拒否/, actor);
   }
@@ -281,7 +282,7 @@ test("再監査P2: evidence source enumとreference形式を検証する", () =>
   assert.ok(validateEvidence({ source: "github-pr-review", reference: "PR#8" }, "ev").length > 0);
   assert.ok(validateEvidence({ source: "chat-record", reference: "https://example.com" }, "ev").length > 0);
   assert.deepEqual(validateEvidence(EVIDENCE, "ev"), []);
-  assert.deepEqual(validateEvidence({ source: "chat-record", reference: "chat:abc-123" }, "ev"), []);
+  assert.ok(validateEvidence({ source: "chat-record", reference: "chat:abc-123" }, "ev").length > 0, "chat:自己申告ポインタは不可");
 });
 
 // --- Re-reaudit (third audit) regressions ---
@@ -381,7 +382,7 @@ test("再々監査P2: 人間却下/承認済みLedgerは通常操作で再候補
   assert.throws(() => ops.setLedgerCandidate(root, "SS-EP-0001", opts), /experimental_noncanonical/);
   // Human rejects, then AI tries to re-candidate: refused.
   ops.approveLedger(root, "SS-EP-0001",
-    { approver_type: "human", approver: "garena", decision: "rejected", evidence: EVIDENCE },
+    { approver_type: "human", approver: "garena", decision: "rejected", evidence: { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8#issuecomment-222222222" } },
     { actor: "human:garena", at: "2026-12-24T14:00:00+09:00" });
   assert.throws(() => ops.setLedgerCandidate(root, "SS-EP-0001", opts), /再審査/);
   fs.rmSync(root, { recursive: true, force: true });
@@ -431,14 +432,14 @@ test("再々監査P2: evidence referenceはsourceに対応した形式のみ受�
     { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" },
     { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8" },
     { source: "github-commit", reference: "https://github.com/garena123-git/seven-sisters/pull/8" },
-    { source: "github-commit", reference: "https://github.com/garena123-git/seven-sisters/commit/ecc3b62" }
+    { source: "github-commit", reference: "https://github.com/garena123-git/seven-sisters/commit/ecc3b62535e46d5fd310e1fa4f9ea08e69370020" },
+    { source: "github-pr-review", reference: "https://github.com/other/repo/pull/8#pullrequestreview-123456789" }
   ];
   for (const ev of bad) assert.ok(validateEvidence(ev, "ev").length > 0, JSON.stringify(ev));
   const good = [
     { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" },
     { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8#issuecomment-987654321" },
     { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8#discussion_r1122334455" },
-    { source: "github-commit", reference: "https://github.com/garena123-git/seven-sisters/commit/ecc3b62535e46d5fd310e1fa4f9ea08e69370020" }
   ];
   for (const ev of good) assert.deepEqual(validateEvidence(ev, "ev"), [], JSON.stringify(ev));
 });

@@ -215,3 +215,87 @@ test("自己監査P1-2: pidAliveはEPERMをalive、ESRCHをdeadとして扱う",
   assert.equal(ops.pidAlive(4242, () => {}), "alive");
   assert.equal(ops.pidAlive(-1), "unknown");
 });
+
+// --- B2: evidence must be repo-bound PR review/comment, no reuse ---
+test("自己監査B2: chat:/record:/他リポジトリ/commit証跡は全ゲートで拒否", () => {
+  const forged = [
+    { source: "chat-record", reference: "chat:anything" },
+    { source: "human-approval-record", reference: "record:anything" },
+    { source: "github-commit", reference: "https://github.com/garena123-git/seven-sisters/commit/" + "a".repeat(40) },
+    { source: "github-pr-review", reference: "https://github.com/other/repo/pull/8#pullrequestreview-123" },
+    { source: "github-pr-comment", reference: "https://github.com/other/repo/pull/8#issuecomment-123" }
+  ];
+  for (const ev of forged) {
+    assert.ok(validateEvidence(ev, "ev", "peer").length > 0, "peer " + JSON.stringify(ev));
+    assert.ok(validateEvidence(ev, "ev", "human").length > 0, "human " + JSON.stringify(ev));
+  }
+  // Peer gate is review-only; human gate also accepts comments.
+  assert.ok(validateEvidence(HUMAN_EVIDENCE, "ev", "peer").length === 0);
+  const comment = { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8#issuecomment-222222222" };
+  assert.ok(validateEvidence(comment, "ev", "peer").length > 0, "peerにcomment証跡は不可");
+  assert.deepEqual(validateEvidence(comment, "ev", "human"), []);
+  // Forged cutover to production+canon+legacy no longer validates.
+  const r = validateState(makeState({
+    mode: "production", canon_writes_enabled: true, legacy_slot_status: "running",
+    cutover_approval: { approver_type: "human", approver: "garena", approved_at: "2026-12-24T09:00:00+09:00",
+      scopes: ["production", "canon_writes", "legacy_slot"],
+      evidence: { source: "chat-record", reference: "chat:anything" } }
+  }));
+  assert.ok(r.errors.some((e) => e.includes("evidence")), r.errors.join("\n"));
+});
+
+test("自己監査B2: 同一evidenceの複数ゲート使い回しはworkspace検証error", () => {
+  const ledger = makeLedger({ canonical_status: "approved", approval: {
+    approver_type: "human", approver: "garena", decision: "approved",
+    approved_at: "2026-12-24T09:00:00+09:00", evidence: { ...PEER_EVIDENCE } } });
+  const ep = peerApprove(makeEpisode(), ledger);
+  const card = makeCard({ status: "approved" });
+  const state = makeState({ author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "ChatGPT" } });
+  const r = validateWorkspace({ cards: [card], episodes: [ep], ledgers: [ledger], state, auditLog: makeAudit(), ...CTX });
+  assert.ok(r.errors.some((e) => e.includes("evidence使い回し")), r.errors.join("\n"));
+  // Distinct evidence per gate passes.
+  ledger.approval.evidence = { ...HUMAN_EVIDENCE };
+  const ok = validateWorkspace({ cards: [card], episodes: [ep], ledgers: [ledger], state, auditLog: makeAudit(), ...CTX });
+  assert.deepEqual(ok.errors, []);
+});
+
+// --- P1-3: canonical_status binding ---
+test("自己監査P1-3: draft+canonical approved / episode・ledger不一致 / 記録なしrejectedはerror", () => {
+  const draft = makeEpisode({ status: "draft", canonical_status: "approved" });
+  assert.ok(validateEpisode(draft, CTX).errors.some((e) => e.includes("canonical_status=approved")));
+  const ledger = makeLedger({ canonical_status: "rejected", approval: null });
+  const ep = peerApprove(makeEpisode(), makeLedger({ canonical_status: "candidate" }));
+  ep.canonical_status = "candidate";
+  const r = validateLedger(ledger, ep, CTX);
+  assert.ok(r.errors.some((e) => e.includes("canonical_statusが一致しません")), r.errors.join("\n"));
+  assert.ok(r.errors.some((e) => e.includes("判断記録")), r.errors.join("\n"));
+  // Rejected with a proper human decision record + matching episode passes.
+  const rejected = makeLedger({ canonical_status: "rejected", approval: {
+    approver_type: "human", approver: "garena", decision: "rejected",
+    approved_at: "2026-12-24T09:00:00+09:00", evidence: { ...HUMAN_EVIDENCE } } });
+  const ep2 = peerApprove(makeEpisode(), rejected);
+  assert.deepEqual(validateLedger(rejected, ep2, CTX).errors, []);
+});
+
+// --- P1-5: state schema / enum / approver normalization ---
+test("自己監査P1-5: state schema・enum・型・未知フィールド・承認者名正規化", () => {
+  assert.deepEqual(validateState(makeState()).errors, []);
+  const cases = [
+    [{ canon_writes_enabled: "true" }, "canon_writes_enabled"],
+    [{ legacy_slot_status: "paused_but_running" }, "legacy_slot_status"],
+    [{ unknown_field: 1 }, "unknown_field"],
+    [{ author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "Muse", extra: 1 } }, "extra"]
+  ];
+  for (const [over, needle] of cases) {
+    const r = validateState(makeState(over));
+    assert.ok(r.errors.some((e) => e.includes(needle)), needle + ": " + r.errors.join("\n"));
+  }
+  for (const approver of [" Muse ", "muse", "CHATGPT", " NarrativeGM "]) {
+    const r = validateState(makeState({
+      mode: "production", canon_writes_enabled: true,
+      cutover_approval: { approver_type: "human", approver, approved_at: "2026-12-24T09:00:00+09:00",
+        scopes: ["production", "canon_writes"], evidence: { ...HUMAN_EVIDENCE } }
+    }));
+    assert.ok(r.errors.length > 0, "AI名の空白/大小文字回避は不可: " + JSON.stringify(approver));
+  }
+});

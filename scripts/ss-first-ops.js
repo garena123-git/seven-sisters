@@ -25,7 +25,7 @@ const path = require("node:path");
 const {
   AUTHOR_AIS, CARD_TRANSITIONS, EPISODE_TRANSITIONS, canTransition,
   validateWorkspace, computeEpisodeHash, computeLedgerHash,
-  appendAuditEntry, isKnownActor, validateEvidence
+  appendAuditEntry, isKnownActor, validateEvidence, isAiApproverName
 } = require("./ss-first");
 
 function nowIso(opts) { return (opts && opts.at) || new Date().toISOString(); }
@@ -767,6 +767,7 @@ function registerEpisode(root, episode, ledger, opts = {}) {
   if (card.data.assigned_author_ai !== episode.author_ai) throw new Error("author_aiがカードのassigned_author_aiと一致しません。");
   transition(CARD_TRANSITIONS, card.data.status, "draft", "card " + card.data.card_id);
   episode.status = "draft";
+  episode.canonical_status = "experimental_noncanonical";
   episode.version = episode.version || 1;
   episode.content_hash = computeEpisodeHash(episode);
   episode.review = episode.review || { status: "not_reviewed", declared_review_kind: null, reviewer_ai: null, decision: null, notes: "", reviewed_at: null, reviewed_version: null, reviewed_episode_hash: null, reviewed_ledger_hash: null, evidence: null };
@@ -804,7 +805,7 @@ function recordReview(root, episodeId, review, opts = {}) {
   if (ep.data.status !== "peer_review") throw new Error("レビュー登録はpeer_review状態でのみ可能です: " + ep.data.status);
   if (!AUTHOR_AIS.includes(review.reviewer_ai)) throw new Error("reviewer_aiが不正です: " + review.reviewer_ai);
   if (!["approve", "request_changes"].includes(review.decision)) throw new Error("decisionはapprove/request_changesである必要があります。");
-  const evidenceErrors = validateEvidence(review.evidence, "review.evidence");
+  const evidenceErrors = validateEvidence(review.evidence, "review.evidence", "peer");
   if (!review.evidence || evidenceErrors.length) {
     throw new Error("Peerレビューには形式の正しい外部証跡 evidence {source, reference} が必須です（reviewer_ai文字列は自己申告であり実AI認証ではないため）: " + evidenceErrors.join(" / "));
   }
@@ -860,6 +861,7 @@ function reviseEpisode(root, episodeId, episode, ledger, opts = {}) {
   episode.story_card_id = ep.data.story_card_id;
   episode.author_ai = ep.data.author_ai;
   episode.status = "draft";
+  episode.canonical_status = "experimental_noncanonical";
   episode.version = ep.data.version + 1;
   episode.content_hash = computeEpisodeHash(episode);
   episode.review = { status: "not_reviewed", declared_review_kind: null, reviewer_ai: null, decision: null, notes: "", reviewed_at: null, reviewed_version: null, reviewed_episode_hash: null, reviewed_ledger_hash: null, evidence: null };
@@ -900,7 +902,7 @@ function approveLedger(root, episodeId, approval, opts = {}) {
   const ws = loadAll(root);
   const ep = findEpisode(ws, episodeId);
   const led = findLedger(ws, episodeId);
-  if (!approval || approval.approver_type !== "human" || !approval.approver || AUTHOR_AIS.includes(approval.approver) || !["approved", "rejected"].includes(approval.decision)) {
+  if (!approval || approval.approver_type !== "human" || !approval.approver || isAiApproverName(approval.approver) || !["approved", "rejected"].includes(approval.decision)) {
     throw new Error("正史承認には人間の承認者記録 {approver_type:human, approver, decision} が必須です。");
   }
   // The executing actor must be that human. An AI actor registering a
@@ -911,7 +913,7 @@ function approveLedger(root, episodeId, approval, opts = {}) {
   if (actor !== "human:" + approval.approver) {
     throw new Error("人間承認の登録は承認者本人のactor（human:" + approval.approver + "）でのみ可能です。AI actorによる人間承認の偽装登録は拒否されます: actor=" + actor);
   }
-  const approvalEvidenceErrors = validateEvidence(approval.evidence, "approval.evidence");
+  const approvalEvidenceErrors = validateEvidence(approval.evidence, "approval.evidence", "human");
   if (!approval.evidence || approvalEvidenceErrors.length) {
     throw new Error("正史承認には形式の正しい外部証跡 approval.evidence {source, reference} が必須です: " + approvalEvidenceErrors.join(" / "));
   }

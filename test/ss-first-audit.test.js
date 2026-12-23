@@ -93,11 +93,12 @@ function makeAudit() {
 }
 function peerApprove(ep, ledger) {
   ep.status = "approved";
+  ep.canonical_status = ledger.canonical_status;
   ep.review = {
     status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "ChatGPT", decision: "approve",
     notes: "ok", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: ep.version,
     reviewed_episode_hash: ep.content_hash, reviewed_ledger_hash: computeLedgerHash(ledger),
-    evidence: { source: "chat-record", reference: "chat:peer-1", recorded_at: "2026-12-23T22:00:00+09:00" }
+    evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-111111111", recorded_at: "2026-12-23T22:00:00+09:00" }
   };
   return ep;
 }
@@ -288,7 +289,7 @@ test("P1 ops: 発行→割当→登録→レビュー→候補化→承認と作
   ops.submitForReview(root, "SS-EP-0001", { actor: "Muse", at: "2026-12-24T11:00:00+09:00" });
   // Self-review does not approve or rotate the author.
   ops.recordReview(root, "SS-EP-0001",
-    { reviewer_ai: "Muse", decision: "approve", evidence: { source: "chat-record", reference: "chat:self-1" } },
+    { reviewer_ai: "Muse", decision: "approve", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-333333333" } },
     { actor: "Muse", at: "2026-12-24T12:00:00+09:00" });
   let state = JSON.parse(fs.readFileSync(path.join(root, "ss-first", "state.json"), "utf8"));
   assert.equal(state.author_rotation.next_author_ai, "Muse");
@@ -301,7 +302,7 @@ test("P1 ops: 発行→割当→登録→レビュー→候補化→承認と作
   assert.equal(state.author_rotation.next_author_ai, "ChatGPT");
   ops.setLedgerCandidate(root, "SS-EP-0001", opts);
   ops.approveLedger(root, "SS-EP-0001",
-    { approver_type: "human", approver: "garena", decision: "approved", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } },
+    { approver_type: "human", approver: "garena", decision: "approved", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-222222222" } },
     { actor: "human:garena", at: "2026-12-24T14:00:00+09:00" });
   const ledger = JSON.parse(fs.readFileSync(path.join(root, "ss-first", "ledger", "SS-LEDGER-0001.json"), "utf8"));
   assert.equal(ledger.canonical_status, "approved");

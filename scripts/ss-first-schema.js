@@ -89,7 +89,8 @@ function loadSchemas(schemaDir) {
   const schemas = {
     card: read("ss_first_story_card.schema.json"),
     episode: read("ss_first_episode.schema.json"),
-    ledger: read("ss_first_fact_ledger.schema.json")
+    ledger: read("ss_first_fact_ledger.schema.json"),
+    state: read("ss_first_state.schema.json")
   };
   if (!schemaDir) cachedSchemas = schemas;
   return schemas;

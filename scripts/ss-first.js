@@ -27,30 +27,41 @@ const EPISODE_STATUSES = ["draft", "peer_review", "approved", "revision_requeste
 const CANON_STATUSES = ["experimental_noncanonical", "candidate", "approved", "rejected"];
 const CUTOVER_SCOPES = ["production", "canon_writes", "legacy_slot"];
 // External evidence: approval/review records are self-declared strings, not
-// authentication. They must point at externally checkable evidence.
-const EVIDENCE_SOURCES = ["github-pr-review", "github-pr-comment", "github-commit", "chat-record", "human-approval-record"];
-function validateEvidence(evidence, label) {
+// authentication. They must point at externally checkable evidence in THIS
+// repository, so a third party (or CI, as the trust boundary) can verify
+// that the referenced review/comment exists and who authored it. Free-form
+// pointers (chat:/record:, other repositories, bare commit URLs) are not
+// accepted: they cannot be bound to an authenticated actor or gate.
+//   kind="peer"  -> GitHub PR review in garena123-git/seven-sisters only
+//   kind="human" -> GitHub PR review or PR/issue comment in this repo only
+const EVIDENCE_REPO = "garena123-git/seven-sisters";
+const EVIDENCE_SOURCES = ["github-pr-review", "github-pr-comment"];
+const EVIDENCE_PATTERNS = {
+  "github-pr-review": new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/pull/\\d+#pullrequestreview-\\d+$"),
+  "github-pr-comment": new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/(pull|issues)/\\d+#(issuecomment|discussion_r)-?\\d+$")
+};
+function validateEvidence(evidence, label, kind) {
   const errors = [];
   const ev = evidence || {};
-  if (!EVIDENCE_SOURCES.includes(ev.source)) errors.push(label + ": evidence.sourceは " + EVIDENCE_SOURCES.join("/") + " のいずれかである必要があります: " + ev.source);
+  const allowed = kind === "peer" ? ["github-pr-review"] : EVIDENCE_SOURCES;
+  if (!allowed.includes(ev.source)) {
+    errors.push(label + ": evidence.sourceは " + allowed.join("/") + " のいずれかである必要があります（chat:/record:等の自己申告ポインタは不可）: " + ev.source);
+    return errors;
+  }
   const ref = ev.reference || "";
-  const isGithubUrl = /^https:\/\/github\.com\/[^\s]+$/.test(ref);
-  // Source-specific reference forms: a bare PR URL is not a review record.
-  const GITHUB_EVIDENCE_PATTERNS = {
-    "github-pr-review": /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+#pullrequestreview-\d+$/,
-    "github-pr-comment": /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/(pull|issues)\/\d+#(issuecomment|discussion_r)-?\d+$/,
-    "github-commit": /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/commit\/[0-9a-f]{40}$/
-  };
-  if (GITHUB_EVIDENCE_PATTERNS[ev.source] && !GITHUB_EVIDENCE_PATTERNS[ev.source].test(ref)) {
-    errors.push(label + ": evidence.referenceはsource=" + ev.source + " に対応した形式（レビューID/コメントID/commit SHAを含むURL）である必要があります: " + ref);
-  } else if (ev.source === "chat-record" && !/^chat:[A-Za-z0-9._\-\/]+$/.test(ref)) {
-    errors.push(label + ": evidence.referenceは chat:<id> 形式である必要があります: " + ref);
-  } else if (ev.source === "human-approval-record" && !(isGithubUrl || /^record:[A-Za-z0-9._\-\/]+$/.test(ref))) {
-    errors.push(label + ": evidence.referenceはGitHub URLまたは record:<id> 形式である必要があります: " + ref);
+  if (!EVIDENCE_PATTERNS[ev.source].test(ref)) {
+    errors.push(label + ": evidence.referenceは対象リポジトリ " + EVIDENCE_REPO + " の" + (ev.source === "github-pr-review" ? "PRレビュー（#pullrequestreview-<id>）" : "PR/issueコメント（#issuecomment-<id>等）") + "URLである必要があります: " + ref);
   }
   if (ev.recorded_at !== undefined && ev.recorded_at !== null && !isTimestamp(ev.recorded_at)) errors.push(label + ": evidence.recorded_atが不正です。");
   return errors;
 }
+// Approver names are compared after normalization so whitespace/case
+// variants of an AI identifier cannot slip past the human-approver check.
+function normalizeApproverName(name) {
+  return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+}
+const AI_APPROVER_NAMES = new Set(["chatgpt", "muse", "narrativegm", "gm"]);
+function isAiApproverName(name) { return AI_APPROVER_NAMES.has(normalizeApproverName(name)); }
 const CARD_TRANSITIONS = {
   ready: ["assigned", "cancelled"],
   assigned: ["draft", "cancelled"],
@@ -143,8 +154,10 @@ function computeLedgerHash(ledger) {
 const REQUIRED_FIELDS = {
   card: ["schema_version", "card_id", "idempotency_key", "game_date", "time_window", "participants", "location", "activity", "opening_state", "tone", "constraints", "avoid", "continuity_refs", "variety_tags", "status", "created_by", "created_at"],
   episode: ["schema_version", "episode_id", "idempotency_key", "story_card_id", "title", "game_date", "author_ai", "participants", "scenes", "continuity_refs", "fact_extraction", "canonical_status", "status", "version", "content_hash", "review", "created_at", "updated_at"],
-  ledger: ["schema_version", "ledger_id", "episode_id", "canonical_status", "facts"]
+  ledger: ["schema_version", "ledger_id", "episode_id", "canonical_status", "facts"],
+  state: ["schema_version", "mode", "canon_writes_enabled", "legacy_slot_status", "author_rotation", "canon_approval_policy", "cutover_approval", "idempotency_reservations", "updated_at"]
 };
+const LEGACY_SLOT_STATUSES = ["paused_do_not_resume_without_user_approval", "running"];
 function applySchema(errors, label, kind, obj, ctx) {
   const schemas = (ctx && ctx.schemas) || loadSchemas();
   const schema = schemas && schemas[kind];
@@ -275,11 +288,20 @@ function validateEpisode(episode, ctx = {}) {
     if (!review.evidence || !isTimestamp(review.evidence.recorded_at)) {
       errors.push(label + ": peerレビューには外部証跡 review.evidence {source, reference, recorded_at} が必須です（reviewer_ai文字列は自己申告であり実AI認証ではないため）。");
     } else {
-      errors.push(...validateEvidence(review.evidence, label + " review.evidence"));
+      errors.push(...validateEvidence(review.evidence, label + " review.evidence", "peer"));
     }
   }
   if (review.status === "self_reviewed" && derivedKind !== "self") errors.push(label + ": self_reviewedなのにreviewer_aiがauthorと異なります。");
   if (episode.status === "approved" && review.status !== "peer_approved") errors.push(label + ": episode承認にはpeer_approvedレビューが必要です。");
+  // Canonical status is bound to the lifecycle: candidate/approved/rejected
+  // are only reachable through peer approval (+ human decision for the
+  // latter two, enforced against the ledger). A draft episode claiming
+  // canonical approval would bypass every gate for downstream readers
+  // that look at the episode side only.
+  if (episode.canonical_status !== "experimental_noncanonical"
+      && !(episode.status === "approved" && review.status === "peer_approved" && review.decision === "approve")) {
+    errors.push(label + ": canonical_status=" + episode.canonical_status + " にはEpisodeのapproved + peer_approved（decision=approve）が必要です。");
+  }
   if (episode.status === "peer_review" && review.status === "peer_approved") warnings.push(label + ": peer承認済みですがstatusがpeer_reviewのままです。");
   return { errors, warnings };
 }
@@ -298,27 +320,34 @@ function validateLedger(ledger, episode, ctx = {}) {
   if (ledger.canonical_status === "candidate" && !peerApproved) {
     errors.push(label + ": candidateは対応Episodeがapprovedかつpeer_approved（decision=approve）の場合のみ許可されます。");
   }
-  if (ledger.canonical_status === "approved" && !peerApproved) {
-    errors.push(label + ": approvedには対応EpisodeのPeer承認（approved + peer_approved + decision=approve）が必須です。");
-  }
   if (episode.review && (episode.review.status === "peer_approved" || episode.review.status === "peer_changes_requested")) {
     if (episode.review.reviewed_ledger_hash !== computeLedgerHash(ledger)) {
       errors.push(label + ": reviewed_ledger_hashが現行台帳hashと一致しません（レビュー後の台帳変更により旧レビューは無効）。");
     }
   }
-  // Canon approval: human approver record is mandatory; no auto-approval.
-  if (ledger.canonical_status === "approved") {
+  // Episode and ledger canonical_status must agree exactly; otherwise a
+  // reader of either side alone sees a different canon state (gate bypass).
+  if (episode.canonical_status !== ledger.canonical_status) {
+    errors.push(label + ": Episodeと台帳のcanonical_statusが一致しません（episode=" + episode.canonical_status + ", ledger=" + ledger.canonical_status + "）。");
+  }
+  // Canon decision: human approver record is mandatory for both approved
+  // and rejected; no auto-approval, no unrecorded rejection.
+  if (ledger.canonical_status === "approved" || ledger.canonical_status === "rejected") {
     const a = ledger.approval || {};
-    if (a.approver_type !== "human" || !isText(a.approver) || AUTHOR_AIS.includes(a.approver) || !isTimestamp(a.approved_at) || a.decision !== "approved") {
-      errors.push(label + ": 正史承認には人間の承認者記録（approver_type=human, approver, approved_at, decision=approved）が必須です。自動承認は禁止です。");
+    if (a.approver_type !== "human" || !isText(a.approver) || isAiApproverName(a.approver) || !isTimestamp(a.approved_at) || a.decision !== ledger.canonical_status) {
+      errors.push(label + ": 正史" + (ledger.canonical_status === "approved" ? "承認" : "却下") + "には人間の判断記録（approver_type=human, approver, approved_at, decision=" + ledger.canonical_status + "）が必須です。自動承認は禁止です。");
     }
     // Record != authentication: approval must cite external evidence
     // (e.g. an authenticated GitHub PR review) a third party can check.
-    if (!a.evidence) errors.push(label + ": 正史承認には外部証跡 approval.evidence {source, reference} が必須です（承認者名の文字列だけでは本人認証になりません）。");
-    else errors.push(...validateEvidence(a.evidence, label + " approval.evidence"));
+    if (!a.evidence) errors.push(label + ": 正史判断には外部証跡 approval.evidence {source, reference} が必須です（承認者名の文字列だけでは本人認証になりません）。");
+    else errors.push(...validateEvidence(a.evidence, label + " approval.evidence", "human"));
+    if (!peerApproved) {
+      errors.push(label + ": " + ledger.canonical_status + "には対応EpisodeのPeer承認（approved + peer_approved + decision=approve）が必須です。");
+    }
   }
-  if (ledger.canonical_status === "rejected" && !(ledger.approval && isTimestamp(ledger.approval.approved_at))) {
-    warnings.push(label + ": rejectedですが判断記録（approval.approved_at）がありません。");
+  if ((ledger.canonical_status === "candidate" || ledger.canonical_status === "experimental_noncanonical")
+      && ledger.approval && ["approved", "rejected"].includes(ledger.approval.decision)) {
+    errors.push(label + ": canonical_status=" + ledger.canonical_status + " なのに判断記録 decision=" + ledger.approval.decision + " があります（不整合）。");
   }
   const facts = Array.isArray(ledger.facts) ? ledger.facts : [];
   if (facts.length < 1 || facts.length > 5) errors.push(label + ": factsは1〜5件である必要があります。");
@@ -448,21 +477,26 @@ function appendAuditEntry(auditLog, fields) {
   return { ...auditLog, entries: [...entries, entry] };
 }
 
-function validateState(state) {
+function validateState(state, ctx = {}) {
   const errors = [], warnings = [];
-  if (!state || typeof state !== "object") return { errors: ["ss-first/state.json: objectではありません（欠落はfail-closedでエラー）。"], warnings };
+  if (!state || typeof state !== "object" || Array.isArray(state)) return { errors: ["ss-first/state.json: objectではありません（欠落はfail-closedでエラー）。"], warnings };
+  // Schema first (fail-closed): unknown fields, wrong types (e.g.
+  // canon_writes_enabled:"true"), and enum violations are errors, not
+  // silently ignored. Semantic gate checks below run on top.
+  applySchema(errors, "state", "state", state, ctx);
+  if (typeof state.canon_writes_enabled !== "boolean") errors.push("state: canon_writes_enabledは真偽値である必要があります: " + JSON.stringify(state.canon_writes_enabled));
   if (!["design_implementation_not_cutover", "pilot", "production"].includes(state.mode)) errors.push("state: modeが不正です: " + state.mode);
   const approval = state.cutover_approval || null;
   let approvalScopes = [];
   if (approval) {
-    if (approval.approver_type !== "human" || !isText(approval.approver) || AUTHOR_AIS.includes(approval.approver) || !isTimestamp(approval.approved_at)) {
+    if (approval.approver_type !== "human" || !isText(approval.approver) || isAiApproverName(approval.approver) || !isTimestamp(approval.approved_at)) {
       errors.push("state: cutover_approvalは {approver_type:human, approver, approved_at, scopes, evidence} 形式である必要があります。");
     }
     if (!Array.isArray(approval.scopes) || approval.scopes.length === 0 || approval.scopes.some((x) => !CUTOVER_SCOPES.includes(x))) {
       errors.push("state: cutover_approval.scopesは権限配列（" + CUTOVER_SCOPES.join("/") + " の部分集合）である必要があります。自由記述scopeは不可です: " + JSON.stringify(approval.scopes || approval.scope));
     } else approvalScopes = approval.scopes;
     if (!approval.evidence) errors.push("state: cutover_approvalには外部証跡 evidence {source, reference} が必須です（承認記録は認証ではありません）。");
-    else errors.push(...validateEvidence(approval.evidence, "state cutover_approval.evidence"));
+    else errors.push(...validateEvidence(approval.evidence, "state cutover_approval.evidence", "human"));
   }
   const hasScope = (scope) => approvalScopes.includes(scope);
   if (state.mode === "production" && !hasScope("production")) {
@@ -473,9 +507,10 @@ function validateState(state) {
   }
   if (state.mode !== "production" && state.canon_writes_enabled !== false) errors.push("state: 切替前はcanon_writes_enabled=falseが必須です。");
   const legacy = state.legacy_slot_status;
-  const legacyPaused = typeof legacy === "string" && legacy.startsWith("paused");
-  if (!legacyPaused && !hasScope("legacy_slot")) {
-    errors.push("state: legacy_slot_statusは停止状態（paused...）である必要があります。再開にはscopesにlegacy_slotを含む切替承認が必要です: " + legacy);
+  if (!LEGACY_SLOT_STATUSES.includes(legacy)) {
+    errors.push("state: legacy_slot_statusはenum（" + LEGACY_SLOT_STATUSES.join("/") + "）の完全一致である必要があります: " + legacy);
+  } else if (legacy !== "paused_do_not_resume_without_user_approval" && !hasScope("legacy_slot")) {
+    errors.push("state: legacy_slot_status=" + legacy + "（再開）にはscopesにlegacy_slotを含む切替承認が必要です。");
   }
   // author_rotation is mandatory (fail-closed): without it the alternation
   // constraint silently disappears.
@@ -562,6 +597,19 @@ function validateWorkspace({ cards = [], episodes = [], ledgers = [], state = nu
       if (ep.game_date !== card.game_date) errors.push("episode " + ep.episode_id + ": game_dateがカードと一致しません。");
     }
   }
+  // One evidence reference must not serve multiple gates: the same PR
+  // review cannot simultaneously be the peer review, the human canon
+  // approval, and the cutover approval.
+  const evidenceUse = new Map();
+  const registerEvidence = (gate, evidence) => {
+    if (!evidence || !evidence.reference) return;
+    if (evidenceUse.has(evidence.reference)) {
+      errors.push("evidence使い回し: " + evidence.reference + " が複数ゲートで使用されています（" + evidenceUse.get(evidence.reference) + " / " + gate + "）。ゲートごとに別の外部証跡が必要です。");
+    } else evidenceUse.set(evidence.reference, gate);
+  };
+  for (const ep of episodes) if (ep.review) registerEvidence("peer review " + ep.episode_id, ep.review.evidence);
+  for (const l of ledgers) if (l.approval) registerEvidence("canon decision " + l.ledger_id, l.approval.evidence);
+  if (state && state.cutover_approval) registerEvidence("cutover approval", state.cutover_approval.evidence);
   // Fail-closed: state.json / audit_log.json are mandatory.
   if (!state) errors.push("ss-first/state.jsonが欠落しています（fail-closed）。");
   else { const r = validateState(state); errors.push(...r.errors); warnings.push(...r.warnings); }
@@ -635,5 +683,6 @@ module.exports = {
   validateCard, validateEpisode, validateLedger, validateState, validateWorkspace,
   episodeBeats, episodeBodyText, auditHash, verifyAuditLog, appendAuditEntry, loadWorkspace,
   computeEpisodeHash, computeLedgerHash, canonicalJson, REQUIRED_FIELDS, isKnownActor, KNOWN_ACTORS, parseKanjiNumber,
-  CUTOVER_SCOPES, EVIDENCE_SOURCES, validateEvidence, EPISODE_HASH_FIELDS
+  CUTOVER_SCOPES, EVIDENCE_SOURCES, EVIDENCE_REPO, validateEvidence, EPISODE_HASH_FIELDS,
+  normalizeApproverName, isAiApproverName, LEGACY_SLOT_STATUSES
 };

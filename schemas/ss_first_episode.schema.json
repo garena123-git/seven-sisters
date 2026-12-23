@@ -42,6 +42,10 @@
         "rejected"
       ]
     },
+    "content_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
     "continuity_refs": {
       "items": {
         "$ref": "#/$defs/continuity_ref"
@@ -107,11 +111,54 @@
             "null"
           ]
         },
+        "evidence": {
+          "additionalProperties": false,
+          "properties": {
+            "recorded_at": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "reference": {
+              "pattern": "^https://github\\.com/garena123-git/seven-sisters/(pull|issues)/\\d+#(pullrequestreview-\\d+|issuecomment-\\d+|discussion_r-?\\d+)$",
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "github-pr-review",
+                "github-pr-comment"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "reference",
+            "recorded_at"
+          ],
+          "type": [
+            "object",
+            "null"
+          ]
+        },
         "notes": {
           "type": "string"
         },
         "reviewed_at": {
           "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_episode_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_ledger_hash": {
+          "pattern": "^[0-9a-f]{64}$",
           "type": [
             "string",
             "null"
@@ -141,52 +188,6 @@
             "self_reviewed",
             "peer_approved",
             "peer_changes_requested"
-          ]
-        },
-        "reviewed_episode_hash": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "reviewed_ledger_hash": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "evidence": {
-          "type": [
-            "object",
-            "null"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "source": {
-              "type": "string",
-              "enum": [
-                "github-pr-review",
-                "github-pr-comment",
-                "github-commit",
-                "chat-record",
-                "human-approval-record"
-              ]
-            },
-            "reference": {
-              "type": "string",
-              "pattern": "^(https://github\\.com/\\S+|chat:[A-Za-z0-9._\\-/]+|record:[A-Za-z0-9._\\-/]+)$"
-            },
-            "recorded_at": {
-              "type": "string",
-              "format": "date-time"
-            }
-          },
-          "required": [
-            "source",
-            "reference",
-            "recorded_at"
           ]
         }
       },
@@ -287,10 +288,6 @@
     "version": {
       "minimum": 1,
       "type": "integer"
-    },
-    "content_hash": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
     }
   },
   "required": [
