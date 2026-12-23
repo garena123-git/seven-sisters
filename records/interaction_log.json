@@ -1908,6 +1908,46 @@
         "status": "completed",
         "reason": "15時半ごろ寮ラウンジで実際に対面し、紅茶の約束を実施したため。"
       }
+    },
+    {
+      "event_id": "INT-2026-05-05-G-A-02",
+      "game_date": "2026-05-05",
+      "recorded_at": "2026-12-23T12:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_G",
+      "participant_character_ids": [
+        "student_G",
+        "student_A"
+      ],
+      "interaction_type": "follow_up",
+      "location": "channel: private_message",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "16時半ごろ中庭で桜庭乃々花が水瀬透子に、カップの縁に室内照明が丸く映った写真を見せた（INT-2026-05-05-A-G-03）。透子は縁に映った光に気づき、その見え方について短い感想を伝えた。",
+        "透子は帰宅後、見つけて見せてくれたことへのお礼を乃々花へ送信した（msg-2026-05-05-student_G-02）。次回の具体的な日時・場所は決めていない。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_G-01",
+        "msg-2026-05-05-student_G-02"
+      ],
+      "pending_response": true,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-05-G-A-01",
+        "INT-2026-05-05-A-G-02",
+        "INT-2026-05-05-A-G-03"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_G",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_A",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "共有シーン自体はINT-2026-05-05-A-G-03を正本とし重複登録しない。本entryは透子側のお礼送信という新しい事実のみを記録する。乃々花の内面・感情・動機・お礼への既読・返答は確定しない。関係性数値の変更なし。"
     }
   ],
   "entry_schema": {

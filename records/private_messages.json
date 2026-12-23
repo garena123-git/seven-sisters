@@ -422,6 +422,15 @@
       "turn_id": "2026-12-23:slot-02",
       "reply_to_message_id": "msg-2026-05-05-student_B-01",
       "body": "澪さん、今日はありがとうございました。紅茶の香りの話も、本の話も、ゆっくりできて嬉しかったです。返事は急がなくて大丈夫です。よい夜を。"
+    },
+    {
+      "message_id": "msg-2026-05-05-student_G-02",
+      "sender_id": "student_G",
+      "recipient_id": "student_A",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-23:slot-04",
+      "reply_to_message_id": "msg-2026-05-05-student_G-01",
+      "body": "乃々花さん、今日はありがとうございました。カップのふちに映った光、小さな月みたいで、見つけて見せてもらえて嬉しかったです。返事は急がなくて大丈夫です。よい夜を。"
     }
   ],
   "read_receipts": [
