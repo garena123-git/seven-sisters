@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-006",
+  "title": "カップの向こう側",
+  "game_date_label": "PILOT-DAY-3",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-006",
+  "participants": [
+    "student_C",
+    "student_D",
+    "student_G"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "寮の共用ラウンジ",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "寮の共用ラウンジの窓際に、紅茶と焼き菓子が並んでいた。ひよりはスマートフォンを構え、テーブルの上を画面に収めようとしている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "待って、これだとお菓子がちょっと端っこすぎる。もう少し真ん中かな。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "カップを動かすなら、こちら側のほうが安定すると思います。ソーサーも傾いて見えませんし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "すみれちゃん、構図まできっちりしてる。さすが。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "きれいに並んでいるほうが、見ていて落ち着きますから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_G",
+          "text": "透子は窓の外ではなく、スマートフォンの画面に映ったカップの縁を見ていた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "カップの中に、窓が映ってる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "え、どこ？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "右の縁。小さく。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりが画面を傾けると、白いカップの内側に窓枠が細く映り込んでいた。テーブルの上だけを撮るつもりだった画面に、ラウンジの外の光が入り込んでいる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "ほんとだ。これ、消すのもったいないかも。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "反射を残すなら、カップの位置は今のままでもよさそうですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "じゃあ、お菓子を主役にするのはやめて、午後のラウンジって感じにしようかな。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "午後、というには少し遅い時間ですけれど。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "そこは雰囲気で！　時計まで写すわけじゃないし。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_D",
+          "text": "すみれは自分のカップを少しだけ奥へ寄せ、焼き菓子の皿との間を空けた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "これなら、どちらも隠れません。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "皿の影が、窓の形に似てる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "もう、透子ちゃんのせいで撮りたいものが増えちゃった。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "増やしたのは、光だと思う。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりは笑いながら、画面の中で皿とカップの位置を確かめた。最初に考えていた写真とは、少し違うものになっている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "これ、撮ったら見せるね。二人とも、変な顔で映ってないから安心して。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "私たちは写っていないのでは？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "気分の問題。撮る人の気配は入るの。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_G",
+          "text": "透子は窓の反射が残るカップを見て、それ以上は何も言わなかった。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりの指がシャッターボタンの上で止まる。カップの縁には、窓の四角い光がまだ小さく残っていた。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "PILOT-DAY-3の放課後、ひより・すみれ・透子は寮の共用ラウンジで紅茶と焼き菓子のあるテーブルを囲んだ。",
+    "ひよりはテーブルの写真を撮ろうとして、画面内の配置を調整した。",
+    "透子はカップの縁に窓が反射していることに気づき、ひよりに伝えた。",
+    "すみれはカップと皿の位置を整え、反射や影を含めた構図を提案した。",
+    "ひよりは写真の構図を変えたが、本文中では撮影やSNSへの投稿は確定していない。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pending_peer_review",
+    "reviewer_ai": null,
+    "review_scope": "continuity_only",
+    "notes": "ChatGPT authored. Awaiting actual Muse peer review; no self-review is represented as cross-AI review."
+  }
+}
