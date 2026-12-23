@@ -173,6 +173,6 @@
     "status": "self_review_pass",
     "reviewer_ai": "ChatGPT",
     "review_scope": "continuity_only",
-    "notes": "プロフィールの口調傾向に沿った台詞分担を確認。SNS公開・継続約束は確定していない。 Ledger F004 is a dialogue fact only; it does not assert an independently established knowledge state."
+    "notes": "プロフィールの口調傾向に沿った台詞分担を確認。SNS公開・継続約束は確定していない。Ledger F004は発言の記録に限定し、独立した知識状態を主張しない。"
   }
 }
