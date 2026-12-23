@@ -51,7 +51,11 @@ Scores use the pilot's 1–5 scale. They are preliminary desk-review judgments, 
 | Cross-episode hooks | 4/5 | EP-001 → EP-003 → EP-005 is a clear, proportionate continuity chain. EP-002 and EP-006 work as standalone scenes. |
 | Author/reviewer workload | Not measured | No consistent elapsed-time, revision-count, or reviewer-effort data was captured. A workload conclusion would be speculative. |
 
-## 4. Episode-level findings
+## 4. Genre-fit boundary
+
+This sample is intentionally weighted toward everyday conversation and avoids major romantic decisions. It contains warmth, teasing, and moments of personal attention, but it does not test whether SS-first can sustain the series' yuri / romance texture over time. This is not a failure of the pilot; it is an untested dimension. Round 2 should include one low-stakes scene about a moment feeling unusually special or a small shift in distance, without requiring confession, relationship formation, or a fixed emotional conclusion.
+
+## 5. Episode-level findings
 
 ### EP-PILOT-001 — 「最後のひとつは、半分こ」
 A strong opening sample. The uneven number of sweets gives the group an immediate, low-stakes problem; Sumire's fairness, Mio's practical kindness, Riko's impulse, and Mashiro's drawing all contribute to the scene. The unresolved last cookie is a good closing image.
@@ -81,7 +85,7 @@ A good visual-observation scene. Toko's noticing of the window reflection change
 
 The Fact Ledger wording was narrowed after Muse's advisory so that Sumire is credited with moving her own cup and agreeing to retain the reflection, while Toko is credited with noticing the plate shadow.
 
-## 5. Review and authorship evidence
+## 6. Review and authorship evidence
 
 The sample contains five ChatGPT-authored stories and one Muse-authored story. This proves that the format can accommodate a Muse-authored scene, but it does not demonstrate balanced author rotation or allow a fair comparison of author styles.
 
@@ -92,7 +96,7 @@ Review provenance is mixed:
 - The Muse PASS results for EP-004, EP-005, and EP-006 were reported in conversation and recorded in metadata; they are not GitHub-native review events.
 - GitHub account identity does not independently prove which AI performed a review. The metadata is an operational record of the reported author/reviewer, not cryptographic authorship evidence.
 
-## 6. Corrections made during this evaluation
+## 7. Corrections made during this evaluation
 
 1. EP-PILOT-001 Fact Extraction F005 now records only the unclaimed last cookie.
 2. LEDGER-001 F005 now uses observed_event and matches the final story beat.
@@ -102,7 +106,7 @@ Review provenance is mixed:
 
 No story prose was changed. No canonical records, game dates, diaries, relationships, schedules, or published Episode Theater files were modified.
 
-## 7. Decision and Round 2 design
+## 8. Decision and Round 2 design
 
 Decision: CONDITIONAL GO for another isolated experiment.
 
@@ -117,7 +121,7 @@ Round 2 should contain six new stories across three pilot-day labels, with:
 
 Round 2 should continue to exclude teacher scenes unless they are deliberately added as a separate test. It must remain non-canonical and isolated from main.
 
-## 8. Cutover gates that remain open
+## 9. Cutover gates that remain open
 
 This evaluation does not authorize:
 - merging PR #7 or PR #8;
