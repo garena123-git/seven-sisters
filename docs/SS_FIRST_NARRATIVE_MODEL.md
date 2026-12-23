@@ -325,7 +325,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - **参照循環・例外構造化・時刻・読み込み整合（安価な残P2）**: continuity_refs / knowledge_fact source_refはcard/episode/factグラフのDAGであることを検証し、長さ2以上の循環を検出する。作者交代例外は監査detailの構造化トークン（`rotation_exception=yes next_author_ai=... assigned_author_ai=... reason=...`）が割当作者と一致する場合のみ有効。時刻はタイムゾーン付きISO8601・実在日付のみ受理し、episode作成/更新/レビュー/承認/reservationの前後関係を検証する（監査ログの壁時計単調性は時計ずれを許容するため強制しない）。ops読み込み（loadAll）とvalidate読み込み（loadWorkspace）はトップレベル許可リスト・evaluations・通常ファイル要件を揃え、同じワークスペースを見る。
 
 ## 26. 再自己監査のP2 3件への対応と現行仕様（2026-12-24）
-現行仕様は第1〜14節と本節（第15〜25節は監査履歴）。再現テストは `test/ss-first-reaudit6.test.js`。以前の節と食い違う場合は本節が優先する。
+現行仕様は第1〜14節と本節（第15〜25節は監査履歴）。再現テストは `test/ss-first-reaudit6.test.js`（全225件）。以前の節と食い違う場合は本節が優先する。
 - **evidence kindのenum検証（P2-1）**: evidenceの `kind` は `human` / `peer` のenumであり、未知kind（CLIのタイプミス等）は形式検証・外部検証・CLIのすべてでfail-closedに拒否される。未知kindが人間/Peerどちらの作者allowlist照合も素通りして `ok: true` になることはない。外部検証はkind検証をfetch前に行う。
 - **journal隔離sweep対象の検証（P2-2）**: `recover-broken-journal` の孤児sweepは、対象ディレクトリ（`ss-first/`、`cards/`、`episodes/`、`ledger/`）自体が通常ディレクトリであり実パスがワークスペース内であることを、何かを移動する前に全件確認する。対象が外部ディレクトリへのsymlink等であれば隔離全体を拒否し、外部の `*.json.tmp-*` ファイルを隔離先へ移動しない。
 - **audit_log事前確認（P2-3）**: journal隔離は、監査記録 `journal_quarantined` を残せる状態でのみ実行する。隔離前に `audit_log.json` の読み取り可能性と形式（entries配列）を検証し、読めない場合はjournalに触れず拒否する（隔離だけ先行して記録が残らない状態を作らない）。隔離完了時はワークスペース全体の検証結果（`workspace_validation=ok/failed`）も監査detailと戻り値に表面化する。
