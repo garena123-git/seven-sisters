@@ -132,7 +132,7 @@ function approvedOpsWorkspace() {
 test("再自己監査P1-1: 生存中lock所有者のjournalは拒否前に破壊されない", () => {
   const root = makeWorkspace();
   const base = path.join(root, "ss-first");
-  const a = path.join(base, "a.json");
+  const a = path.join(base, "cards", "a.json");
   fs.writeFileSync(a, JSON.stringify({ v: 1 }));
   const journalFile = path.join(base, ".ops-journal");
   assert.throws(() => ops.atomicWriteFiles([{ file: a, data: { v: 2 } }, { file: path.join(base, "state.json"), data: makeState() }],
@@ -152,7 +152,7 @@ test("再自己監査P1-1: 生存中lock所有者のjournalは拒否前に破壊
 test("再自己監査P1-2: ロールバック後cleanup途中クラッシュでも再復旧できる", () => {
   const root = makeWorkspace();
   const base = path.join(root, "ss-first");
-  const a = path.join(base, "a.json"), b = path.join(base, "b.json");
+  const a = path.join(base, "cards", "a.json"), b = path.join(base, "cards", "b.json");
   fs.writeFileSync(a, JSON.stringify({ v: 1 })); fs.writeFileSync(b, JSON.stringify({ v: 1 }));
   const journalFile = path.join(base, ".ops-journal");
   assert.throws(() => ops.atomicWriteFiles(
@@ -173,7 +173,7 @@ test("再自己監査P1-2: ロールバック後cleanup途中クラッシュで�
 test("再自己監査P1-3: 破損journal（未知phase/entries欠落/ツリー外パス）はfail-closed", () => {
   const root = makeWorkspace();
   const base = path.join(root, "ss-first");
-  const a = path.join(base, "a.json");
+  const a = path.join(base, "cards", "a.json");
   fs.writeFileSync(a, JSON.stringify({ v: 2 }));
   const journalFile = path.join(base, ".ops-journal");
   const shapes = [
@@ -315,14 +315,19 @@ test("再自己監査P1-8: canonical遷移には監査記録対応が必須（�
 // --- B2: external evidence verification (injected fetch) ---
 test("再自己監査B2: 外部証跡検証は実在・作者・stateを確認する", async () => {
   const review = { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123" };
-  const okFetch = async () => ({ user: { login: "garena123-git" }, state: "APPROVED", submitted_at: "2026-12-24T09:00:00Z" });
-  assert.equal((await verifyEvidence(review, "human", okFetch)).ok, true);
-  const wrongAuthor = async () => ({ user: { login: "someone-else" }, state: "APPROVED" });
-  assert.equal((await verifyEvidence(review, "human", wrongAuthor)).ok, false);
-  const notApproved = async () => ({ user: { login: "garena123-git" }, state: "COMMENTED" });
-  assert.equal((await verifyEvidence(review, "human", notApproved)).ok, false);
+  const bind = { bindingToken: "episode-hash-abc", notBefore: "2026-12-24T00:00:00Z" };
+  const record = (over = {}) => ({ id: 123, user: { login: "garena123-git" }, state: "APPROVED",
+    submitted_at: "2026-12-24T09:00:00Z",
+    pull_request_url: "https://api.github.com/repos/garena123-git/seven-sisters/pulls/8",
+    body: "承認します\nSS-FIRST-EVIDENCE-BINDING: episode-hash-abc", ...over });
+  const okFetch = async () => record();
+  assert.equal((await verifyEvidence(review, "human", okFetch, bind)).ok, true);
+  const wrongAuthor = async () => record({ user: { login: "someone-else" } });
+  assert.equal((await verifyEvidence(review, "human", wrongAuthor, bind)).ok, false);
+  const notApproved = async () => record({ state: "COMMENTED" });
+  assert.equal((await verifyEvidence(review, "human", notApproved, bind)).ok, false);
   const missing = async () => { throw new Error("HTTP 404"); };
-  assert.equal((await verifyEvidence(review, "human", missing)).ok, false);
+  assert.equal((await verifyEvidence(review, "human", missing, bind)).ok, false);
   const forged = { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/999999#pullrequestreview-999999999" };
-  assert.equal((await verifyEvidence(forged, "human", missing)).ok, false, "架空URLは外部検証で落ちる");
+  assert.equal((await verifyEvidence(forged, "human", missing, bind)).ok, false, "架空URLは外部検証で落ちる");
 });

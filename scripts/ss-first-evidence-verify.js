@@ -16,7 +16,21 @@
  * Usage:
  *   GITHUB_TOKEN=... node scripts/ss-first-evidence-verify.js \
  *     --kind human|peer --source github-pr-review|github-pr-comment \
- *     --reference https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123
+ *     --reference https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123 \
+ *     --binding-token <episode_hash/ledger_hash/cutover対象を特定する文字列> \
+ *     --not-before <対象レコード作成時刻ISO>
+ *
+ * Binding: existence/author/state alone do not prove the referenced
+ * review approved THIS target (an old "typo fix ok" review on another PR
+ * would pass). Verification therefore also requires:
+ *   - the record's parent PR/issue number matches the URL,
+ *   - the record id matches the URL fragment id,
+ *   - the body contains the line "SS-FIRST-EVIDENCE-BINDING: <token>"
+ *     where <token> identifies the approval target (e.g. episode_hash,
+ *     ledger_hash, or cutover scopes+target hash), and
+ *   - submitted_at/created_at is not before the target was created
+ *     (--not-before).
+ * Without a binding token and not-before bound, verification fails.
  */
 const { EVIDENCE_REPO, normalizeEvidenceReference, validateEvidence } = require("./ss-first");
 
@@ -26,18 +40,26 @@ const HUMAN_GITHUB_LOGINS = ["garena123-git"];
 function evidenceApiPath(evidence) {
   const ref = String((evidence && evidence.reference) || "");
   let m = new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/pull/(\\d+)#pullrequestreview-(\\d+)$").exec(ref);
-  if (m) return { type: "review", path: "/repos/" + EVIDENCE_REPO + "/pulls/" + Number(m[1]) + "/reviews/" + Number(m[2]) };
+  if (m) return { type: "review", parentNumber: Number(m[1]), id: Number(m[2]), path: "/repos/" + EVIDENCE_REPO + "/pulls/" + Number(m[1]) + "/reviews/" + Number(m[2]) };
   m = new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/(?:pull|issues)/(\\d+)#issuecomment-(\\d+)$").exec(ref);
-  if (m) return { type: "comment", path: "/repos/" + EVIDENCE_REPO + "/issues/comments/" + Number(m[2]) };
+  if (m) return { type: "comment", parentNumber: Number(m[1]), id: Number(m[2]), path: "/repos/" + EVIDENCE_REPO + "/issues/comments/" + Number(m[2]) };
   m = new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/(?:pull|issues)/(\\d+)#discussion_r-?(\\d+)$").exec(ref);
-  if (m) return { type: "review-comment", path: "/repos/" + EVIDENCE_REPO + "/pulls/comments/" + Number(m[2]) };
+  if (m) return { type: "review-comment", parentNumber: Number(m[1]), id: Number(m[2]), path: "/repos/" + EVIDENCE_REPO + "/pulls/comments/" + Number(m[2]) };
   return null;
 }
+const BINDING_LINE_PREFIX = "SS-FIRST-EVIDENCE-BINDING: ";
 
 // fetchJson(path) -> parsed JSON (throws on HTTP error). Injected in tests.
-async function verifyEvidence(evidence, kind, fetchJson) {
+// opts.bindingToken (required): string identifying the approval target;
+//   the referenced body must contain "SS-FIRST-EVIDENCE-BINDING: <token>".
+// opts.notBefore (required): ISO timestamp; the record must not predate it.
+async function verifyEvidence(evidence, kind, fetchJson, opts = {}) {
   const formatErrors = validateEvidence(evidence, "evidence", kind);
   if (formatErrors.length) return { ok: false, errors: formatErrors };
+  const bindingToken = typeof opts.bindingToken === "string" ? opts.bindingToken.trim() : "";
+  const notBeforeMs = Date.parse(opts.notBefore || "");
+  if (!bindingToken) return { ok: false, errors: ["evidence束縛トークン（bindingToken）が必須です。対象を特定できない証跡は真正性未担保として扱います。"] };
+  if (!Number.isFinite(notBeforeMs)) return { ok: false, errors: ["evidence時刻下限（notBefore、対象作成時刻）が必須です: " + opts.notBefore] };
   const target = evidenceApiPath(evidence);
   if (!target) return { ok: false, errors: ["evidence.referenceをAPI参照へ変換できません: " + evidence.reference] };
   let record;
@@ -54,6 +76,29 @@ async function verifyEvidence(evidence, kind, fetchJson) {
   }
   if (target.type === "review" && record.state !== "APPROVED") {
     errors.push("PRレビューevidenceのstateがAPPROVEDではありません: " + record.state);
+  }
+  // Parent binding: the API record must belong to the PR/issue named in
+  // the URL (the URL's parent number was previously never checked).
+  const parentUrl = target.type === "comment" ? record.issue_url : record.pull_request_url;
+  const parentMatch = typeof parentUrl === "string"
+    && new RegExp("/repos/" + EVIDENCE_REPO + "/(?:pulls|issues)/" + target.parentNumber + "$").test(parentUrl);
+  if (!parentMatch) {
+    errors.push("evidence参照先の親PR/issueがURLと一致しません: url=#" + target.parentNumber + " record=" + parentUrl);
+  }
+  if (record.id !== undefined && Number(record.id) !== target.id) {
+    errors.push("evidence参照先のidがURLと一致しません: url=" + target.id + " record=" + record.id);
+  }
+  // Body binding: the review/comment must explicitly name this target.
+  const body = typeof record.body === "string" ? record.body : "";
+  if (!body.split(/\r?\n/).some((line) => line.trim() === BINDING_LINE_PREFIX + bindingToken)) {
+    errors.push("evidence本文に束縛行がありません（対象への承認と特定できません）: " + BINDING_LINE_PREFIX + bindingToken);
+  }
+  // Time binding: a review predating the target cannot approve it.
+  const submittedMs = Date.parse(record.submitted_at || record.created_at || "");
+  if (!Number.isFinite(submittedMs)) {
+    errors.push("evidence参照先に提出時刻がありません: " + target.path);
+  } else if (submittedMs < notBeforeMs) {
+    errors.push("evidence参照先が対象作成より前です: submitted=" + (record.submitted_at || record.created_at) + " not_before=" + opts.notBefore);
   }
   return {
     ok: errors.length === 0,
@@ -81,7 +126,8 @@ if (require.main === module) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
     };
-    verifyEvidence({ source: opt.source, reference: opt.reference }, opt.kind || "human", fetchJson)
+    verifyEvidence({ source: opt.source, reference: opt.reference }, opt.kind || "human", fetchJson,
+      { bindingToken: opt["binding-token"], notBefore: opt["not-before"] })
       .then((r) => {
         process.stdout.write(JSON.stringify(r, null, 2) + "\n");
         if (!r.ok) process.exitCode = 1;
@@ -90,4 +136,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { evidenceApiPath, verifyEvidence, HUMAN_GITHUB_LOGINS };
+module.exports = { evidenceApiPath, verifyEvidence, HUMAN_GITHUB_LOGINS, BINDING_LINE_PREFIX };
