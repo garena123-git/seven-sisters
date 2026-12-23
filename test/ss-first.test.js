@@ -112,7 +112,7 @@ function peerReview(ep, ledger) {
     status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "ChatGPT", decision: "approve",
     notes: "ok", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: ep.version,
     reviewed_episode_hash: ep.content_hash, reviewed_ledger_hash: computeLedgerHash(ledger),
-    evidence: { source: "chat", reference: "peer-review-1", recorded_at: "2026-12-23T22:00:00+09:00" }
+    evidence: { source: "chat-record", reference: "chat:peer-review-1", recorded_at: "2026-12-23T22:00:00+09:00" }
   };
 }
 function approvedEpisodeAndLedger() {
@@ -143,7 +143,7 @@ test("文字化け検出（パイロットLEDGER-002型）", () => {
 test("自己レビューをpeerと申告したらerror（パイロット型）", () => {
   const ep = makeEpisode({
     status: "approved",
-    review: { status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "Muse", decision: "approve", notes: "", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: 1, reviewed_episode_hash: "0".repeat(64), reviewed_ledger_hash: "0".repeat(64), evidence: { source: "chat", reference: "x", recorded_at: "2026-12-23T22:00:00+09:00" } }
+    review: { status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "Muse", decision: "approve", notes: "", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: 1, reviewed_episode_hash: "0".repeat(64), reviewed_ledger_hash: "0".repeat(64), evidence: { source: "chat-record", reference: "chat:x", recorded_at: "2026-12-23T22:00:00+09:00" } }
   });
   const r = validateEpisode(ep, CTX);
   assert.ok(r.errors.some((e) => e.includes("自己レビューをpeer")), r.errors.join("\n"));
@@ -221,7 +221,7 @@ test("正史承認は人間承認者なしではerror", () => {
   ep.review = peerReview(ep, ledger);
   const r = validateLedger(ledger, ep, CTX);
   assert.ok(r.errors.some((e) => e.includes("自動承認は禁止")), r.errors.join("\n"));
-  const ok = makeLedger({ canonical_status: "approved", approval: { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00" } });
+  const ok = makeLedger({ canonical_status: "approved", approval: { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8" } } });
   ep.review = peerReview(ep, ok);
   assert.deepEqual(validateLedger(ok, ep, CTX).errors, []);
 });

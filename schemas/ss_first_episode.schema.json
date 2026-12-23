@@ -166,11 +166,17 @@
           "properties": {
             "source": {
               "type": "string",
-              "minLength": 1
+              "enum": [
+                "github-pr-review",
+                "github-pr-comment",
+                "github-commit",
+                "chat-record",
+                "human-approval-record"
+              ]
             },
             "reference": {
               "type": "string",
-              "minLength": 1
+              "pattern": "^(https://github\\.com/\\S+|chat:[A-Za-z0-9._\\-/]+|record:[A-Za-z0-9._\\-/]+)$"
             },
             "recorded_at": {
               "type": "string",

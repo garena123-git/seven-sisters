@@ -189,3 +189,31 @@ ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定し�
 - audit entryの `actor` は必須で、既知actor（`ChatGPT` / `Muse` / `NarrativeGM` / `human:<name>`）のみ許可。追記APIでも検証する。
 - 漢数字の複合数値（二十三、百五、二百三十四、千、一万二千等）を正規化して台帳混入検出に使う。
 - カード候補生成は、直近3本の場所・活動・同一キャストを硬く回避し、決定性（同seed+同履歴で同結果）をテストで固定した。
+
+## 16. 再監査（PR #8）への対応（2026-12-23）
+
+ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テストは `test/ss-first-reaudit.test.js`。第15節の記述と食い違う場合は本節が優先する。
+
+### BLOCK 1: 人間承認の真正性とscope強制
+- **承認の記録と承認者の認証は別物である。** `approver` 名や `--actor human:<名前>` は自己申告の文字列であり、コード内の文字列照合で本人認証は実現できない。本実装の保証は「AI actor（`Muse` / `ChatGPT` / `NarrativeGM`）や別名のhuman actorによる人間承認登録をopsが拒否すること」と「承認記録に外部から確認できる証跡を必須化すること」までであり、真正性は証跡先（GitHubの認証済みPRレビュー等）の認証に依存する。
+- `approveLedger()` は実行actorが `human:<approver>` と完全一致する場合のみ受け付ける。AI actorによる「人間が承認した」記録の登録は拒否する（偽装拒否テストあり）。
+- 台帳承認・切替承認とも `evidence {source, reference}` 必須。`source` は `github-pr-review` / `github-pr-comment` / `github-commit` / `chat-record` / `human-approval-record` のenum、`reference` はsourceに応じた形式（GitHub URL、`chat:<id>`、`record:<id>`）を検証する。Peerレビューの `review.evidence` も同じ検証を通す。参照先の実在・内容までは機械検証しない（第三者が辿って確認するためのポインタである）。
+- 切替承認のscopeは自由記述を廃止し、権限配列 `scopes`（`production` / `canon_writes` / `legacy_slot` の部分集合）とした。`mode=production` には `production`、`canon_writes_enabled=true` には `production`+`canon_writes`、旧slot再開には `legacy_slot` が個別に必要。`scope="read-only"` のような値では何も許可されない。
+
+### BLOCK 2: レビュー対象hashの完全化
+- Episode `content_hash` の対象はレビュー対象ペイロード全体: `episode_id / story_card_id / author_ai / title / game_date / participants / scenes / continuity_refs / fact_extraction`（正規化JSONのSHA-256）。レビュー後に `continuity_refs` だけを変えても、hashを再計算しても旧レビューは無効になる（テストあり）。
+
+### P1-1: 作者交代の割当強制
+- `assignCard()` は通常、`state.author_rotation.next_author_ai` と一致する作者しか受け付けない。例外割当は理由（`exceptionReason`）必須で、監査ログに `rotation_exception` として理由ごと記録される。
+
+### P1-2: idempotency予約の消費と並列実行制御
+- `reserve` で予約したキーは、同一action・同一対象の実行時に消費される（`reserved` → `consumed`）。別action・別対象への流用と消費済みキーの再使用は拒否。予約なしの実行では操作内で原子的に予約・消費する。
+- 全ops操作は `ss-first/.ops.lock` の排他ロック（O_EXCL）下で実行され、並列実行は拒否される。5分以上古いstale lockは引き継げる。**マシン跨ぎの最終的な原子性・排他境界はGitコミット**であり、lockfileは同一作業ツリー内の事故防止である。
+
+### P1-3: トランザクションジャーナルと復旧
+- 複数ファイル書き込みはジャーナル（`ss-first/.ops-journal`、phase: prepared → committing → committed）とバックアップを伴う。rename途中のI/Oエラーは全ファイルロールバック。プロセス自体がrename途中で停止した場合は、次回ops実行時（ロック取得後）に自動復旧し、committing途中なら全戻し（all-old）、committed後なら全進み（all-new）として整合させる。`recover` コマンドでも明示実行できる。
+- 保証範囲: 同一ファイルシステム上の単一作業ツリー内でのall-old/all-newまで。共有・公開の境界は従来どおりGitコミット（1操作1コミット、force禁止）。
+
+### P2: その他
+- `scripts/validate.js` は `ss-first/` ワークスペースを必須とし、ディレクトリ全体の削除による検証迂回をfail-closedで防ぐ（欠落テストあり）。
+- commitment判定の限界: 合意マーカーによる判定は簡易ヒューリスティックであり、皮肉・否定・文脈依存の合意表現を取り違え得る。今回、agreement beatを本文中の出現順に並べ替え、提案者（最初の発言者）とは別の参加者がその後に合意表現を発した場合のみ双方合意とみなすよう改善したが、最終判断はPeerレビューと人間承認に委ねる。

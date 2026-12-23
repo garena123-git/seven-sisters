@@ -26,6 +26,34 @@
         },
         "note": {
           "type": "string"
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "source": {
+              "type": "string",
+              "enum": [
+                "github-pr-review",
+                "github-pr-comment",
+                "github-commit",
+                "chat-record",
+                "human-approval-record"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "pattern": "^(https://github\\.com/\\S+|chat:[A-Za-z0-9._\\-/]+|record:[A-Za-z0-9._\\-/]+)$"
+            },
+            "recorded_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "source",
+            "reference"
+          ]
         }
       },
       "required": [

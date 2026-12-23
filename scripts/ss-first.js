@@ -25,6 +25,26 @@ const FACT_TYPES = ["observed_event", "dialogue_fact", "knowledge_fact", "commit
 const CARD_STATUSES = ["ready", "assigned", "draft", "peer_review", "approved", "revision_requested", "rejected", "cancelled"];
 const EPISODE_STATUSES = ["draft", "peer_review", "approved", "revision_requested", "rejected"];
 const CANON_STATUSES = ["experimental_noncanonical", "candidate", "approved", "rejected"];
+const CUTOVER_SCOPES = ["production", "canon_writes", "legacy_slot"];
+// External evidence: approval/review records are self-declared strings, not
+// authentication. They must point at externally checkable evidence.
+const EVIDENCE_SOURCES = ["github-pr-review", "github-pr-comment", "github-commit", "chat-record", "human-approval-record"];
+function validateEvidence(evidence, label) {
+  const errors = [];
+  const ev = evidence || {};
+  if (!EVIDENCE_SOURCES.includes(ev.source)) errors.push(label + ": evidence.sourceは " + EVIDENCE_SOURCES.join("/") + " のいずれかである必要があります: " + ev.source);
+  const ref = ev.reference || "";
+  const isGithubUrl = /^https:\/\/github\.com\/[^\s]+$/.test(ref);
+  if (typeof ev.source === "string" && ev.source.startsWith("github-") && !isGithubUrl) {
+    errors.push(label + ": evidence.referenceはGitHub URL（https://github.com/...）である必要があります: " + ref);
+  } else if (ev.source === "chat-record" && !/^chat:[A-Za-z0-9._\-\/]+$/.test(ref)) {
+    errors.push(label + ": evidence.referenceは chat:<id> 形式である必要があります: " + ref);
+  } else if (ev.source === "human-approval-record" && !(isGithubUrl || /^record:[A-Za-z0-9._\-\/]+$/.test(ref))) {
+    errors.push(label + ": evidence.referenceはGitHub URLまたは record:<id> 形式である必要があります: " + ref);
+  }
+  if (ev.recorded_at !== undefined && ev.recorded_at !== null && !isTimestamp(ev.recorded_at)) errors.push(label + ": evidence.recorded_atが不正です。");
+  return errors;
+}
 const CARD_TRANSITIONS = {
   ready: ["assigned", "cancelled"],
   assigned: ["draft", "cancelled"],
@@ -102,9 +122,13 @@ function canonicalJson(value) {
   return JSON.stringify(value);
 }
 function sha256Hex(text) { return crypto.createHash("sha256").update(text).digest("hex"); }
+// Review-target payload: everything the peer reviewer is approving,
+// including metadata (ids, author, continuity context), not just the body.
+const EPISODE_HASH_FIELDS = ["episode_id", "story_card_id", "author_ai", "title", "game_date", "participants", "scenes", "continuity_refs", "fact_extraction"];
 function computeEpisodeHash(episode) {
-  const { title, game_date, participants, scenes, fact_extraction } = episode || {};
-  return sha256Hex(canonicalJson({ title, game_date, participants, scenes, fact_extraction }));
+  const payload = {};
+  for (const field of EPISODE_HASH_FIELDS) payload[field] = episode ? episode[field] : undefined;
+  return sha256Hex(canonicalJson(payload));
 }
 function computeLedgerHash(ledger) {
   const { episode_id, facts } = ledger || {};
@@ -242,9 +266,10 @@ function validateEpisode(episode, ctx = {}) {
     if (review.decision !== expectedDecision) errors.push(label + ": " + review.status + " にはreview.decision=" + expectedDecision + " が必須です。");
     if (review.reviewed_episode_hash !== episode.content_hash) errors.push(label + ": reviewed_episode_hashが現行content_hashと一致しません（レビュー後の本文変更により旧レビューは無効）。");
     if (!/^[0-9a-f]{64}$/.test(review.reviewed_ledger_hash || "")) errors.push(label + ": peerレビューにはreviewed_ledger_hash（レビュー時点の台帳hash）が必要です。");
-    const ev = review.evidence || {};
-    if (!isText(ev.source) || !isText(ev.reference) || !isTimestamp(ev.recorded_at)) {
+    if (!review.evidence || !isTimestamp(review.evidence.recorded_at)) {
       errors.push(label + ": peerレビューには外部証跡 review.evidence {source, reference, recorded_at} が必須です（reviewer_ai文字列は自己申告であり実AI認証ではないため）。");
+    } else {
+      errors.push(...validateEvidence(review.evidence, label + " review.evidence"));
     }
   }
   if (review.status === "self_reviewed" && derivedKind !== "self") errors.push(label + ": self_reviewedなのにreviewer_aiがauthorと異なります。");
@@ -278,9 +303,13 @@ function validateLedger(ledger, episode, ctx = {}) {
   // Canon approval: human approver record is mandatory; no auto-approval.
   if (ledger.canonical_status === "approved") {
     const a = ledger.approval || {};
-    if (a.approver_type !== "human" || !isText(a.approver) || !isTimestamp(a.approved_at) || a.decision !== "approved") {
+    if (a.approver_type !== "human" || !isText(a.approver) || AUTHOR_AIS.includes(a.approver) || !isTimestamp(a.approved_at) || a.decision !== "approved") {
       errors.push(label + ": 正史承認には人間の承認者記録（approver_type=human, approver, approved_at, decision=approved）が必須です。自動承認は禁止です。");
     }
+    // Record != authentication: approval must cite external evidence
+    // (e.g. an authenticated GitHub PR review) a third party can check.
+    if (!a.evidence) errors.push(label + ": 正史承認には外部証跡 approval.evidence {source, reference} が必須です（承認者名の文字列だけでは本人認証になりません）。");
+    else errors.push(...validateEvidence(a.evidence, label + " approval.evidence"));
   }
   if (ledger.canonical_status === "rejected" && !(ledger.approval && isTimestamp(ledger.approval.approved_at))) {
     warnings.push(label + ": rejectedですが判断記録（approval.approved_at）がありません。");
@@ -340,7 +369,9 @@ function validateLedger(ledger, episode, ctx = {}) {
       if (speakers.size >= 2 && !AGREEMENT_MARKERS.some((m) => agreementText.includes(m))) errors.push(fl + ": agreement_beat_idsに合意を示す表現が見つかりません。");
       // Both sides: a proposal by one speaker and an agreement marker from
       // a different speaker are required (one-sided assent is not mutual).
-      const dialogueAgreement = agreementBeats.filter((b) => b.type === "dialogue");
+      const beatOrder = new Map(beats.map((b, i) => [b.beat_id, i]));
+      const dialogueAgreement = agreementBeats.filter((b) => b.type === "dialogue")
+        .sort((x, y) => beatOrder.get(x.beat_id) - beatOrder.get(y.beat_id));
       if (dialogueAgreement.length >= 2) {
         const firstSpeaker = dialogueAgreement[0].speaker_id;
         const otherAgrees = dialogueAgreement.slice(1).some((b) => b.speaker_id !== firstSpeaker && AGREEMENT_MARKERS.some((m) => (b.text || "").includes(m)));
@@ -416,19 +447,29 @@ function validateState(state) {
   if (!state || typeof state !== "object") return { errors: ["ss-first/state.json: objectではありません（欠落はfail-closedでエラー）。"], warnings };
   if (!["design_implementation_not_cutover", "pilot", "production"].includes(state.mode)) errors.push("state: modeが不正です: " + state.mode);
   const approval = state.cutover_approval || null;
-  const hasCutoverApproval = !!(approval && approval.approver_type === "human" && isText(approval.approver) && isTimestamp(approval.approved_at) && isText(approval.scope));
-  if (state.mode === "production" && !hasCutoverApproval) {
-    errors.push("state: mode=productionには人間の切替承認記録 cutover_approval {approver_type:human, approver, approved_at, scope} が必須です（fail-closed）。");
+  let approvalScopes = [];
+  if (approval) {
+    if (approval.approver_type !== "human" || !isText(approval.approver) || AUTHOR_AIS.includes(approval.approver) || !isTimestamp(approval.approved_at)) {
+      errors.push("state: cutover_approvalは {approver_type:human, approver, approved_at, scopes, evidence} 形式である必要があります。");
+    }
+    if (!Array.isArray(approval.scopes) || approval.scopes.length === 0 || approval.scopes.some((x) => !CUTOVER_SCOPES.includes(x))) {
+      errors.push("state: cutover_approval.scopesは権限配列（" + CUTOVER_SCOPES.join("/") + " の部分集合）である必要があります。自由記述scopeは不可です: " + JSON.stringify(approval.scopes || approval.scope));
+    } else approvalScopes = approval.scopes;
+    if (!approval.evidence) errors.push("state: cutover_approvalには外部証跡 evidence {source, reference} が必須です（承認記録は認証ではありません）。");
+    else errors.push(...validateEvidence(approval.evidence, "state cutover_approval.evidence"));
   }
-  if (state.canon_writes_enabled === true && !(state.mode === "production" && hasCutoverApproval)) {
-    errors.push("state: canon_writes_enabled=trueは切替承認のあるproductionでのみ許可されます。");
+  const hasScope = (scope) => approvalScopes.includes(scope);
+  if (state.mode === "production" && !hasScope("production")) {
+    errors.push("state: mode=productionにはscopesにproductionを含む人間の切替承認記録 cutover_approval が必須です（fail-closed）。");
+  }
+  if (state.canon_writes_enabled === true && !(state.mode === "production" && hasScope("production") && hasScope("canon_writes"))) {
+    errors.push("state: canon_writes_enabled=trueはscopesにproductionとcanon_writesを含む切替承認のあるproductionでのみ許可されます。");
   }
   if (state.mode !== "production" && state.canon_writes_enabled !== false) errors.push("state: 切替前はcanon_writes_enabled=falseが必須です。");
   const legacy = state.legacy_slot_status;
   const legacyPaused = typeof legacy === "string" && legacy.startsWith("paused");
-  const legacyResumeApproved = hasCutoverApproval && /legacy_slot/.test(approval.scope || "");
-  if (!legacyPaused && !legacyResumeApproved) {
-    errors.push("state: legacy_slot_statusは停止状態（paused...）である必要があります。再開にはscopeにlegacy_slotを含む切替承認が必要です: " + legacy);
+  if (!legacyPaused && !hasScope("legacy_slot")) {
+    errors.push("state: legacy_slot_statusは停止状態（paused...）である必要があります。再開にはscopesにlegacy_slotを含む切替承認が必要です: " + legacy);
   }
   if (state.author_rotation && !AUTHOR_AIS.includes(state.author_rotation.next_author_ai)) errors.push("state: author_rotation.next_author_aiが不正です。");
   if (!state.canon_approval_policy || state.canon_approval_policy.requires_human_approver !== true || state.canon_approval_policy.auto_approval !== false) {
@@ -439,7 +480,7 @@ function validateState(state) {
     else {
       const keys = new Set();
       for (const r of state.idempotency_reservations) {
-        if (!r || !isText(r.key) || !isText(r.action) || !isTimestamp(r.reserved_at) || !isKnownActor(r.actor)) errors.push("state: idempotency_reservationの形式が不正です: " + JSON.stringify(r));
+        if (!r || !isText(r.key) || !isText(r.action) || !isTimestamp(r.reserved_at) || !isKnownActor(r.actor) || !["reserved", "consumed"].includes(r.status || "reserved")) errors.push("state: idempotency_reservationの形式が不正です: " + JSON.stringify(r));
         else if (keys.has(r.key)) errors.push("state: idempotency_reservation keyが重複しています: " + r.key);
         else keys.add(r.key);
       }
@@ -575,5 +616,6 @@ module.exports = {
   detectMojibake, extractNumbers, canTransition,
   validateCard, validateEpisode, validateLedger, validateState, validateWorkspace,
   episodeBeats, episodeBodyText, auditHash, verifyAuditLog, appendAuditEntry, loadWorkspace,
-  computeEpisodeHash, computeLedgerHash, canonicalJson, REQUIRED_FIELDS, isKnownActor, KNOWN_ACTORS, parseKanjiNumber
+  computeEpisodeHash, computeLedgerHash, canonicalJson, REQUIRED_FIELDS, isKnownActor, KNOWN_ACTORS, parseKanjiNumber,
+  CUTOVER_SCOPES, EVIDENCE_SOURCES, validateEvidence, EPISODE_HASH_FIELDS
 };

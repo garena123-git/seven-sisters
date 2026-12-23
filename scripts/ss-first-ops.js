@@ -24,7 +24,7 @@ const path = require("node:path");
 const {
   AUTHOR_AIS, CARD_TRANSITIONS, EPISODE_TRANSITIONS, canTransition,
   validateWorkspace, computeEpisodeHash, computeLedgerHash,
-  appendAuditEntry, isKnownActor
+  appendAuditEntry, isKnownActor, validateEvidence
 } = require("./ss-first");
 
 function nowIso(opts) { return (opts && opts.at) || new Date().toISOString(); }
@@ -76,31 +76,97 @@ function characterContext(root) {
   }
   return { characterIds, characterNames, knownRefs: { interaction_event: interactionIds } };
 }
-// Atomic multi-file write with rollback: write temp files first, rename
-// all, and restore originals if any step fails.
-function atomicWriteFiles(writes) {
-  const backups = new Map();
-  const temps = [];
+// --- Concurrency: exclusive lockfile (O_EXCL) around every operation.
+// A stale lock (older than lockStaleMs, default 5 min) is taken over.
+// The Git commit remains the final atomicity boundary across machines.
+function acquireLock(root, opts = {}) {
+  const base = baseDir(root);
+  fs.mkdirSync(base, { recursive: true });
+  const lockFile = path.join(base, ".ops.lock");
+  const staleMs = opts.lockStaleMs !== undefined ? opts.lockStaleMs : 5 * 60 * 1000;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fd = fs.openSync(lockFile, "wx");
+      fs.writeSync(fd, JSON.stringify({ pid: process.pid, actor: opts.actor || null, acquired_at: nowIso(opts) }) + "\n");
+      fs.closeSync(fd);
+      return () => { try { fs.unlinkSync(lockFile); } catch (_) {} };
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      const age = Date.now() - fs.statSync(lockFile).mtimeMs;
+      if (age > staleMs) { fs.unlinkSync(lockFile); continue; }
+      throw new Error("別のSS-first操作が実行中です（lockfile: " + lockFile + "）。並列実行は拒否されます。");
+    }
+  }
+  throw new Error("lockfileを取得できませんでした: " + lockFile);
+}
+function journalFileFor(root) { return path.join(baseDir(root), ".ops-journal"); }
+// Transaction journal + recovery. Phases:
+//   prepared   -> journal written, temps/backups being created; originals untouched
+//   committing -> renames in progress; recovery rolls everything back
+//   committed  -> all renames done; recovery only cleans up
+// A process crash mid-rename therefore leaves a journal that recover()
+// (run automatically at the start of the next operation, under lock)
+// resolves to all-old or all-new. Guarantee scope: single filesystem;
+// the Git commit is the final boundary for sharing the result.
+function atomicWriteFiles(writes, opts = {}) {
+  const journalFile = opts.journalFile || path.join(path.dirname(writes[0].file), ".ops-journal");
+  const entries = writes.map(({ file }) => ({
+    file,
+    tmp: file + ".tmp-" + process.pid,
+    backup: file + ".bak-" + process.pid,
+    existed: fs.existsSync(file)
+  }));
+  const writeJournal = (phase) => fs.writeFileSync(journalFile, JSON.stringify({ phase, entries }, null, 2) + "\n");
+  const cleanup = () => {
+    for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
+    try { fs.unlinkSync(journalFile); } catch (_) {}
+  };
   try {
-    for (const { file, data } of writes) {
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      backups.set(file, fs.existsSync(file) ? fs.readFileSync(file) : null);
-      const tmp = file + ".tmp-" + process.pid;
-      fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n");
-      temps.push({ tmp, file });
+    for (const e of entries) fs.mkdirSync(path.dirname(e.file), { recursive: true });
+    writeJournal("prepared");
+    writes.forEach(({ data }, i) => {
+      if (entries[i].existed) fs.copyFileSync(entries[i].file, entries[i].backup);
+      fs.writeFileSync(entries[i].tmp, JSON.stringify(data, null, 2) + "\n");
+    });
+    writeJournal("committing");
+    let renames = 0;
+    for (const e of entries) {
+      fs.renameSync(e.tmp, e.file);
+      renames++;
+      if (opts.simulateCrashAfterRenames === renames) {
+        const crash = new Error("simulated crash after " + renames + " renames");
+        crash.simulatedCrash = true;
+        throw crash;
+      }
+      if (opts.failAfterRenames === renames) throw new Error("injected I/O error after " + renames + " renames");
     }
-    for (const { tmp, file } of temps) fs.renameSync(tmp, file);
+    writeJournal("committed");
+    cleanup();
   } catch (e) {
-    for (const { tmp } of temps) { try { fs.unlinkSync(tmp); } catch (_) {} }
-    for (const [file, content] of backups) {
-      try {
-        if (content === null) { if (fs.existsSync(file)) fs.unlinkSync(file); }
-        else fs.writeFileSync(file, content);
-      } catch (_) {}
-    }
+    if (e.simulatedCrash) throw e; // journal/backups remain for recover()
+    recoverJournal(journalFile);
     throw e;
   }
 }
+function recoverJournal(journalFile) {
+  if (!fs.existsSync(journalFile)) return { recovered: false };
+  const journal = JSON.parse(fs.readFileSync(journalFile, "utf8"));
+  const entries = journal.entries || [];
+  if (journal.phase === "committing") {
+    // Roll back to all-old.
+    for (const e of entries) {
+      if (e.existed) {
+        if (!fs.existsSync(e.backup)) throw new Error("復旧用バックアップがありません: " + e.backup);
+        fs.copyFileSync(e.backup, e.file);
+      } else if (fs.existsSync(e.file)) fs.unlinkSync(e.file);
+    }
+  }
+  // prepared: originals untouched. committed: all-new already in place.
+  for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
+  fs.unlinkSync(journalFile);
+  return { recovered: true, phase: journal.phase };
+}
+function recoverWorkspace(root) { return recoverJournal(journalFileFor(root)); }
 function validateOrThrow(root, ws) {
   const ctx = characterContext(root);
   const result = validateWorkspace({
@@ -115,16 +181,27 @@ function validateOrThrow(root, ws) {
 function commit(root, ws, writes, auditFields) {
   ws.auditLog = appendAuditEntry(ws.auditLog, auditFields);
   validateOrThrow(root, ws);
-  atomicWriteFiles([...writes, { file: ws.stateFile, data: ws.state }, { file: ws.auditFile, data: ws.auditLog }]);
+  atomicWriteFiles([...writes, { file: ws.stateFile, data: ws.state }, { file: ws.auditFile, data: ws.auditLog }], { journalFile: journalFileFor(root) });
 }
-function reserveKey(ws, key, action, opts) {
+function reserveKey(ws, key, action, opts, targetId) {
   if (!key) throw new Error("idempotency_keyが必須です。");
   ws.state.idempotency_reservations = ws.state.idempotency_reservations || [];
   const existing = ws.state.idempotency_reservations.find((r) => r.key === key);
-  if (existing) throw new Error("idempotency_keyは既に予約済みです（二重実行防止）: " + key + " (" + existing.action + ")");
+  if (existing) {
+    if ((existing.status || "reserved") === "consumed") throw new Error("idempotency_keyは既に消費済みです（二重実行防止）: " + key + " (" + existing.action + ")");
+    // A prior reserve() is consumed by the matching operation only.
+    if (existing.action !== action) throw new Error("idempotency_keyは別action用に予約されています（流用拒否）: " + key + " reserved=" + existing.action + " actual=" + action);
+    if (existing.target_id && targetId && existing.target_id !== targetId) throw new Error("idempotency_keyは別対象用に予約されています（流用拒否）: " + key + " reserved=" + existing.target_id + " actual=" + targetId);
+    existing.status = "consumed";
+    existing.consumed_at = nowIso(opts);
+    if (targetId) existing.target_id = targetId;
+    return existing;
+  }
   const usedInRecords = [...ws.cards, ...ws.episodes].some((x) => x.data.idempotency_key === key);
   if (usedInRecords) throw new Error("idempotency_keyは既存レコードで使用済みです: " + key);
-  ws.state.idempotency_reservations.push({ key, action, actor: requireActor(opts), reserved_at: nowIso(opts), status: "reserved" });
+  const entry = { key, action, target_id: targetId || null, actor: requireActor(opts), reserved_at: nowIso(opts), status: "consumed", consumed_at: nowIso(opts) };
+  ws.state.idempotency_reservations.push(entry);
+  return entry;
 }
 function findCard(ws, cardId) {
   const found = ws.cards.find((x) => x.data.card_id === cardId);
@@ -147,13 +224,17 @@ function transition(table, from, to, label) {
 
 function reserve(root, key, action, opts = {}) {
   const ws = loadAll(root);
-  reserveKey(ws, key, action, opts);
+  if (!key || !action) throw new Error("reserveにはkeyとactionが必須です。");
+  ws.state.idempotency_reservations = ws.state.idempotency_reservations || [];
+  if (ws.state.idempotency_reservations.some((r) => r.key === key)) throw new Error("idempotency_keyは既に予約済みです（二重実行防止）: " + key);
+  if ([...ws.cards, ...ws.episodes].some((x) => x.data.idempotency_key === key)) throw new Error("idempotency_keyは既存レコードで使用済みです: " + key);
+  ws.state.idempotency_reservations.push({ key, action, target_id: opts.targetId || null, actor: requireActor(opts), reserved_at: nowIso(opts), status: "reserved" });
   commit(root, ws, [], { recorded_at: nowIso(opts), actor: requireActor(opts), action: "idempotency_reserved", target_id: key, detail: action });
   return { reserved: key };
 }
 function issueCard(root, card, opts = {}) {
   const ws = loadAll(root);
-  reserveKey(ws, card.idempotency_key, "issue-card", opts);
+  reserveKey(ws, card.idempotency_key, "issue-card", opts, card.card_id);
   card.status = "ready";
   card.assigned_author_ai = null;
   const file = path.join(ws.base, "cards", card.card_id + ".json");
@@ -167,14 +248,22 @@ function assignCard(root, cardId, authorAi, opts = {}) {
   if (!AUTHOR_AIS.includes(authorAi)) throw new Error("author_aiが不正です: " + authorAi);
   const entry = findCard(ws, cardId);
   transition(CARD_TRANSITIONS, entry.data.status, "assigned", "card " + cardId);
+  const nextAuthor = ws.state.author_rotation && ws.state.author_rotation.next_author_ai;
+  let detail = "author=" + authorAi;
+  if (nextAuthor && authorAi !== nextAuthor) {
+    if (!opts.exceptionReason || !String(opts.exceptionReason).trim()) {
+      throw new Error("作者交代違反: 次作者は " + nextAuthor + " です。" + authorAi + " への割当には例外理由（exceptionReason）が必須です。");
+    }
+    detail += " / rotation_exception: next_author_ai=" + nextAuthor + " reason=" + opts.exceptionReason;
+  }
   entry.data.status = "assigned";
   entry.data.assigned_author_ai = authorAi;
-  commit(root, ws, [{ file: entry.file, data: entry.data }], { recorded_at: nowIso(opts), actor: requireActor(opts), action: "card_assigned", target_id: cardId, detail: "author=" + authorAi });
+  commit(root, ws, [{ file: entry.file, data: entry.data }], { recorded_at: nowIso(opts), actor: requireActor(opts), action: "card_assigned", target_id: cardId, detail });
   return entry.data;
 }
 function registerEpisode(root, episode, ledger, opts = {}) {
   const ws = loadAll(root);
-  reserveKey(ws, episode.idempotency_key, "register-episode", opts);
+  reserveKey(ws, episode.idempotency_key, "register-episode", opts, episode.episode_id);
   const card = findCard(ws, episode.story_card_id);
   if (card.data.assigned_author_ai !== episode.author_ai) throw new Error("author_aiがカードのassigned_author_aiと一致しません。");
   transition(CARD_TRANSITIONS, card.data.status, "draft", "card " + card.data.card_id);
@@ -216,8 +305,9 @@ function recordReview(root, episodeId, review, opts = {}) {
   if (ep.data.status !== "peer_review") throw new Error("レビュー登録はpeer_review状態でのみ可能です: " + ep.data.status);
   if (!AUTHOR_AIS.includes(review.reviewer_ai)) throw new Error("reviewer_aiが不正です: " + review.reviewer_ai);
   if (!["approve", "request_changes"].includes(review.decision)) throw new Error("decisionはapprove/request_changesである必要があります。");
-  if (!review.evidence || !review.evidence.source || !review.evidence.reference) {
-    throw new Error("Peerレビューには外部証跡 evidence {source, reference} が必須です（reviewer_ai文字列は自己申告であり実AI認証ではないため）。");
+  const evidenceErrors = validateEvidence(review.evidence, "review.evidence");
+  if (!review.evidence || evidenceErrors.length) {
+    throw new Error("Peerレビューには形式の正しい外部証跡 evidence {source, reference} が必須です（reviewer_ai文字列は自己申告であり実AI認証ではないため）: " + evidenceErrors.join(" / "));
   }
   const isPeer = review.reviewer_ai !== ep.data.author_ai;
   const at = nowIso(opts);
@@ -304,8 +394,20 @@ function approveLedger(root, episodeId, approval, opts = {}) {
   const ws = loadAll(root);
   const ep = findEpisode(ws, episodeId);
   const led = findLedger(ws, episodeId);
-  if (!approval || approval.approver_type !== "human" || !approval.approver || !["approved", "rejected"].includes(approval.decision)) {
+  if (!approval || approval.approver_type !== "human" || !approval.approver || AUTHOR_AIS.includes(approval.approver) || !["approved", "rejected"].includes(approval.decision)) {
     throw new Error("正史承認には人間の承認者記録 {approver_type:human, approver, decision} が必須です。");
+  }
+  // The executing actor must be that human. An AI actor registering a
+  // "human approved" record is refused. Note: the actor string itself is
+  // still self-declared, not authentication — hence mandatory external
+  // evidence (authenticated GitHub review etc.) below.
+  const actor = requireActor(opts);
+  if (actor !== "human:" + approval.approver) {
+    throw new Error("人間承認の登録は承認者本人のactor（human:" + approval.approver + "）でのみ可能です。AI actorによる人間承認の偽装登録は拒否されます: actor=" + actor);
+  }
+  const approvalEvidenceErrors = validateEvidence(approval.evidence, "approval.evidence");
+  if (!approval.evidence || approvalEvidenceErrors.length) {
+    throw new Error("正史承認には形式の正しい外部証跡 approval.evidence {source, reference} が必須です: " + approvalEvidenceErrors.join(" / "));
   }
   if (led.data.canonical_status !== "candidate") throw new Error("承認はcandidate状態の台帳に対してのみ可能です: " + led.data.canonical_status);
   led.data.approval = { ...approval, approved_at: approval.approved_at || nowIso(opts) };
@@ -321,9 +423,12 @@ if (require.main === module) {
   const opt = {};
   for (let i = 0; i < rest.length; i++) if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[++i];
   const root = path.resolve(opt.root || path.join(__dirname, ".."));
-  const opts = { actor: opt.actor, at: opt.at };
+  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target };
   const input = opt.input ? readJson(path.resolve(opt.input)) : null;
+  let releaseLock = null;
   try {
+    releaseLock = acquireLock(root, opts);
+    recoverWorkspace(root);
     let result;
     switch (command) {
       case "reserve": result = reserve(root, opt.key, opt.action, opts); break;
@@ -335,19 +440,34 @@ if (require.main === module) {
       case "revise-episode": result = reviseEpisode(root, opt.episode, input.episode, input.ledger, opts); break;
       case "ledger-candidate": result = setLedgerCandidate(root, opt.episode, opts); break;
       case "approve-ledger": result = approveLedger(root, opt.episode, input, opts); break;
+      case "recover": result = recoverWorkspace(root); break;
       default:
-        process.stderr.write("使い方: node scripts/ss-first-ops.js <reserve|issue-card|assign|register-episode|submit-review|record-review|revise-episode|ledger-candidate|approve-ledger> --actor <actor> [--root dir] [--input file.json] [--card id] [--episode id] [--author ai] [--key k] [--action a]\n");
+        process.stderr.write("使い方: node scripts/ss-first-ops.js <reserve|issue-card|assign|register-episode|submit-review|record-review|revise-episode|ledger-candidate|approve-ledger|recover> --actor <actor> [--root dir] [--input file.json] [--card id] [--episode id] [--author ai] [--key k] [--action a]\n");
         process.exitCode = 2;
     }
     if (result) process.stdout.write(JSON.stringify(result, null, 2) + "\n");
   } catch (e) {
     process.stderr.write("エラー: " + e.message + "\n");
     process.exitCode = 1;
-  }
+  } finally { if (releaseLock) releaseLock(); }
 }
 
+// Every public operation runs under the lockfile and first recovers any
+// interrupted transaction journal.
+function withLock(fn) {
+  return function (root, ...args) {
+    const opts = args[args.length - 1] && typeof args[args.length - 1] === "object" ? args[args.length - 1] : {};
+    const release = acquireLock(root, opts);
+    try {
+      recoverWorkspace(root);
+      return fn(root, ...args);
+    } finally { release(); }
+  };
+}
 module.exports = {
-  reserve, issueCard, assignCard, registerEpisode, submitForReview,
-  recordReview, reviseEpisode, setLedgerCandidate, approveLedger,
-  atomicWriteFiles, loadAll
+  reserve: withLock(reserve), issueCard: withLock(issueCard), assignCard: withLock(assignCard),
+  registerEpisode: withLock(registerEpisode), submitForReview: withLock(submitForReview),
+  recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
+  setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
+  atomicWriteFiles, recoverWorkspace, acquireLock, loadAll
 };

@@ -289,9 +289,11 @@ for(const entry of episodeRows){
  check(!!record,"episode indexが存在しないrecordを参照しています: "+entry.record_path);
  if(record)check(record.status==="published"&&record.episode_id===entry.episode_id,"episode indexとpublished recordが一致しません: "+entry.episode_id);
 }
-// SS-first workspace (present only on the implementation branch / after cutover approval).
+// SS-first workspace is mandatory (fail-closed): deleting ss-first/ must
+// not bypass validation.
 let ssFirstCounts=null;
-if(fs.existsSync(path.join(ROOT,"ss-first"))){
+if(!fs.existsSync(path.join(ROOT,"ss-first")))errors.push("ss-first/ワークスペースが欠落しています（fail-closed、検証迂回防止）。");
+else{
  const {loadWorkspace,validateWorkspace}=require("./ss-first");
  const characterNames={};
  for(const p of profiles){const parts=String(p.name_ja||"").split(/\s+/).filter(Boolean);characterNames[p.character_id]=[parts.join(""),...parts].filter(Boolean);}
