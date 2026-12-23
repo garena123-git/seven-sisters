@@ -592,6 +592,23 @@ function validateState(state, ctx = {}) {
     if (!Array.isArray(approval.scopes) || approval.scopes.length === 0 || approval.scopes.some((x) => !CUTOVER_SCOPES.includes(x))) {
       errors.push("state: cutover_approval.scopesは権限配列（" + CUTOVER_SCOPES.join("/") + " の部分集合）である必要があります。自由記述scopeは不可です: " + JSON.stringify(approval.scopes || approval.scope));
     } else approvalScopes = approval.scopes;
+    // No dormant approvals: every scope in the record must already be
+    // active in this exact state. An approval whose target merely
+    // describes the current pre-cutover state (so target binding passes)
+    // must not sit in state.json waiting to be reused by a later direct
+    // edit that flips mode/canon/legacy. The legitimate procedure is to
+    // land the approval record and the state change it authorizes in the
+    // same commit; a scope may only exist once its state is in effect.
+    const scopeActive = {
+      production: state.mode === "production",
+      canon_writes: state.canon_writes_enabled === true,
+      legacy_slot: state.legacy_slot_status !== "paused_do_not_resume_without_user_approval"
+    };
+    for (const scope of approvalScopes) {
+      if (!scopeActive[scope]) {
+        errors.push("state: cutover_approvalに休眠scope " + scope + " が含まれています（scopeに対応する状態が有効でないstateに承認記録を置くことは不可。承認と状態変更は同一コミットで反映してください）。");
+      }
+    }
     if (!approval.evidence) errors.push("state: cutover_approvalには外部証跡 evidence {source, reference} が必須です（承認記録は認証ではありません）。");
     else errors.push(...validateEvidence(approval.evidence, "state cutover_approval.evidence", "human"));
   }
@@ -718,7 +735,8 @@ function validateWorkspace({ cards = [], episodes = [], ledgers = [], state = nu
   // card's assignment exception is recorded in the audit log. After an
   // approved episode, next_author_ai must point at the other author.
   const exceptionCards = new Set(((auditLog && auditLog.entries) || [])
-    .filter((e) => e.action === "card_assigned" && typeof e.detail === "string" && e.detail.includes("rotation_exception"))
+    .filter((e) => e.action === "card_assigned" && typeof e.detail === "string"
+      && /(^|\s)rotation_exception:(\s|$)/.test(e.detail))
     .map((e) => e.target_id));
   const approvedEpisodes = episodes.filter((e) => e.status === "approved")
     .sort((a, b) => String(a.episode_id).localeCompare(String(b.episode_id)));
@@ -758,8 +776,15 @@ function validateWorkspace({ cards = [], episodes = [], ledgers = [], state = nu
   // approved may exist while canon_writes_enabled=false (pre-cutover),
   // but only with this audit trail. See design doc section 22.
   const auditEntries = (auditLog && auditLog.entries) || [];
-  const hasAudit = (action, targetId, detailParts) => auditEntries.some((e) => e.action === action
-    && e.target_id === targetId && detailParts.every((part) => String(e.detail || "").includes(part)));
+  // Detail matching is token-exact, not substring: detail is a
+  // space-separated list of key=value tokens (or a bare id), so
+  // "approver=garena" must not match an entry recording
+  // "approver=garena123-git".
+  const hasAudit = (action, targetId, detailParts) => auditEntries.some((e) => {
+    if (e.action !== action || e.target_id !== targetId) return false;
+    const tokens = new Set(String(e.detail || "").split(/\s+/).filter(Boolean));
+    return detailParts.every((part) => tokens.has(part));
+  });
   for (const l of ledgers) {
     if (!["candidate", "approved", "rejected"].includes(l.canonical_status)) continue;
     const ep = episodeById.get(l.episode_id);
