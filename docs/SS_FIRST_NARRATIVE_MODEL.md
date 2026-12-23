@@ -46,7 +46,7 @@ The opening_state must put all participants already in the scene. Do not spend t
 
 ## 4. SS record
 
-Use the Episode Theater beat model: narration, dialogue, action, inner_monologue. The pilot target is 800–1500 Japanese characters/words as agreed in the project brief; prioritize a complete readable scene over padding. Keep one primary location and one continuous time window by default.
+Use the Episode Theater beat model: narration, dialogue, action, inner_monologue. The pilot target is 800–1500 Japanese characters as requested; prioritize a complete readable scene over padding. Keep one primary location and one continuous time window by default.
 
 Required metadata: episode_id, title, game_date_label, author_ai, story_card_id, participants, scenes, continuity_refs, fact_extraction, canonical_status, review.
 
