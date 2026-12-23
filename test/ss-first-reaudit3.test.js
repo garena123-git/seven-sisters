@@ -158,3 +158,60 @@ test("残P1-2: gate/claim owner記録破損時もfail-closed", () => {
   assert.ok(fs.existsSync(ops.lockFileFor(root)), "lock untouched");
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+// --- P1-3: journal symlink escape ---
+test("残P1-3: journal backup symlink経由のツリー外コピーを拒否", (t) => {
+  const root = makeWorkspace();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "ss-first-outside-"));
+  const secret = path.join(outside, "secret.txt");
+  fs.writeFileSync(secret, "EXTERNAL-CONTENT");
+  const base = path.join(root, "ss-first");
+  const target = path.join(base, "state.json");
+  const original = fs.readFileSync(target, "utf8");
+  const backup = target + ".bak-123";
+  try { fs.symlinkSync(secret, backup); } catch (e) { t.skip("symlink不可: " + e.code); return; }
+  const journalFile = path.join(base, ".ops-journal");
+  fs.writeFileSync(journalFile, JSON.stringify({ phase: "committing",
+    entries: [{ file: target, tmp: target + ".tmp-123", backup, existed: true }] }, null, 2));
+  assert.throws(() => ops.recoverJournal(journalFile), /symlink|fail-closed/);
+  assert.equal(fs.readFileSync(target, "utf8"), original, "external content not copied in");
+  assert.ok(fs.existsSync(journalFile), "journal left for manual inspection");
+  fs.rmSync(root, { recursive: true, force: true });
+  fs.rmSync(outside, { recursive: true, force: true });
+});
+
+test("残P1-3: target/親ディレクトリ/journal自体のsymlinkも拒否", (t) => {
+  const root = makeWorkspace();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "ss-first-outside-"));
+  const base = path.join(root, "ss-first");
+  try {
+    // Symlinked write target via atomicWriteFiles.
+    const outsideFile = path.join(outside, "victim.json");
+    fs.writeFileSync(outsideFile, "{}");
+    const linkTarget = path.join(base, "cards", "LINK.json");
+    fs.symlinkSync(outsideFile, linkTarget);
+    assert.throws(() => ops.atomicWriteFiles([{ file: linkTarget, data: { x: 1 } }],
+      { journalFile: path.join(base, ".ops-journal") }), /symlink/);
+    assert.equal(fs.readFileSync(outsideFile, "utf8"), "{}");
+    // Symlinked parent directory in a journal entry.
+    const linkDir = path.join(base, "linked-dir");
+    fs.symlinkSync(outside, linkDir, "dir");
+    const entryFile = path.join(linkDir, "state.json");
+    const journalFile = path.join(base, ".ops-journal");
+    fs.writeFileSync(journalFile, JSON.stringify({ phase: "committing",
+      entries: [{ file: entryFile, tmp: entryFile + ".tmp-1", backup: entryFile + ".bak-1", existed: false }] }, null, 2));
+    assert.throws(() => ops.recoverJournal(journalFile), /symlink|fail-closed/);
+    fs.unlinkSync(journalFile);
+    // Journal file itself a symlink.
+    const realJournal = path.join(outside, "journal.json");
+    fs.writeFileSync(realJournal, JSON.stringify({ phase: "committed", entries: [] }));
+    fs.symlinkSync(realJournal, journalFile);
+    assert.throws(() => ops.recoverJournal(journalFile), /symlink/);
+  } catch (e) {
+    if (e.code === "EPERM" || e.code === "EACCES") { t.skip("symlink不可: " + e.code); return; }
+    throw e;
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});

@@ -603,6 +603,22 @@ function atomicWriteFiles(writes, opts = {}) {
   if (fs.existsSync(journalFile) || fs.existsSync(journalFile + ".prev")) {
     throw new Error("未解決のトランザクションjournalが存在します（fail-closed）。先にjournal復旧（recover / recover-lock）を実行してください: " + journalFile);
   }
+  // Refuse symlink-redirected write targets (or journal path) before any
+  // file is read or written: copying a symlinked target into its backup
+  // would pull external content into the tree, and predictable tmp/backup
+  // names must not be pre-planted symlinks either.
+  const treeRoot = path.resolve(path.dirname(journalFile), "..");
+  for (const f of [journalFile, ...writes.map((w) => w.file)]) {
+    const err = symlinkEscapeError(treeRoot, f);
+    if (err) throw new Error("原子的書き込みを拒否します（fail-closed）: " + err);
+  }
+  for (const { file } of writes) {
+    for (const f of [file + ".tmp-" + process.pid, file + ".bak-" + process.pid]) {
+      try {
+        if (fs.lstatSync(f).isSymbolicLink()) throw new Error("原子的書き込みを拒否します（fail-closed）: tmp/backupがsymlinkです: " + f);
+      } catch (e) { if (e.code !== "ENOENT") throw e; }
+    }
+  }
   const entries = writes.map(({ file }) => ({
     file,
     tmp: file + ".tmp-" + process.pid,
@@ -667,6 +683,38 @@ function atomicWriteFiles(writes, opts = {}) {
   }
 }
 const JOURNAL_PHASES = ["prepared", "committing", "committed", "rolled_back"];
+// Real-path containment: a path string inside the tree is not enough —
+// any symlink component below the tree root (the file itself or a parent
+// directory) could redirect reads/writes outside the tree (e.g. a
+// journal backup symlink making rollback copy external content in).
+// Reject symlink components outright; also verify the nearest existing
+// ancestor's realpath stays inside the tree's realpath.
+function symlinkEscapeError(treeRoot, f) {
+  const resolved = path.resolve(f);
+  if (resolved !== treeRoot && !resolved.startsWith(treeRoot + path.sep)) {
+    return "パスが作業ツリー外です: " + f;
+  }
+  const rel = path.relative(treeRoot, resolved);
+  let cur = treeRoot;
+  for (const seg of rel.split(path.sep).filter(Boolean)) {
+    cur = path.join(cur, seg);
+    let st;
+    try { st = fs.lstatSync(cur); } catch (_) { break; } // does not exist yet
+    if (st.isSymbolicLink()) return "symlink経由のパスは拒否されます（ツリー外参照防止）: " + cur;
+  }
+  // Nearest existing ancestor realpath containment (covers symlinked
+  // ancestors above/at the tree root itself being resolved consistently).
+  let ancestor = resolved;
+  while (!fs.existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
+  try {
+    const realTree = fs.realpathSync(treeRoot);
+    const realAncestor = fs.realpathSync(ancestor);
+    if (realAncestor !== realTree && !realAncestor.startsWith(realTree + path.sep)) {
+      return "実パスが作業ツリー外です: " + f;
+    }
+  } catch (_) { /* tree root may not exist in shape-only validation */ }
+  return null;
+}
 function validateJournalShape(journal, journalFile) {
   // Fail-closed schema check: an unknown phase (e.g. one corrupted byte),
   // missing entries, or paths escaping the working tree must never be
@@ -680,10 +728,8 @@ function validateJournalShape(journal, journalFile) {
     if (!e || typeof e.file !== "string" || typeof e.tmp !== "string" || typeof e.backup !== "string"
         || typeof e.existed !== "boolean") return "journal entryの形式が不正です: " + JSON.stringify(e);
     for (const f of [e.file, e.tmp, e.backup]) {
-      const resolved = path.resolve(f);
-      if (resolved !== treeRoot && !resolved.startsWith(treeRoot + path.sep)) {
-        return "journal entryのパスが作業ツリー外です: " + f;
-      }
+      const err = symlinkEscapeError(treeRoot, f);
+      if (err) return "journal entryの" + err;
     }
     if (!e.tmp.startsWith(e.file + ".tmp-") || !e.backup.startsWith(e.file + ".bak-")) {
       return "journal entryのtmp/backupがfileに対応していません: " + JSON.stringify(e);
@@ -701,6 +747,15 @@ function writeJournalAtomic(journalFile, journal) {
   fsyncDir(path.dirname(journalFile));
 }
 function recoverJournal(journalFile, opts = {}) {
+  // The journal files themselves must not be symlinks: following one
+  // would let external content dictate rollback targets.
+  for (const f of [journalFile, journalFile + ".prev"]) {
+    try {
+      if (fs.lstatSync(f).isSymbolicLink()) {
+        throw new Error("トランザクションjournalがsymlinkです（fail-closed、手動確認が必要）: " + f);
+      }
+    } catch (e) { if (e.code !== "ENOENT") throw e; }
+  }
   const candidates = [journalFile, journalFile + ".prev"];
   if (!candidates.some((f) => fs.existsSync(f))) {
     const dir = path.dirname(journalFile);
