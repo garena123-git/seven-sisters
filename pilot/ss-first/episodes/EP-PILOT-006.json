@@ -134,6 +134,26 @@
           "text": "気分の問題。撮る人の気配は入るの。"
         },
         {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "紅茶の湯気も、今なら少し写りそうですね。時間が経つと消えてしまいますけれど。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "それも入れたい。湯気があると、ちゃんとここにいる感じがするもん。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "湯気は、待ってくれないけど。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_C",
+          "text": "ひよりはスマートフォンを少し低く構え直し、画面の端に湯気が入る角度を探した。"
+        },
+        {
           "type": "action",
           "character_id": "student_G",
           "text": "透子は窓の反射が残るカップを見て、それ以上は何も言わなかった。"
