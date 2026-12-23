@@ -2,6 +2,7 @@
 /* Regression tests for the third self-audit residual P1s on PR #8. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -113,7 +114,8 @@ test("残P1-2: lock owner記録破損時はjournal・lockに触れず拒否、fo
   fs.copyFileSync(target, backup);
   const journalFile = path.join(base, ".ops-journal");
   fs.writeFileSync(journalFile, JSON.stringify({ phase: "committing",
-    entries: [{ file: target, tmp: target + ".tmp-123", backup, existed: true }] }, null, 2));
+    entries: [{ file: target, tmp: target + ".tmp-123", backup, existed: true,
+      backup_sha256: crypto.createHash("sha256").update(fs.readFileSync(backup)).digest("hex") }] }, null, 2));
   const journalBefore = fs.readFileSync(journalFile, "utf8");
   assert.throws(() => ops.recoverLock(root, RECOVER), /所有者記録が読み取れません/);
   assert.equal(fs.readFileSync(journalFile, "utf8"), journalBefore, "journal untouched");

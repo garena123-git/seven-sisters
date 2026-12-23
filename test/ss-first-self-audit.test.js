@@ -197,7 +197,7 @@ test("自己監査P1-1: journal削除済み・.prevのみ・backupなしの残�
   // deletion: only .prev (older phase) remains, backups are gone.
   fs.writeFileSync(journalFile + ".prev", JSON.stringify({
     phase: "committing",
-    entries: [{ file: a, tmp: a + ".tmp-999", backup: a + ".bak-999", existed: true }]
+    entries: [{ file: a, tmp: a + ".tmp-999", backup: a + ".bak-999", existed: true, backup_sha256: "0".repeat(64) }]
   }));
   const r = ops.recoverWorkspace(root);
   assert.equal(r.recovered, true);

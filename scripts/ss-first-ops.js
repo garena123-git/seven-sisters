@@ -36,12 +36,42 @@ function requireActor(opts) {
   return actor;
 }
 function baseDir(root) { return path.join(root, "ss-first"); }
-function readJson(file) { return JSON.parse(fs.readFileSync(file, "utf8")); }
+// lstat-based existence/type checks. fs.existsSync follows symlinks (a
+// dangling symlink looks "absent") and reading a FIFO blocks forever, so
+// every ops file read/write first proves the path is a plain regular
+// file with a single link. A hardlink (nlink > 1) to a file outside the
+// tree passes symlink checks, so it is rejected wherever external
+// content could be imported or an external file overwritten in place.
+function lstatOrNull(file) {
+  try { return fs.lstatSync(file); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
+}
+function regularFileError(file) {
+  const st = lstatOrNull(file);
+  if (!st) return null;
+  if (st.isSymbolicLink()) return "symlink経由のパスは拒否されます（ツリー外参照防止）: " + file;
+  if (!st.isFile()) return "通常ファイルではありません（FIFO等特殊ファイル拒否）: " + file;
+  if (st.nlink > 1) return "hardlinkされたファイルは拒否されます（ツリー外参照防止、nlink=" + st.nlink + "）: " + file;
+  return null;
+}
+function sha256File(file) {
+  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+}
+function devIno(file) {
+  const st = fs.lstatSync(file, { bigint: true });
+  return { dev: String(st.dev), ino: String(st.ino) };
+}
+function readJson(file) {
+  const err = regularFileError(file);
+  if (err) throw new Error("JSON読み込みを拒否します（fail-closed）: " + err);
+  return JSON.parse(fs.readFileSync(file, "utf8"));
+}
 function listJson(dir) {
   // Fail-closed, mirroring loadWorkspace: a missing directory or a
   // renamed/unknown file (e.g. .JSON) must stop the operation, not be
   // silently skipped (which would validate/write over a partial view).
-  if (!fs.existsSync(dir)) throw new Error("ss-firstワークスペースのディレクトリが欠落しています（fail-closed）: " + dir);
+  const dirStat = lstatOrNull(dir);
+  if (!dirStat) throw new Error("ss-firstワークスペースのディレクトリが欠落しています（fail-closed）: " + dir);
+  if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) throw new Error("ss-firstワークスペースのパスが通常ディレクトリではありません（fail-closed）: " + dir);
   const out = [];
   for (const f of fs.readdirSync(dir).sort()) {
     if (f === "README.md") continue;
@@ -617,7 +647,7 @@ function atomicWriteFiles(writes, opts = {}) {
   // and finalize a mixed state. Callers must run recoverJournal first
   // (normal operations do so under lock; recover-lock does so under
   // claim+gate).
-  if (fs.existsSync(journalFile) || fs.existsSync(journalFile + ".prev")) {
+  if (lstatOrNull(journalFile) || lstatOrNull(journalFile + ".prev")) {
     throw new Error("未解決のトランザクションjournalが存在します（fail-closed）。先にjournal復旧（recover / recover-lock）を実行してください: " + journalFile);
   }
   // Refuse symlink-redirected write targets (or journal path) before any
@@ -644,13 +674,30 @@ function atomicWriteFiles(writes, opts = {}) {
   // tmp/backup names carry a random suffix and are created with O_EXCL
   // below, so a pre-planted symlink at a predictable name cannot redirect
   // the write outside the tree.
+  // Existing targets must be plain single-link regular files: copying a
+  // FIFO would hang, and backing up a hardlink would import content
+  // from outside the tree into the rollback path.
+  for (const { file } of writes) {
+    const err = regularFileError(file);
+    if (err) throw new Error("原子的書き込みを拒否します（fail-closed）: " + err);
+  }
   const suffix = process.pid + "-" + crypto.randomBytes(8).toString("hex");
-  const entries = writes.map(({ file }) => ({
-    file,
-    tmp: file + ".tmp-" + suffix,
-    backup: file + ".bak-" + suffix,
-    existed: fs.existsSync(file)
-  }));
+  // backup_sha256 binds the journal to the exact pre-transaction bytes:
+  // recovery refuses a backup whose content hash differs, so a backup
+  // swapped (or hardlinked) after journal creation cannot smuggle
+  // external content into the tree. backup/tmp dev+ino are recorded in
+  // the committing journal (after creation) for the same reason.
+  const entries = writes.map(({ file }) => {
+    const existed = !!lstatOrNull(file);
+    return {
+      file,
+      tmp: file + ".tmp-" + suffix,
+      backup: file + ".bak-" + suffix,
+      existed,
+      backup_sha256: existed ? sha256File(file) : null,
+      backup_dev: null, backup_ino: null, tmp_dev: null, tmp_ino: null
+    };
+  });
   // Journal updates are atomic (temp + fsync + rename), keeping the
   // previous journal as .prev so a crash mid-journal-update still leaves
   // a parseable journal (current or previous phase) for recovery.
@@ -690,8 +737,17 @@ function atomicWriteFiles(writes, opts = {}) {
     for (const e of entries) fs.mkdirSync(path.dirname(e.file), { recursive: true });
     writeJournal("prepared");
     writes.forEach(({ data }, i) => {
-      if (entries[i].existed) fs.copyFileSync(entries[i].file, entries[i].backup, fs.constants.COPYFILE_EXCL);
+      if (entries[i].existed) {
+        fs.copyFileSync(entries[i].file, entries[i].backup, fs.constants.COPYFILE_EXCL);
+        if (sha256File(entries[i].backup) !== entries[i].backup_sha256) {
+          throw new Error("バックアップ内容がjournalのbackup_sha256と一致しません（対象が書き込み中に変化した可能性、fail-closed）: " + entries[i].file);
+        }
+        const b = devIno(entries[i].backup);
+        entries[i].backup_dev = b.dev; entries[i].backup_ino = b.ino;
+      }
       fs.writeFileSync(entries[i].tmp, JSON.stringify(data, null, 2) + "\n", { flag: "wx" });
+      const t = devIno(entries[i].tmp);
+      entries[i].tmp_dev = t.dev; entries[i].tmp_ino = t.ino;
     });
     writeJournal("committing");
     let renames = 0;
@@ -759,9 +815,30 @@ function validateJournalShape(journal, journalFile) {
   for (const e of journal.entries) {
     if (!e || typeof e.file !== "string" || typeof e.tmp !== "string" || typeof e.backup !== "string"
         || typeof e.existed !== "boolean") return "journal entryの形式が不正です: " + JSON.stringify(e);
+    // Backup content is hash-bound at journal creation. A journal
+    // without the binding (or with a binding inconsistent with
+    // `existed`) is not a journal ops could have written: refuse it
+    // rather than trusting whatever bytes sit at the backup path.
+    if (e.existed && !/^[0-9a-f]{64}$/.test(e.backup_sha256 || "")) {
+      return "journal entryのbackup_sha256が欠落/不正です（hash束縛なしjournalは拒否）: " + JSON.stringify(e);
+    }
+    if (!e.existed && e.backup_sha256 !== null) {
+      return "journal entryのbackup_sha256はexisted=falseではnullでなければなりません: " + JSON.stringify(e);
+    }
+    for (const k of ["backup_dev", "backup_ino", "tmp_dev", "tmp_ino"]) {
+      if (e[k] !== undefined && e[k] !== null && !/^\d+$/.test(String(e[k]))) {
+        return "journal entryの" + k + "が不正です: " + JSON.stringify(e);
+      }
+    }
     for (const f of [e.file, e.tmp, e.backup]) {
       const err = symlinkEscapeError(treeRoot, f);
       if (err) return "journal entryの" + err;
+      // File-kind check: an existing target/tmp/backup must be a plain
+      // single-link regular file. FIFO/device/socket entries would hang
+      // or misbehave on copy; a hardlink (nlink > 1) can point at
+      // content outside the tree while passing every symlink check.
+      const typeErr = regularFileError(f);
+      if (typeErr) return "journal entryの" + typeErr;
     }
     const fileErr = journalEntryFileError(journalFile, e.file);
     if (fileErr) return "journal entryの" + fileErr;
@@ -805,7 +882,11 @@ function journalEntryFileError(journalFile, file) {
   const segs = rel.split(path.sep);
   const nameOk = (n) => typeof n === "string" && n.endsWith(".json") && !n.startsWith(".") && n.length > 5;
   if (segs.length === 1 && (segs[0] === "state.json" || segs[0] === "audit_log.json")) return null;
-  if (segs.length === 2 && ["cards", "episodes", "ledger", "evaluations"].includes(segs[0]) && nameOk(segs[1])) return null;
+  // evaluations/*.json is deliberately NOT allowlisted: ops never
+  // writes evaluation records, so a journal entry targeting one (e.g.
+  // existed=false, which rollback would turn into a deletion) can only
+  // be crafted. Evaluation records are placed manually, outside ops.
+  if (segs.length === 2 && ["cards", "episodes", "ledger"].includes(segs[0]) && nameOk(segs[1])) return null;
   return "対象ファイルがSS-firstワークスペースの許可リスト外です: " + file;
 }
 function writeJournalAtomic(journalFile, journal) {
@@ -818,24 +899,27 @@ function writeJournalAtomic(journalFile, journal) {
   fsyncDir(path.dirname(journalFile));
 }
 function recoverJournal(journalFile, opts = {}) {
-  // The journal files themselves must not be symlinks: following one
-  // would let external content dictate rollback targets.
+  // The journal files themselves must be plain single-link regular
+  // files: following a symlink (including a dangling one, which
+  // existsSync reports as absent) would let external content dictate
+  // rollback targets, reading a FIFO would hang, and a hardlink could
+  // alias a file outside the tree. Normal operations stay fail-closed
+  // on any of these; the explicit recover-broken-journal path
+  // (recover-lock --quarantine-broken-journal) is the sanctioned way
+  // out, with reason + audit record.
   for (const f of [journalFile, journalFile + ".prev"]) {
-    try {
-      if (fs.lstatSync(f).isSymbolicLink()) {
-        throw new Error("トランザクションjournalがsymlinkです（fail-closed、手動確認が必要）: " + f);
-      }
-    } catch (e) { if (e.code !== "ENOENT") throw e; }
+    const err = regularFileError(f);
+    if (err) throw new Error("トランザクションjournalが不正です（fail-closed、手動確認またはrecover-broken-journalが必要）: " + err);
   }
   const candidates = [journalFile, journalFile + ".prev"];
-  if (!candidates.some((f) => fs.existsSync(f))) {
+  if (!candidates.some((f) => lstatOrNull(f))) {
     const dir = path.dirname(journalFile);
     if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(path.basename(journalFile) + ".tmp-")) { try { fs.unlinkSync(path.join(dir, f)); } catch (_) {} }
     return { recovered: false };
   }
   let journal = null, usedPrev = false, shapeError = null;
   for (const f of candidates) {
-    if (!fs.existsSync(f)) continue;
+    if (!lstatOrNull(f)) continue;
     let parsed = null;
     try { parsed = JSON.parse(fs.readFileSync(f, "utf8")); } catch (_) { continue; }
     const err = validateJournalShape(parsed, journalFile);
@@ -852,20 +936,41 @@ function recoverJournal(journalFile, opts = {}) {
     // all-old, unless this is the legacy cleanup shape (journal gone,
     // only .prev, backups/tmp gone) which is only reachable post-commit.
     journal = { ...journal, phase: "committing" };
-    if (!fs.existsSync(journalFile)
-        && entries.every((e) => !fs.existsSync(e.backup) && !fs.existsSync(e.tmp) && (!e.existed || fs.existsSync(e.file)))) {
+    if (!lstatOrNull(journalFile)
+        && entries.every((e) => !lstatOrNull(e.backup) && !lstatOrNull(e.tmp) && (!e.existed || lstatOrNull(e.file)))) {
       journal.phase = "committed";
     }
   }
   if (journal.phase === "committing") {
-    // Precheck every backup before touching any file, so a missing backup
-    // cannot leave a half-rolled-back tree.
+    // Precheck every backup before touching any file, so a missing or
+    // substituted backup cannot leave a half-rolled-back tree. The
+    // backup must hash to the journal's backup_sha256 and, when the
+    // committing journal recorded it, still be the same inode: a
+    // backup replaced after journal creation (copy, hardlink to an
+    // external file, ...) is refused before anything is restored.
     for (const e of entries) {
-      if (e.existed && !fs.existsSync(e.backup)) throw new Error("復旧用バックアップがありません: " + e.backup);
+      if (!e.existed) continue;
+      if (!lstatOrNull(e.backup)) throw new Error("復旧用バックアップがありません: " + e.backup);
+      if (sha256File(e.backup) !== e.backup_sha256) {
+        throw new Error("復旧用バックアップの内容がjournalのbackup_sha256と一致しません（差し替え検出、fail-closed）: " + e.backup);
+      }
+      if (e.backup_ino !== undefined && e.backup_ino !== null) {
+        const now = devIno(e.backup);
+        if (now.dev !== String(e.backup_dev) || now.ino !== String(e.backup_ino)) {
+          throw new Error("復旧用バックアップのinodeがjournal記録と一致しません（差し替え検出、fail-closed）: " + e.backup);
+        }
+      }
     }
     for (const e of entries) {
-      if (e.existed) fs.copyFileSync(e.backup, e.file);
-      else if (fs.existsSync(e.file)) fs.unlinkSync(e.file);
+      if (e.existed) {
+        // Restore via temp + rename, never in-place truncation: if the
+        // target name was meanwhile hardlinked outside the tree,
+        // copyFileSync onto it would write backup bytes into the
+        // external file. Rename replaces only the tree-side name.
+        const restoreTmp = e.file + ".tmp-restore-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+        fs.copyFileSync(e.backup, restoreTmp, fs.constants.COPYFILE_EXCL);
+        fs.renameSync(restoreTmp, e.file);
+      } else if (lstatOrNull(e.file)) fs.unlinkSync(e.file);
     }
     // Record rolled_back BEFORE cleanup deletions. Crashing during
     // cleanup then leaves journal=rolled_back (originals already all-old;
@@ -888,6 +993,20 @@ function recoverJournal(journalFile, opts = {}) {
   try { fs.unlinkSync(journalFile); } catch (_) {}
   const dir = path.dirname(journalFile);
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(path.basename(journalFile) + ".tmp-")) { try { fs.unlinkSync(path.join(dir, f)); } catch (_) {} }
+  // Orphaned ops temp/backup names (e.g. a restore temp from a crash
+  // mid-rollback) would otherwise surface as unknown files and brick
+  // loadAll. They are ops artifacts by naming convention and recovery
+  // runs under lock/gate, so sweep them from the entry directories.
+  const entryDirs = new Set(entries.map((e) => path.dirname(path.resolve(e.file))));
+  for (const d of entryDirs) {
+    let names = [];
+    try { names = fs.readdirSync(d); } catch (_) { continue; }
+    for (const f of names) {
+      if (/\.json\.(tmp|bak)-[A-Za-z0-9][A-Za-z0-9-]*$/.test(f)) {
+        try { fs.unlinkSync(path.join(d, f)); } catch (_) {}
+      }
+    }
+  }
   return { recovered: true, phase: journal.phase };
 }
 function recoverWorkspace(root) { return recoverJournal(journalFileFor(root)); }

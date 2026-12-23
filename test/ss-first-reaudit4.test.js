@@ -36,6 +36,9 @@ const OPTS = { actor: "NarrativeGM", at: "2026-12-24T09:00:00+09:00" };
 const RECOVER = { ...OPTS, reason: "所有プロセス停止を確認", confirmProcessStopped: true };
 function writeJournal(root, entries, phase = "committing") {
   const journalFile = path.join(root, "ss-first", ".ops-journal");
+  // Entries carry the backup hash binding ops writes (null when the
+  // target did not exist), unless a test overrides it explicitly.
+  entries = entries.map((e) => ({ backup_sha256: e.existed ? "0".repeat(64) : null, ...e }));
   fs.writeFileSync(journalFile, JSON.stringify({ phase, entries }, null, 2));
   return journalFile;
 }
