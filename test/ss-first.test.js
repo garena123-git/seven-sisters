@@ -3,7 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   validateCard, validateEpisode, validateLedger, validateWorkspace,
-  detectMojibake, appendAuditEntry, verifyAuditLog, canTransition, CARD_TRANSITIONS
+  detectMojibake, appendAuditEntry, verifyAuditLog, canTransition, CARD_TRANSITIONS,
+  computeEpisodeHash, computeLedgerHash
 } = require("../scripts/ss-first");
 const { suggestCards } = require("../scripts/ss-first-card");
 
@@ -53,13 +54,13 @@ function makeCard(overrides = {}) {
     opening_state: "4人はすでにラウンジの同じテーブルを囲んでいる。",
     tone: ["軽い日常"], constraints: ["段取り描写から始めない"], avoid: ["待ち合わせの段取り"],
     continuity_refs: [{ type: "interaction_event", id: "INT-2026-05-05-A-G-03" }],
-    variety_tags: ["dorm_lounge", "snack_sharing"], status: "assigned",
+    variety_tags: ["dorm_lounge", "snack_sharing"], status: "peer_review",
     assigned_author_ai: "Muse", created_by: "NarrativeGM", created_at: "2026-12-23T21:00:00+09:00",
     ...overrides
   };
 }
 function makeEpisode(overrides = {}) {
-  return {
+  const ep = {
     schema_version: "1.0", episode_id: "SS-EP-0001", idempotency_key: "ep-0001",
     story_card_id: "SS-CARD-0001", title: "最後のひとつは、半分こ", game_date: "2026-05-06",
     author_ai: "Muse", participants: ["student_D", "student_B", "student_F", "student_E"],
@@ -71,16 +72,18 @@ function makeEpisode(overrides = {}) {
       "すみれは次回、自分が焼き菓子を用意すると発言した。",
       "莉子が最後のクッキーを翌朝早起きした人のものにすると提案した。"
     ],
-    canonical_status: "candidate", status: "peer_review", version: 1,
-    review: { status: "not_reviewed", declared_review_kind: null, reviewer_ai: null, decision: null, notes: "", reviewed_at: null, reviewed_version: null },
+    canonical_status: "experimental_noncanonical", status: "peer_review", version: 1,
+    review: { status: "not_reviewed", declared_review_kind: null, reviewer_ai: null, decision: null, notes: "", reviewed_at: null, reviewed_version: null, reviewed_episode_hash: null, reviewed_ledger_hash: null, evidence: null },
     created_at: "2026-12-23T21:05:00+09:00", updated_at: "2026-12-23T21:05:00+09:00",
     ...overrides
   };
+  ep.content_hash = computeEpisodeHash(ep);
+  return ep;
 }
 function makeLedger(overrides = {}) {
   return {
     schema_version: "1.0", ledger_id: "SS-LEDGER-0001", episode_id: "SS-EP-0001",
-    canonical_status: "candidate", approval: null,
+    canonical_status: "experimental_noncanonical", approval: null,
     facts: [
       { fact_id: "SS-FACT-0001-01", type: "observed_event", text: "夕食後、寮ラウンジで4人が焼き菓子を分けた。", source_beat_ids: ["B01"] },
       { fact_id: "SS-FACT-0001-02", type: "observed_event", text: "澪とすみれはフィナンシェを半分こした。", source_beat_ids: ["B07", "B08"] },
@@ -91,11 +94,39 @@ function makeLedger(overrides = {}) {
   };
 }
 
+function makeState(overrides = {}) {
+  return {
+    schema_version: "1.0", mode: "design_implementation_not_cutover", canon_writes_enabled: false,
+    legacy_slot_status: "paused_do_not_resume_without_user_approval", cutover_approval: null,
+    author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "Muse" },
+    canon_approval_policy: { requires_human_approver: true, auto_approval: false },
+    idempotency_reservations: [], updated_at: "2026-12-23T21:30:00+09:00", ...overrides
+  };
+}
+function makeAudit() {
+  return appendAuditEntry({ schema_version: "1.0", entries: [] },
+    { recorded_at: "2026-12-23T21:30:00+09:00", actor: "Muse", action: "started" });
+}
+function peerReview(ep, ledger) {
+  return {
+    status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "ChatGPT", decision: "approve",
+    notes: "ok", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: ep.version,
+    reviewed_episode_hash: ep.content_hash, reviewed_ledger_hash: computeLedgerHash(ledger),
+    evidence: { source: "chat", reference: "peer-review-1", recorded_at: "2026-12-23T22:00:00+09:00" }
+  };
+}
+function approvedEpisodeAndLedger() {
+  const ledger = makeLedger({ canonical_status: "candidate" });
+  const ep = makeEpisode({ status: "approved", canonical_status: "candidate" });
+  ep.review = peerReview(ep, ledger);
+  return { ep, ledger };
+}
+
 test("正常系: カード/エピソード/台帳が検証を通る", () => {
   assert.deepEqual(validateCard(makeCard(), CTX).errors, []);
   assert.deepEqual(validateEpisode(makeEpisode(), CTX).errors, []);
   assert.deepEqual(validateLedger(makeLedger(), makeEpisode(), CTX).errors, []);
-  const ws = validateWorkspace({ cards: [makeCard()], episodes: [makeEpisode()], ledgers: [makeLedger()], ...CTX });
+  const ws = validateWorkspace({ cards: [makeCard()], episodes: [makeEpisode()], ledgers: [makeLedger()], state: makeState(), auditLog: makeAudit(), ...CTX });
   assert.deepEqual(ws.errors, []);
 });
 
@@ -112,7 +143,7 @@ test("文字化け検出（パイロットLEDGER-002型）", () => {
 test("自己レビューをpeerと申告したらerror（パイロット型）", () => {
   const ep = makeEpisode({
     status: "approved",
-    review: { status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "Muse", decision: "approve", notes: "", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: 1 }
+    review: { status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "Muse", decision: "approve", notes: "", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: 1, reviewed_episode_hash: "0".repeat(64), reviewed_ledger_hash: "0".repeat(64), evidence: { source: "chat", reference: "x", recorded_at: "2026-12-23T22:00:00+09:00" } }
   });
   const r = validateEpisode(ep, CTX);
   assert.ok(r.errors.some((e) => e.includes("自己レビューをpeer")), r.errors.join("\n"));
@@ -120,11 +151,9 @@ test("自己レビューをpeerと申告したらerror（パイロット型）",
 });
 
 test("本物のpeer承認は通る", () => {
-  const ep = makeEpisode({
-    status: "approved",
-    review: { status: "peer_approved", declared_review_kind: "peer", reviewer_ai: "ChatGPT", decision: "approve", notes: "ok", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: 1 }
-  });
+  const { ep, ledger } = approvedEpisodeAndLedger();
   assert.deepEqual(validateEpisode(ep, CTX).errors, []);
+  assert.deepEqual(validateLedger(ledger, ep, CTX).errors, []);
 });
 
 test("台帳textとfact_extractionの不一致を検出", () => {
@@ -182,16 +211,19 @@ test("speakerがparticipants外ならerror / continuity_refs未解決はerror", 
 });
 
 test("重複idempotency_keyはerror", () => {
-  const ws = validateWorkspace({ cards: [makeCard(), makeCard({ card_id: "SS-CARD-0002" })], episodes: [], ledgers: [], ...CTX });
+  const ws = validateWorkspace({ cards: [makeCard(), makeCard({ card_id: "SS-CARD-0002" })], episodes: [], ledgers: [], state: makeState(), auditLog: makeAudit(), ...CTX });
   assert.ok(ws.errors.some((e) => e.includes("重複ID")), ws.errors.join("\n"));
 });
 
 test("正史承認は人間承認者なしではerror", () => {
+  const { ep } = approvedEpisodeAndLedger();
   const ledger = makeLedger({ canonical_status: "approved", approval: null });
-  const r = validateLedger(ledger, makeEpisode(), CTX);
+  ep.review = peerReview(ep, ledger);
+  const r = validateLedger(ledger, ep, CTX);
   assert.ok(r.errors.some((e) => e.includes("自動承認は禁止")), r.errors.join("\n"));
   const ok = makeLedger({ canonical_status: "approved", approval: { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00" } });
-  assert.deepEqual(validateLedger(ok, makeEpisode(), CTX).errors, []);
+  ep.review = peerReview(ep, ok);
+  assert.deepEqual(validateLedger(ok, ep, CTX).errors, []);
 });
 
 test("監査ログhash chain: 追記は通り、改変は検出される", () => {

@@ -77,12 +77,20 @@ function suggestCards({ history = [], characterIds = [], seed = "ss-first", coun
   while (candidates.length < count && guard++ < 500) {
     const size = 2 + Math.floor(rng() * 3); // 2-4
     // Weight cast selection toward less-used characters.
-    const weighted = [...characterIds].sort((a, b) => (stats.castCount.get(a) || 0) - (stats.castCount.get(b) || 0) || rng() - 0.5);
+    // Deterministic ordering: usage count, then id (no rng inside sort).
+    const weighted = [...characterIds].sort((a, b) => (stats.castCount.get(a) || 0) - (stats.castCount.get(b) || 0) || a.localeCompare(b));
     const participants = sample(rng, weighted.slice(0, Math.min(characterIds.length, size + 3)), size).sort();
     const location = pick(rng, LOCATIONS);
     const activity = pick(rng, ACTIVITIES);
     const key = participants.join(",") + "|" + location + "|" + activity;
     if (seenKeys.has(key)) continue;
+    // Hard avoidance: no repeat of location, activity, or exact cast
+    // from any of the most recent 3 history items.
+    const recent = history.slice(-3);
+    const recentCast = new Set(recent.map((h) => [...(h.participants || [])].sort().join(",")));
+    if (recent.some((h) => h.location === location)) continue;
+    if (recent.some((h) => h.activity === activity)) continue;
+    if (recentCast.has(participants.join(","))) continue;
     seenKeys.add(key);
     // Novelty score: penalize repeated location/activity/pairs.
     let score = 100;

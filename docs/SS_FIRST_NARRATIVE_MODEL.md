@@ -148,3 +148,44 @@ Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実
 - 担当キャラクター制の所有権レビューは、公平さの代償として会話を成立させなくしていた。SS-firstでは所有権を外し、代わりに「固定プロフィールと確定正史は破れない」「Peerは連続性のみ見る」「正史化は人間承認」という3点で安全を担保する方が、目的（会話劇が見たい）に合っている。
 - 日記を主成果物にする形式は、独白と段取りを量産する。日記は余韻メモに降格すべきであり、主成果物は場面であるべきだ。
 - 関係性数値や人格状態の自動更新は、物語より管理を肥大化させる。台帳は事実だけを残し、数値化は人間の判断を挟むべきだ。
+
+## 15. 独立監査（PR #8）への対応（2026-12-23）
+
+ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定した。対応の再現テストは `test/ss-first-audit.test.js`。
+
+### BLOCK 1: 安全ゲートのfail-closed化
+- `mode=production` には人間の切替承認記録 `cutover_approval {approver_type:"human", approver, approved_at, scope}` が必須。承認なしのproduction、`canon_writes_enabled=true`（承認のあるproduction以外）は検証エラー。
+- `legacy_slot_status` は停止状態（`paused...`）でなければエラー。再開はscopeに `legacy_slot` を含む切替承認がある場合のみ。
+- `ss-first/state.json` / `ss-first/audit_log.json` の欠落は検証エラー（存在時のみ検証、を廃止）。
+
+### BLOCK 2: ライフサイクル整合
+- 各Episodeに対応CardとLedgerが必須。台帳なしEpisode、カード参照切れはエラー。1Episodeに台帳は1件。
+- Ledger `canonical_status=candidate` は、対応Episodeが `approved` かつ `peer_approved`（decision=approve）の場合のみ許可。
+- Ledger `approved` はPeer承認と人間承認（approval記録）の両方が必須。
+- Card/Episodeのstatus対応（draft/peer_review/approved/revision_requested/rejected）、assigned_author_aiとauthor_aiの一致、participants・game_dateの一致を検証する。
+
+### BLOCK 3: Peer承認の有効性
+- `peer_approved` には `review.decision="approve"`、`peer_changes_requested` には `decision="request_changes"` が必須。
+- content hash: Episodeは `content_hash`（title/game_date/participants/scenes/fact_extractionの正規化JSONのSHA-256、正規化はキーソート済みJSON）を持つ。本文から再計算したhashと不一致なら、version更新を伴わない本文変更としてエラー。
+- レビュー記録は `reviewed_episode_hash` と `reviewed_ledger_hash`（episode_id+factsの正規化JSONのSHA-256）を必須とし、現行hashと不一致なら旧レビューは無効としてエラー。
+- **reviewer_ai / author_ai の文字列比較は自己申告の整合性チェックであり、実際にどのAIが実行したかの認証ではない。** そのためPeerレビューには外部証跡 `review.evidence {source, reference, recorded_at}`（例: PRレビュー、チャット記録への参照）を必須とし、後から第三者が辿れる形にする。
+
+### P1: Fact Ledger
+- `knowledge_fact.source_ref` は `episode:` / `fact:` / `interaction_event:` / `character:` 接頭辞付きIDとし、参照先の存在を検証する。
+- `commitment_candidate` は、提案者とは別の参加者の合意表現を含む双方の明確な合意を要求する。`agreement_beat_ids` は実在し、かつ `source_beat_ids` に含まれていなければならない。
+- `fact_id` は複数台帳をまたいで全体一意。
+
+### P1: 実行方式（正式方式はops経由）
+手動でJSONを作成してコミットすることも可能だが、**正式方式は `scripts/ss-first-ops.js` 経由**とする。操作: `reserve`（idempotency事前予約）、`issue-card`、`assign`、`register-episode`、`submit-review`、`record-review`、`revise-episode`、`ledger-candidate`、`approve-ledger`。
+- 各操作は、idempotency_keyの事前予約・二重実行拒否、状態遷移表に基づく遷移、結果ワークスペース全体の検証（fail-closed）、temp file+renameによる原子的書き込み（複数ファイルは検証後に一括、失敗時は元のファイルへロールバック）、既知actorによる監査ログ追記を一体で行う。
+- EpisodeがPeer承認で `approved` になると、`state.author_rotation.next_author_ai` は実際に相手AIへ交代する（自己レビューでは交代しない）。テストで固定済み。
+
+### P1: CIとSchema統合
+- GitHub ActionsのValidateワークフロー（`.github/workflows/validate.yml`）には既に「Test rotation generator: `node --test`」ステップがあり、SS-firstテストを含む全テストがCIで実行される。workflowファイルの変更は不要であり、本実装でも変更していない（権限もない）。
+- `schemas/ss_first_*.schema.json` は `scripts/ss-first-schema.js`（最小JSON Schemaサブセット検証器: $ref/type/required/properties/additionalProperties/enum/const/pattern/minLength/minItems/maxItems/uniqueItems/minimum/format）を通じて実際の検証に統合した。schema欠落はfail-closedでエラー。schemaの必須項目とvalidatorの必須項目（`REQUIRED_FIELDS`）の一致テストで二重管理のズレを検出する。
+
+### P2: その他
+- 監査ログhash chainの保証範囲: 単独では、攻撃者が全entryを再計算すれば改変を防げない。保証は「部分的な改変・削除・並べ替えの検出」までであり、全体の真正性はGit履歴（コミット済みhashが外部アンカーとして機能する）と組み合わせて担保する。
+- audit entryの `actor` は必須で、既知actor（`ChatGPT` / `Muse` / `NarrativeGM` / `human:<name>`）のみ許可。追記APIでも検証する。
+- 漢数字の複合数値（二十三、百五、二百三十四、千、一万二千等）を正規化して台帳混入検出に使う。
+- カード候補生成は、直近3本の場所・活動・同一キャストを硬く回避し、決定性（同seed+同履歴で同結果）をテストで固定した。

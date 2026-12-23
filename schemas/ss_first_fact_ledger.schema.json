@@ -1,1 +1,125 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","additionalProperties":false,"properties":{"approval":{"additionalProperties":false,"properties":{"approved_at":{"format":"date-time","type":"string"},"approver":{"minLength":1,"type":"string"},"approver_type":{"enum":["human"]},"decision":{"enum":["approved","rejected"]},"note":{"type":"string"}},"required":["approver_type","approver","decision","approved_at"],"type":["object","null"]},"canonical_status":{"enum":["experimental_noncanonical","candidate","approved","rejected"]},"episode_id":{"pattern":"^SS-EP-\\d{4,}$","type":"string"},"facts":{"items":{"additionalProperties":false,"properties":{"agreement_beat_ids":{"items":{"type":"string"},"type":"array"},"fact_id":{"pattern":"^SS-FACT-\\d{4,}-\\d{2}$","type":"string"},"source_beat_ids":{"items":{"type":"string"},"minItems":1,"type":"array"},"source_ref":{"minLength":1,"type":"string"},"text":{"minLength":1,"type":"string"},"type":{"enum":["observed_event","dialogue_fact","knowledge_fact","commitment_candidate","relationship_event"]}},"required":["fact_id","type","text","source_beat_ids"],"type":"object"},"maxItems":5,"minItems":1,"type":"array"},"ledger_id":{"pattern":"^SS-LEDGER-\\d{4,}$","type":"string"},"notes":{"type":"string"},"schema_version":{"const":"1.0"}},"required":["schema_version","ledger_id","episode_id","canonical_status","facts"],"title":"SEVEN SISTERS SS-first Fact Ledger","type":"object"}
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "approval": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "approver": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "approver_type": {
+          "enum": [
+            "human"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "approved",
+            "rejected"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "approver_type",
+        "approver",
+        "decision",
+        "approved_at"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "canonical_status": {
+      "enum": [
+        "experimental_noncanonical",
+        "candidate",
+        "approved",
+        "rejected"
+      ]
+    },
+    "episode_id": {
+      "pattern": "^SS-EP-\\d{4,}$",
+      "type": "string"
+    },
+    "facts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "agreement_beat_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fact_id": {
+            "pattern": "^SS-FACT-\\d{4,}-\\d{2}$",
+            "type": "string"
+          },
+          "source_beat_ids": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "source_ref": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "text": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "observed_event",
+              "dialogue_fact",
+              "knowledge_fact",
+              "commitment_candidate",
+              "relationship_event"
+            ]
+          }
+        },
+        "required": [
+          "fact_id",
+          "type",
+          "text",
+          "source_beat_ids"
+        ],
+        "type": "object"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array"
+    },
+    "ledger_id": {
+      "pattern": "^SS-LEDGER-\\d{4,}$",
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    }
+  },
+  "required": [
+    "schema_version",
+    "ledger_id",
+    "episode_id",
+    "canonical_status",
+    "facts"
+  ],
+  "title": "SEVEN SISTERS SS-first Fact Ledger",
+  "type": "object"
+}
