@@ -98,10 +98,25 @@ function characterContext(root) {
 //     quarantine necessarily observes the gate and backs off — recovery and
 //     normal operations can never update the audit log concurrently, so a
 //     lock_recovered entry cannot be lost to a stale read-modify-write.
-//   - If recover-lock itself crashes, the gate remains and normal
-//     operations stay refused (fail-closed). Re-running recover-lock (same
-//     reason + stopped-confirmation requirements) takes over the gate and
-//     completes the audit record, noting the resume.
+//   - Recoveries are serialized among themselves by a recovery claim
+//     (.ops-recovery-claim.lock, O_EXCL), acquired before any gate is
+//     touched and held until the audit update completes. Normal operations
+//     check the claim as well as both gates. A crashed recovery's claim is
+//     taken over only after the owner pid is confirmed not alive (or force
+//     is explicitly given): the old claim is quarantined by rename (one
+//     winner), its owner token is verified against the confirmed owner
+//     (a newer claim stolen by mistake is restored and the takeover
+//     aborted), and a fresh claim is then created O_EXCL. Before writing
+//     the audit record the recovery re-verifies (fencing) that the claim
+//     and gate files still carry its own tokens; a recovery that lost
+//     ownership aborts instead of writing. The lock_recovered record is
+//     also deduplicated by previous-owner token, so even a duplicated
+//     resume cannot record it twice.
+//   - If recover-lock itself crashes, the gate (and claim) remain and
+//     normal operations stay refused (fail-closed). Re-running
+//     recover-lock (same reason + stopped-confirmation requirements)
+//     takes over the claim and gate and completes the audit record,
+//     noting the resume.
 //   - Gate takeover never leaves a window with no gate: there are two
 //     alternating gate files (.ops-recovery.lock / .ops-recovery-2.lock)
 //     and normal operations check BOTH. A takeover first creates the
@@ -118,6 +133,7 @@ function recoveryLockFileFor(root) { return path.join(baseDir(root), ".ops-recov
 function recoveryLockFilesFor(root) {
   return [recoveryLockFileFor(root), path.join(baseDir(root), ".ops-recovery-2.lock")];
 }
+function recoveryClaimFileFor(root) { return path.join(baseDir(root), ".ops-recovery-claim.lock"); }
 function readLockOwner(lockFile) {
   try { return JSON.parse(fs.readFileSync(lockFile, "utf8")); } catch (_) { return null; }
 }
@@ -128,12 +144,45 @@ function pidAlive(pid) {
   try { process.kill(pid, 0); return "alive"; }
   catch (e) { return e.code === "ESRCH" ? "dead" : "unknown"; }
 }
+function fsyncDir(dir) {
+  try { const dfd = fs.openSync(dir, "r"); fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (_) {}
+}
+// Atomic JSON file replacement: write a complete temp file in the same
+// directory, fsync, then rename over the target. Readers therefore only
+// ever observe the complete old or complete new content, never a partial
+// write. Same-filesystem rename atomicity is assumed (see design doc).
+function atomicWriteJsonFile(file, data) {
+  const tmp = file + ".tmp-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  const fd = fs.openSync(tmp, "wx");
+  try {
+    fs.writeSync(fd, JSON.stringify(data) + "\n");
+    fs.fsyncSync(fd);
+  } finally { fs.closeSync(fd); }
+  try {
+    fs.renameSync(tmp, file);
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch (_) {}
+    throw e;
+  }
+  fsyncDir(path.dirname(file));
+}
+// Lock creation with atomic content: the complete owner record is written
+// to a temp file first and hard-linked into place; link(2) fails with
+// EEXIST if the lock already exists, so creation stays exclusive while no
+// reader can observe a partially written owner record.
 function createLockFile(lockFile, owner) {
-  const fd = fs.openSync(lockFile, "wx");
+  const tmp = lockFile + ".tmp-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  const fd = fs.openSync(tmp, "wx");
   try {
     fs.writeSync(fd, JSON.stringify(owner) + "\n");
     fs.fsyncSync(fd);
   } finally { fs.closeSync(fd); }
+  try {
+    fs.linkSync(tmp, lockFile);
+  } finally {
+    try { fs.unlinkSync(tmp); } catch (_) {}
+  }
+  fsyncDir(path.dirname(lockFile));
 }
 function releaseLockFile(lockFile, token) {
   const owner = readLockOwner(lockFile);
@@ -143,7 +192,7 @@ function acquireLock(root, opts = {}) {
   const base = baseDir(root);
   fs.mkdirSync(base, { recursive: true });
   const lockFile = lockFileFor(root);
-  const recoveryFiles = recoveryLockFilesFor(root);
+  const recoveryFiles = [...recoveryLockFilesFor(root), recoveryClaimFileFor(root)];
   const presentGate = () => recoveryFiles.find((f) => fs.existsSync(f));
   const recoveryInProgress = () => { const f = presentGate(); return new Error("lock復旧処理が進行中（または中断）です（recovery lockfile: " + f + ", owner: " + JSON.stringify(f && readLockOwner(f)) + "）。復旧の監査ログ更新が完了するまで通常操作は拒否されます。復旧プロセスの停止を確認できた場合は recover-lock を再実行して復旧を完了してください。"); };
   if (presentGate()) throw recoveryInProgress();
@@ -170,7 +219,98 @@ function acquireLock(root, opts = {}) {
 // it appears alive (unless forcePidAlive is given, e.g. pid reuse, which is
 // recorded in the audit entry). Owner identity (pid/actor/token/acquired_at)
 // and the probe result are recorded in the audit log.
+// Recovery claim: serializes recover-lock processes among themselves,
+// including the both-gates-residual resume path (where quarantining one
+// gate and claiming the other must not interleave with a second recovery).
+// Acquired before any gate is touched; normal operations treat the claim
+// file as a third gate. Takeover of a crashed recovery's claim requires
+// the owner pid to not appear alive (or explicit force, recorded by the
+// caller in the audit entry): the old claim is quarantined by rename
+// (exactly one winner), the quarantined owner token is verified against
+// the owner that was confirmed stopped (a newer claim is restored and the
+// takeover aborted), and only then is a fresh claim created O_EXCL. If a
+// fresh claim appears in between, its creator holds the claim and this
+// process backs off. Guarantee scope: single filesystem / single working
+// tree; the Git commit remains the cross-machine boundary.
+function acquireRecoveryClaim(root, opts, actor) {
+  const claimFile = recoveryClaimFileFor(root);
+  const token = crypto.randomBytes(16).toString("hex");
+  const owner = { token, pid: process.pid, actor, acquired_at: nowIso(opts), purpose: "lock-recovery-claim" };
+  let resumedClaim = false;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      createLockFile(claimFile, owner);
+      if (opts.onRecoveryClaimAcquired) opts.onRecoveryClaimAcquired();
+      return { file: claimFile, token, resumedClaim };
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+    }
+    let existing = readLockOwner(claimFile);
+    // A claim whose owner record is momentarily unreadable is treated as
+    // held by a live recovery (fail-closed), never silently taken over.
+    for (let i = 0; existing === null && i < 25 && fs.existsSync(claimFile); i++) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2);
+      existing = readLockOwner(claimFile);
+    }
+    if (!fs.existsSync(claimFile)) continue; // released meanwhile; retry create
+    if (existing && pidAlive(existing.pid) === "alive" && !opts.forcePidAlive) {
+      throw new Error("別のlock復旧処理が実行中です（recovery claim owner: " + JSON.stringify(existing) + ", pid生存確認: alive）。復旧同士は直列化されます。停止を確認してから再実行してください。");
+    }
+    if (!existing && !opts.forcePidAlive) {
+      throw new Error("復旧claimの所有者記録が読み取れません（fail-closed）。所有プロセスの停止を確認できた場合のみ --force-pid-alive yes で再実行してください: " + claimFile);
+    }
+    const quarantine = claimFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+    try {
+      fs.renameSync(claimFile, quarantine);
+    } catch (e) {
+      if (e.code === "ENOENT") continue; // another takeover won the rename; retry
+      throw e;
+    }
+    const actual = readLockOwner(quarantine);
+    if (existing && existing.token && (!actual || actual.token !== existing.token)) {
+      // We quarantined a newer claim than the one confirmed stopped:
+      // restore it and abort rather than proceeding as a second recovery.
+      try { fs.linkSync(quarantine, claimFile); fs.unlinkSync(quarantine); } catch (_) {}
+      throw new Error("復旧claim所有者が確認時から変化しています（確認時: " + JSON.stringify(existing) + ", 実際: " + JSON.stringify(actual) + "）。復旧を中止しました。再実行してください。");
+    }
+    resumedClaim = true;
+    if (opts.onRecoveryClaimTakeoverQuarantined) opts.onRecoveryClaimTakeoverQuarantined();
+    try { fs.unlinkSync(quarantine); } catch (_) {}
+    // Loop: create our claim O_EXCL. If a fresh claim won the window, the
+    // next iteration observes its (live) owner and backs off.
+  }
+  throw new Error("復旧claimの取得競合が解消しませんでした。再実行してください。");
+}
+
 function recoverLock(root, opts = {}) {
+  const actor = requireActor(opts);
+  if (!opts.reason || !String(opts.reason).trim()) throw new Error("recover-lockには理由（reason）が必須です。");
+  if (opts.confirmProcessStopped !== true) throw new Error("recover-lockには所有プロセス停止の確認（confirmProcessStopped）が必須です。");
+  const base = baseDir(root);
+  fs.mkdirSync(base, { recursive: true });
+  if (!fs.existsSync(path.join(base, "audit_log.json"))) throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed）。");
+  const claim = acquireRecoveryClaim(root, opts, actor);
+  let crashed = false;
+  try {
+    return recoverLockUnderClaim(root, { ...opts, _recoveryClaim: claim });
+  } catch (e) {
+    // A simulated crash models process death: the claim remains, exactly
+    // as a real crash would leave it, and the next recover-lock takes it
+    // over. Ordinary failures release the claim (the gate itself is held
+    // or released according to the recovery phase inside).
+    if (e.simulatedCrash) crashed = true; else releaseLockFile(claim.file, claim.token);
+    throw e;
+  } finally {
+    // (simulatedCrash path: claim intentionally left in place, see catch)
+    // On success the audit record is complete and the gate already
+    // released inside; releasing the claim last keeps normal operations
+    // refused until recovery is fully done. Token-checked, so a claim
+    // that was taken over is never deleted by its previous holder.
+    if (!crashed) releaseLockFile(claim.file, claim.token);
+  }
+}
+
+function recoverLockUnderClaim(root, opts = {}) {
   const actor = requireActor(opts);
   if (!opts.reason || !String(opts.reason).trim()) throw new Error("recover-lockには理由（reason）が必須です。");
   if (opts.confirmProcessStopped !== true) throw new Error("recover-lockには所有プロセス停止の確認（confirmProcessStopped）が必須です。");
@@ -244,8 +384,19 @@ function recoverLock(root, opts = {}) {
       // remaining gate by rewriting its owner in place — the file itself
       // never disappears, so protection is continuous.
       quarantineGate(gateFiles[0], owners[0]);
+      if (opts.onBothGatesQuarantined) opts.onBothGatesQuarantined();
       recoveryFile = gateFiles[1];
-      fs.writeFileSync(recoveryFile, JSON.stringify(gateOwner) + "\n");
+      // Claim the remaining gate only if its owner is still the confirmed
+      // one (never unconditionally overwrite another recovery's gate),
+      // and replace the owner record atomically (temp + rename) so no
+      // concurrent reader observes a partial write. The recovery claim
+      // held by this process serializes this whole sequence against any
+      // other recover-lock.
+      const current = readLockOwner(recoveryFile);
+      if (!current || current.token !== (owners[1] && owners[1].token)) {
+        throw new Error("残留ゲート所有者が確認時から変化しています（確認時: " + JSON.stringify(owners[1]) + ", 実際: " + JSON.stringify(current) + "）。復旧を中止しました。");
+      }
+      atomicWriteJsonFile(recoveryFile, gateOwner);
     }
   }
   const resumed = previousGateOwner !== null;
@@ -299,7 +450,22 @@ function recoverLock(root, opts = {}) {
       if (opts.onLockQuarantined) opts.onLockQuarantined();
       try { fs.unlinkSync(quarantine); } catch (_) {}
     }
-    const auditLog = appendAuditEntry(readJson(auditFile), {
+    // Fencing: write the audit record only while this process still owns
+    // both the recovery claim and the gate. If ownership was lost, abort
+    // (gate held, phase=quarantined) instead of racing the new owner.
+    const claim = opts._recoveryClaim;
+    const claimOwner = claim && readLockOwner(claim.file);
+    const gateOwnerNow = readLockOwner(recoveryFile);
+    if (!claim || !claimOwner || claimOwner.token !== claim.token
+        || !gateOwnerNow || gateOwnerNow.token !== gateToken) {
+      throw new Error("復旧の所有権（claim/gate）が失われています。監査記録を書かずに中止しました（fail-closed）。recover-lockを再実行してください。");
+    }
+    const existingAudit = readJson(auditFile);
+    const alreadyRecorded = previousOwner && previousOwner.token
+      && existingAudit.entries.some((e) => e.action === "lock_recovered"
+        && typeof e.detail === "string"
+        && e.detail.includes('"token":"' + previousOwner.token + '"'));
+    const auditLog = alreadyRecorded ? existingAudit : appendAuditEntry(existingAudit, {
       recorded_at: nowIso(opts), actor, action: "lock_recovered", target_id: ".ops.lock",
       detail: "reason=" + opts.reason
         + " confirm_process_stopped=self-declared"
@@ -743,5 +909,5 @@ module.exports = {
   recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
   setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
   atomicWriteFiles, recoverWorkspace, acquireLock, recoverLock, loadAll,
-  lockFileFor, recoveryLockFileFor, recoveryLockFilesFor, pidAlive
+  lockFileFor, recoveryLockFileFor, recoveryLockFilesFor, recoveryClaimFileFor, pidAlive
 };
