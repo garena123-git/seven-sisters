@@ -30,10 +30,10 @@
     },
     {
       "fact_id": "F005",
-      "type": "dialogue_fact",
-      "text": "莉子が最後のクッキーを翌朝早起きした人のものにすると提案した。",
+      "type": "observed_event",
+      "text": "最後のクッキーは、誰のものにもならないまま皿に残っていた。",
       "source_scene": "S01"
     }
   ],
-  "notes": "F003は日時・相互合意がないためaccepted commitmentではない。F005も提案段階であり約束として扱わない。"
+  "notes": "F003は日時・相互合意がないためaccepted commitmentではない。F005は最終beatに描かれた未取得のクッキーであり、誰かの提案・約束ではない。"
 }
