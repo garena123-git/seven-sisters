@@ -299,3 +299,145 @@ test("自己監査P1-5: state schema・enum・型・未知フィールド・承�
     assert.ok(r.errors.length > 0, "AI名の空白/大小文字回避は不可: " + JSON.stringify(approver));
   }
 });
+
+// --- P1-4: author alternation at workspace level ---
+function approvedPair(secondAuthor, auditLog) {
+  const ledger1 = makeLedger();
+  const ep1 = peerApprove(makeEpisode(), ledger1);
+  const card1 = makeCard({ status: "approved" });
+  const ledger2 = makeLedger({ ledger_id: "SS-LEDGER-0002", episode_id: "SS-EP-0002",
+    facts: [
+      { fact_id: "SS-FACT-0002-01", type: "observed_event", text: "夕食後、寮ラウンジで4人が焼き菓子を分けた。", source_beat_ids: ["B01"] },
+      { fact_id: "SS-FACT-0002-02", type: "observed_event", text: "澪とすみれはフィナンシェを半分こした。", source_beat_ids: ["B06", "B07"] }
+    ] });
+  const ep2 = makeEpisode({ episode_id: "SS-EP-0002", idempotency_key: "ep-0002",
+    story_card_id: "SS-CARD-0002", author_ai: secondAuthor,
+    review: { status: "not_reviewed", declared_review_kind: null, reviewer_ai: null, decision: null, notes: "", reviewed_at: null, reviewed_version: null, reviewed_episode_hash: null, reviewed_ledger_hash: null, evidence: null } });
+  ep2.content_hash = computeEpisodeHash(ep2);
+  peerApprove(ep2, ledger2);
+  ep2.review.evidence = { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-444444444", recorded_at: "2026-12-23T22:00:00+09:00" };
+  const card2 = makeCard({ card_id: "SS-CARD-0002", idempotency_key: "card-0002", status: "approved", assigned_author_ai: secondAuthor });
+  const next = secondAuthor === "Muse" ? "ChatGPT" : "Muse";
+  const state = makeState({ author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: next } });
+  return validateWorkspace({ cards: [card1, card2], episodes: [ep1, ep2], ledgers: [ledger1, ledger2],
+    state, auditLog: auditLog || makeAudit(), ...CTX });
+}
+test("自己監査P1-4: 承認済みEpisodeの作者交代をworkspaceで検証（例外記録で許可）", () => {
+  assert.deepEqual(approvedPair("ChatGPT").errors, [], "交代していれば通る");
+  const same = approvedPair("Muse");
+  assert.ok(same.errors.some((e) => e.includes("作者交代違反")), same.errors.join("\n"));
+  let audit = makeAudit();
+  audit = appendAuditEntry(audit, { recorded_at: "2026-12-24T09:00:00+09:00", actor: "NarrativeGM",
+    action: "card_assigned", target_id: "SS-CARD-0002",
+    detail: "author=Muse / rotation_exception: next_author_ai=ChatGPT reason=相手AI実行不可" });
+  assert.deepEqual(approvedPair("Muse", audit).errors, [], "例外記録があれば通る");
+});
+test("自己監査P1-4: 1カード複数Episode / 承認済みカード単独はerror", () => {
+  const ledger = makeLedger();
+  const ep = peerApprove(makeEpisode(), ledger);
+  const epDup = makeEpisode({ episode_id: "SS-EP-0002", idempotency_key: "ep-0002" });
+  const ledgerDup = makeLedger({ ledger_id: "SS-LEDGER-0002", episode_id: "SS-EP-0002",
+    facts: [
+      { fact_id: "SS-FACT-0002-01", type: "observed_event", text: "夕食後、寮ラウンジで4人が焼き菓子を分けた。", source_beat_ids: ["B01"] },
+      { fact_id: "SS-FACT-0002-02", type: "observed_event", text: "澪とすみれはフィナンシェを半分こした。", source_beat_ids: ["B06", "B07"] }
+    ] });
+  const state = makeState({ author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "ChatGPT" } });
+  const r = validateWorkspace({ cards: [makeCard({ status: "approved" })], episodes: [ep, epDup],
+    ledgers: [ledger, ledgerDup], state, auditLog: makeAudit(), ...CTX });
+  assert.ok(r.errors.some((e) => e.includes("1カード1Episode")), r.errors.join("\n"));
+  const alone = validateWorkspace({ cards: [makeCard({ status: "approved" })], episodes: [], ledgers: [],
+    state: makeState(), auditLog: makeAudit(), ...CTX });
+  assert.ok(alone.errors.some((e) => e.includes("対応Episodeがありません")), alone.errors.join("\n"));
+});
+
+// --- P1-6: reference status / self-reference ---
+test("自己監査P1-6: knowledge_factの自己引用・非参加者・未承認参照はerror", () => {
+  const withKnowledge = (sourceRef) => {
+    const ep = makeEpisode();
+    ep.fact_extraction = [...ep.fact_extraction, "すみれは澪の好みを知っている。"];
+    ep.content_hash = computeEpisodeHash(ep);
+    const ledger = makeLedger({ facts: [...makeLedger().facts,
+      { fact_id: "SS-FACT-0001-03", type: "knowledge_fact", text: "すみれは澪の好みを知っている。", source_beat_ids: ["B05"], source_ref: sourceRef }] });
+    return { ep, ledger };
+  };
+  for (const ref of ["fact:SS-FACT-0001-03", "episode:SS-EP-0001", "character:student_A"]) {
+    const { ep, ledger } = withKnowledge(ref);
+    const r = validateLedger(ledger, ep, CTX);
+    assert.ok(r.errors.some((e) => e.includes("knowledge_fact")), ref + ": " + r.errors.join("\n"));
+  }
+  const ok = withKnowledge("character:student_B");
+  assert.deepEqual(validateLedger(ok.ledger, ok.ep, CTX).errors, []);
+});
+test("自己監査P1-6: continuity_refsは自己参照・draft/rejected参照を解決扱いにしない", () => {
+  const ledger = makeLedger();
+  const ep = peerApprove(makeEpisode({ continuity_refs: [{ type: "episode", id: "SS-EP-0001" }] }), ledger);
+  const card = makeCard({ status: "approved" });
+  const state = makeState({ author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "ChatGPT" } });
+  let r = validateWorkspace({ cards: [card], episodes: [ep], ledgers: [ledger], state, auditLog: makeAudit(), ...CTX });
+  assert.ok(r.errors.some((e) => e.includes("自分自身")), r.errors.join("\n"));
+  // Referencing a draft episode / experimental fact from a card.
+  const draftEp = makeEpisode({ episode_id: "SS-EP-0002", idempotency_key: "ep-0002", story_card_id: "SS-CARD-0002", status: "draft" });
+  const draftLedger = makeLedger({ ledger_id: "SS-LEDGER-0002", episode_id: "SS-EP-0002",
+    facts: [{ fact_id: "SS-FACT-0002-01", type: "observed_event", text: "夕食後、寮ラウンジで4人が焼き菓子を分けた。", source_beat_ids: ["B01"] },
+            { fact_id: "SS-FACT-0002-02", type: "observed_event", text: "澪とすみれはフィナンシェを半分こした。", source_beat_ids: ["B06", "B07"] }] });
+  const card2 = makeCard({ card_id: "SS-CARD-0002", idempotency_key: "card-0002", status: "draft" });
+  const cardRef = makeCard({ status: "ready", assigned_author_ai: null,
+    continuity_refs: [{ type: "episode", id: "SS-EP-0002" }, { type: "fact", id: "SS-FACT-0002-01" }] });
+  r = validateWorkspace({ cards: [cardRef, card2], episodes: [draftEp], ledgers: [draftLedger],
+    state: makeState(), auditLog: makeAudit(), ...CTX });
+  assert.ok(r.errors.some((e) => e.includes("approved状態")), r.errors.join("\n"));
+  assert.ok(r.errors.some((e) => e.includes("candidate/approved台帳")), r.errors.join("\n"));
+});
+
+// --- P1-7: fact tricks ---
+test("自己監査P1-7: narration actor水増し・合意部分一致・fact_id番号・beat重複を拒否", () => {
+  // narration beat carrying speaker/character fields
+  const ep = makeEpisode();
+  ep.scenes[0].beats[0].speaker_id = "student_D";
+  ep.scenes[0].beats[0].character_id = "student_F";
+  ep.content_hash = computeEpisodeHash(ep);
+  assert.ok(validateEpisode(ep, CTX).errors.some((e) => e.includes("narration beat")));
+  // relationship_event sourced only from that narration beat: 0 actors
+  const ep2 = makeEpisode();
+  ep2.fact_extraction = ["すみれと莉子の距離が縮まった。"];
+  ep2.content_hash = computeEpisodeHash(ep2);
+  const relLedger = makeLedger({ facts: [{ fact_id: "SS-FACT-0001-01", type: "relationship_event",
+    text: "すみれと莉子の距離が縮まった。", source_beat_ids: ["B01"] }] });
+  assert.ok(validateLedger(relLedger, ep2, CTX).errors.some((e) => e.includes("relationship_event")));
+  // うんざり must not count as agreement
+  const ep3 = makeEpisode();
+  ep3.scenes[0].beats[2].text = "うんざりするほど待ったよ。";
+  ep3.fact_extraction = ["二人は明日も会う約束をした。"];
+  ep3.content_hash = computeEpisodeHash(ep3);
+  const commitLedger = makeLedger({ facts: [{ fact_id: "SS-FACT-0001-01", type: "commitment_candidate",
+    text: "二人は明日も会う約束をした。", source_beat_ids: ["B02", "B03"], agreement_beat_ids: ["B02", "B03"] }] });
+  assert.ok(validateLedger(commitLedger, ep3, CTX).errors.some((e) => e.includes("合意")), "うんざりは合意ではない");
+  // fact_id episode number mismatch + duplicate source beats
+  const badId = makeLedger({ facts: [{ fact_id: "SS-FACT-9999-01", type: "observed_event",
+    text: "夕食後、寮ラウンジで4人が焼き菓子を分けた。", source_beat_ids: ["B01", "B01"] },
+    { fact_id: "SS-FACT-0001-02", type: "observed_event", text: "澪とすみれはフィナンシェを半分こした。", source_beat_ids: ["B06", "B07"] }] });
+  const r = validateLedger(badId, makeEpisode(), CTX);
+  assert.ok(r.errors.some((e) => e.includes("Episode番号")), r.errors.join("\n"));
+  assert.ok(r.errors.some((e) => e.includes("source_beat_idsに重複")), r.errors.join("\n"));
+});
+
+// --- P1-8: loadWorkspace fail-closed ---
+test("自己監査P1-8: ディレクトリ欠落・.JSON改名・未知ファイルは検証error", () => {
+  const root = makeWorkspace();
+  const ctx = { characterIds: CHARACTER_IDS, characterNames: {}, knownRefs: { interaction_event: new Set() } };
+  assert.deepEqual(validateWorkspace({ ...loadWorkspace(root), ...ctx }).errors, []);
+  fs.rmSync(path.join(root, "ss-first", "ledger"), { recursive: true });
+  let r = validateWorkspace({ ...loadWorkspace(root), ...ctx });
+  assert.ok(r.errors.some((e) => e.includes("ledger/ディレクトリが欠落")), r.errors.join("\n"));
+  fs.mkdirSync(path.join(root, "ss-first", "ledger"));
+  fs.writeFileSync(path.join(root, "ss-first", "episodes", "SS-EP-0001.JSON"), "{}");
+  r = validateWorkspace({ ...loadWorkspace(root), ...ctx });
+  assert.ok(r.errors.some((e) => e.includes("SS-EP-0001.JSON")), r.errors.join("\n"));
+  fs.rmSync(path.join(root, "ss-first", "episodes", "SS-EP-0001.JSON"));
+  fs.writeFileSync(path.join(root, "ss-first", "cards", "notes.txt"), "x");
+  r = validateWorkspace({ ...loadWorkspace(root), ...ctx });
+  assert.ok(r.errors.some((e) => e.includes("notes.txt")), r.errors.join("\n"));
+  // ops path also refuses instead of silently skipping
+  assert.throws(() => ops.reserve(root, "k1", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }), /未知のファイル/);
+  fs.rmSync(root, { recursive: true, force: true });
+});

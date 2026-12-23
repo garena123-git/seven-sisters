@@ -37,9 +37,17 @@ function requireActor(opts) {
 function baseDir(root) { return path.join(root, "ss-first"); }
 function readJson(file) { return JSON.parse(fs.readFileSync(file, "utf8")); }
 function listJson(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
-    .map((f) => ({ file: path.join(dir, f), data: readJson(path.join(dir, f)) }));
+  // Fail-closed, mirroring loadWorkspace: a missing directory or a
+  // renamed/unknown file (e.g. .JSON) must stop the operation, not be
+  // silently skipped (which would validate/write over a partial view).
+  if (!fs.existsSync(dir)) throw new Error("ss-firstワークスペースのディレクトリが欠落しています（fail-closed）: " + dir);
+  const out = [];
+  for (const f of fs.readdirSync(dir).sort()) {
+    if (f === "README.md") continue;
+    if (!f.endsWith(".json")) throw new Error("未知のファイルがあります（.json以外は読み飛ばさずエラー）: " + path.join(dir, f));
+    out.push({ file: path.join(dir, f), data: readJson(path.join(dir, f)) });
+  }
+  return out;
 }
 function loadAll(root) {
   const base = baseDir(root);
