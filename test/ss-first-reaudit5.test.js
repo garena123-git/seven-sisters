@@ -161,3 +161,75 @@ test("残P2-4: FIFOのjournal/backup/tmp/targetを拒否してハングしない
     { journalFile: path.join(base, ".ops-journal") }), /通常ファイル/);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+// --- P2-3: dangling-symlink / broken journal must not brick forever ---
+test("残P2-3: dangling symlink journalは通常ops fail-closed、明示隔離で監査記録付き復旧", (t) => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  const journalFile = path.join(base, ".ops-journal");
+  try { fs.symlinkSync(path.join(base, "no-such-target"), journalFile); }
+  catch (e) { t.skip("symlink不可: " + e.code); fs.rmSync(root, { recursive: true, force: true }); return; }
+  // Normal operation: refused, journal untouched.
+  assert.throws(() => ops.reserve(root, "k1", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }), /journal/);
+  assert.ok(fs.lstatSync(journalFile).isSymbolicLink(), "journal left in place");
+  // Plain recover-lock (no quarantine flag): still refused.
+  assert.throws(() => ops.recoverLock(root, RECOVER), /journal/);
+  assert.ok(fs.lstatSync(journalFile).isSymbolicLink());
+  // Reason is mandatory for the explicit path.
+  assert.throws(() => ops.recoverBrokenJournal(root, { ...OPTS, confirmProcessStopped: true }), /理由/);
+  assert.ok(fs.lstatSync(journalFile).isSymbolicLink());
+  // Explicit quarantine: isolated (not deleted), audit-recorded, usable.
+  const r = ops.recoverBrokenJournal(root, RECOVER);
+  assert.equal(r.recovered, true);
+  assert.ok(r.journal_quarantined.files.length >= 1);
+  assert.equal(fs.existsSync(journalFile), false);
+  const qdir = path.join(base, ".ops-quarantine");
+  const quarantined = fs.readdirSync(qdir);
+  assert.ok(quarantined.some((f) => f.startsWith(".ops-journal.quarantined-")), quarantined.join(","));
+  assert.ok(fs.lstatSync(path.join(qdir, quarantined.find((f) => f.startsWith(".ops-journal.quarantined-")))).isSymbolicLink(),
+    "symlink itself quarantined, not followed");
+  const audit = JSON.parse(fs.readFileSync(path.join(base, "audit_log.json"), "utf8"));
+  const recs = audit.entries.filter((e) => e.action === "journal_quarantined");
+  assert.equal(recs.length, 1);
+  assert.ok(recs[0].detail.includes("reason=" + RECOVER.reason), recs[0].detail);
+  ops.reserve(root, "k1", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" });
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("残P2-3: 破損journal+残留lockは隔離フラグ時のみ監査記録付きで完了、正常journalは通常復旧", () => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  const target = path.join(base, "cards", "SS-CARD-0001.json");
+  const original = JSON.stringify({ v: 1 });
+  fs.writeFileSync(target, original);
+  // Valid committing journal: even with the flag, rollback runs and no
+  // quarantine record is written (flag never bypasses valid recovery).
+  fs.writeFileSync(target + ".bak-123", original);
+  fs.writeFileSync(target, JSON.stringify({ v: 2 }));
+  writeJournal(root, [{ file: target, tmp: target + ".tmp-123", backup: target + ".bak-123",
+    existed: true, backup_sha256: sha256(original) }]);
+  fs.writeFileSync(ops.lockFileFor(root), JSON.stringify({ token: "dead", pid: 999999, actor: "Muse" }));
+  const r1 = ops.recoverBrokenJournal(root, RECOVER);
+  assert.equal(r1.journal_quarantined, null);
+  assert.equal(fs.readFileSync(target, "utf8"), original, "rolled back all-old");
+  let audit = JSON.parse(fs.readFileSync(path.join(base, "audit_log.json"), "utf8"));
+  assert.equal(audit.entries.filter((e) => e.action === "journal_quarantined").length, 0);
+  // Corrupt journal + dead lock: plain recover-lock refuses untouched;
+  // the explicit path quarantines journal+backup and records both.
+  fs.writeFileSync(path.join(base, ".ops-journal"), "{corrupt journal");
+  fs.writeFileSync(target + ".bak-456", original);
+  fs.writeFileSync(ops.lockFileFor(root), JSON.stringify({ token: "dead2", pid: 999999, actor: "Muse" }));
+  assert.throws(() => ops.recoverLock(root, RECOVER), /journal/);
+  assert.ok(fs.existsSync(path.join(base, ".ops-journal")), "journal untouched without flag");
+  assert.ok(fs.existsSync(ops.lockFileFor(root)), "lock untouched without flag");
+  const r2 = ops.recoverBrokenJournal(root, RECOVER);
+  assert.ok(r2.journal_quarantined.files.some((f) => f.includes(".bak-456")), r2.journal_quarantined.files.join(","));
+  assert.equal(fs.existsSync(path.join(base, ".ops-journal")), false);
+  assert.equal(fs.existsSync(ops.lockFileFor(root)), false);
+  audit = JSON.parse(fs.readFileSync(path.join(base, "audit_log.json"), "utf8"));
+  assert.equal(audit.entries.filter((e) => e.action === "journal_quarantined").length, 1);
+  assert.ok(audit.entries.some((e) => e.action === "lock_recovered" && e.detail.includes("journal_quarantined=yes")));
+  fs.unlinkSync(target); // {v:1} is not a valid card; remove before normal ops
+  ops.reserve(root, "after-quarantine", "issue-card", { ...OPTS, targetId: "SS-CARD-0002" });
+  fs.rmSync(root, { recursive: true, force: true });
+});

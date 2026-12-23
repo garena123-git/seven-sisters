@@ -525,13 +525,31 @@ function recoverLockUnderClaim(root, opts = {}) {
         && pidAlive(previousGateOwner.previous_owner.pid) === "alive" && !opts.forcePidAlive) {
       throw new Error("中断復旧のprevious_ownerが生存している可能性があります（owner: " + JSON.stringify(previousGateOwner.previous_owner) + "）。journalにも触れずに復旧を拒否します。");
     }
-    recoverJournal(journalFileFor(root));
+    // A broken journal (dangling symlink, FIFO, corrupt shape, missing/
+    // substituted backup) would otherwise brick every operation
+    // forever: normal ops and plain recover-lock stay fail-closed.
+    // Only with the explicit quarantineBrokenJournal flag (CLI
+    // recover-broken-journal, reason + stopped-confirmation already
+    // required above, lock owner already confirmed not alive) is the
+    // journal isolated into .ops-quarantine/ and the decision recorded
+    // in the audit log below. A journal that recovers normally is
+    // always recovered normally first — the flag never bypasses a
+    // valid rollback. Errors thrown mid-rollback (after files were
+    // touched) are not quarantine-eligible.
+    let journalQuarantine = null;
+    try {
+      recoverJournal(journalFileFor(root));
+    } catch (e) {
+      if (!opts.quarantineBrokenJournal || !e.brokenJournal) throw e;
+      journalQuarantine = quarantineBrokenJournal(root, e);
+      phase = "quarantined"; // audit record must complete before gate release
+    }
     let previousOwner = readLockOwner(lockFile);
     let pidCheck = pidAlive(previousOwner && previousOwner.pid);
     if (previousOwner === null && !fs.existsSync(lockFile)) {
       const claimResumed = !!(opts._recoveryClaim && opts._recoveryClaim.resumedClaim);
-      if (!resumed && !gateExistedBefore && !claimResumed) throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
-      if (!resumed && !gateExistedBefore && claimResumed) {
+      if (!resumed && !gateExistedBefore && !claimResumed && !journalQuarantine) throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+      if (!resumed && !gateExistedBefore && claimResumed && !journalQuarantine) {
         // Claim-only resume with no lock and no gate: complete with an
         // audit record only if no recovery has been recorded yet. If a
         // concurrent recovery already completed inside our claim
@@ -603,21 +621,41 @@ function recoverLockUnderClaim(root, opts = {}) {
       && existingAudit.entries.some((e) => e.action === "lock_recovered"
         && typeof e.detail === "string"
         && e.detail.includes('"token":"' + previousOwner.token + '"'));
-    const auditLog = alreadyRecorded ? existingAudit : appendAuditEntry(existingAudit, {
-      recorded_at: nowIso(opts), actor, action: "lock_recovered", target_id: ".ops.lock",
-      detail: "reason=" + opts.reason
-        + " confirm_process_stopped=self-declared"
-        + " pid_alive_check=" + pidCheck
-        + (opts.forcePidAlive ? " force_pid_alive=yes" : "")
-        + (resumed ? " resumed_interrupted_recovery=yes previous_gate_owner=" + JSON.stringify(previousGateOwner) : "")
-        + (gateOwnerUnreadable ? " gate_owner_unreadable=yes" : "")
-        + (!previousOwner ? " previous_owner_unknown=yes" : "")
-        + " previous_owner=" + JSON.stringify(previousOwner)
-    });
+    let auditLog = existingAudit;
+    if (journalQuarantine) {
+      auditLog = appendAuditEntry(auditLog, {
+        recorded_at: nowIso(opts), actor, action: "journal_quarantined", target_id: ".ops-journal",
+        detail: "reason=" + opts.reason
+          + " confirm_process_stopped=self-declared"
+          + (opts.forcePidAlive ? " force_pid_alive=yes" : "")
+          + " quarantine_dir=.ops-quarantine"
+          + " quarantined_files=" + journalQuarantine.files.join(",")
+          + " error=" + JSON.stringify(journalQuarantine.error)
+      });
+    }
+    // A journal-only quarantine (no lock/gate/claim context) is fully
+    // recorded by the journal_quarantined entry; lock_recovered is
+    // appended only when a lock recovery actually took place.
+    const lockRecoveryContext = resumed || gateExistedBefore || !!previousOwner
+      || !!(opts._recoveryClaim && opts._recoveryClaim.resumedClaim);
+    if (!alreadyRecorded && (lockRecoveryContext || !journalQuarantine)) {
+      auditLog = appendAuditEntry(auditLog, {
+        recorded_at: nowIso(opts), actor, action: "lock_recovered", target_id: ".ops.lock",
+        detail: "reason=" + opts.reason
+          + " confirm_process_stopped=self-declared"
+          + " pid_alive_check=" + pidCheck
+          + (opts.forcePidAlive ? " force_pid_alive=yes" : "")
+          + (resumed ? " resumed_interrupted_recovery=yes previous_gate_owner=" + JSON.stringify(previousGateOwner) : "")
+          + (gateOwnerUnreadable ? " gate_owner_unreadable=yes" : "")
+          + (journalQuarantine ? " journal_quarantined=yes" : "")
+          + (!previousOwner ? " previous_owner_unknown=yes" : "")
+          + " previous_owner=" + JSON.stringify(previousOwner)
+      });
+    }
     atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
     phase = "completed";
     completed = true;
-    return { recovered: true, previous_owner: previousOwner, pid_alive_check: pidCheck, resumed_interrupted_recovery: resumed };
+    return { recovered: true, previous_owner: previousOwner, pid_alive_check: pidCheck, resumed_interrupted_recovery: resumed, journal_quarantined: journalQuarantine };
   } catch (e) {
     // Gate release on failure is allowed only before the quarantine. After
     // it, any failure (crash or ordinary I/O error alike) keeps the gate so
@@ -898,6 +936,14 @@ function writeJournalAtomic(journalFile, journal) {
   fs.renameSync(tmp, journalFile);
   fsyncDir(path.dirname(journalFile));
 }
+// Errors that mean "this journal can never be recovered as-is" (as
+// opposed to a transient I/O failure mid-rollback). Only these are
+// eligible for the explicit quarantine path in recover-lock.
+function brokenJournalError(message) {
+  const e = new Error(message);
+  e.brokenJournal = true;
+  return e;
+}
 function recoverJournal(journalFile, opts = {}) {
   // The journal files themselves must be plain single-link regular
   // files: following a symlink (including a dangling one, which
@@ -909,7 +955,7 @@ function recoverJournal(journalFile, opts = {}) {
   // out, with reason + audit record.
   for (const f of [journalFile, journalFile + ".prev"]) {
     const err = regularFileError(f);
-    if (err) throw new Error("トランザクションjournalが不正です（fail-closed、手動確認またはrecover-broken-journalが必要）: " + err);
+    if (err) throw brokenJournalError("トランザクションjournalが不正です（fail-closed、手動確認またはrecover-broken-journalが必要）: " + err);
   }
   const candidates = [journalFile, journalFile + ".prev"];
   if (!candidates.some((f) => lstatOrNull(f))) {
@@ -927,7 +973,7 @@ function recoverJournal(journalFile, opts = {}) {
     journal = parsed; usedPrev = f.endsWith(".prev"); break;
   }
   if (!journal) {
-    throw new Error("トランザクションjournalが破損/不正であり復旧できません（fail-closed、手動確認が必要）"
+    throw brokenJournalError("トランザクションjournalが破損/不正であり復旧できません（fail-closed、手動確認またはrecover-broken-journalが必要）"
       + (shapeError ? ": " + shapeError : "") + ": " + journalFile);
   }
   const entries = journal.entries;
@@ -950,14 +996,14 @@ function recoverJournal(journalFile, opts = {}) {
     // external file, ...) is refused before anything is restored.
     for (const e of entries) {
       if (!e.existed) continue;
-      if (!lstatOrNull(e.backup)) throw new Error("復旧用バックアップがありません: " + e.backup);
+      if (!lstatOrNull(e.backup)) throw brokenJournalError("復旧用バックアップがありません: " + e.backup);
       if (sha256File(e.backup) !== e.backup_sha256) {
-        throw new Error("復旧用バックアップの内容がjournalのbackup_sha256と一致しません（差し替え検出、fail-closed）: " + e.backup);
+        throw brokenJournalError("復旧用バックアップの内容がjournalのbackup_sha256と一致しません（差し替え検出、fail-closed）: " + e.backup);
       }
       if (e.backup_ino !== undefined && e.backup_ino !== null) {
         const now = devIno(e.backup);
         if (now.dev !== String(e.backup_dev) || now.ino !== String(e.backup_ino)) {
-          throw new Error("復旧用バックアップのinodeがjournal記録と一致しません（差し替え検出、fail-closed）: " + e.backup);
+          throw brokenJournalError("復旧用バックアップのinodeがjournal記録と一致しません（差し替え検出、fail-closed）: " + e.backup);
         }
       }
     }
@@ -1008,6 +1054,76 @@ function recoverJournal(journalFile, opts = {}) {
     }
   }
   return { recovered: true, phase: journal.phase };
+}
+// Explicit escape hatch for a journal that can never recover (dangling
+// symlink, FIFO, corrupt shape, missing/substituted backup). Called
+// only from recover-lock with quarantineBrokenJournal, i.e. under
+// claim+gate, with reason + stopped-confirmation, after the lock owner
+// was confirmed not alive. The journal and its tmp/backup artifacts
+// are renamed (never followed, never deleted) into .ops-quarantine/
+// for manual inspection; the caller records the decision in the audit
+// log before releasing the gate. Entry artifacts are moved first and
+// the journal last, so a crash mid-quarantine leaves the journal in
+// place (still fail-closed) and re-running completes the quarantine.
+function quarantineBrokenJournal(root, cause) {
+  const base = baseDir(root);
+  const journalFile = journalFileFor(root);
+  const qdir = path.join(base, ".ops-quarantine");
+  const qstat = lstatOrNull(qdir);
+  if (qstat && (qstat.isSymbolicLink() || !qstat.isDirectory())) {
+    throw new Error("隔離先 .ops-quarantine が通常ディレクトリではありません（fail-closed）: " + qdir);
+  }
+  fs.mkdirSync(qdir, { recursive: true });
+  const stamp = process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  const moved = [];
+  const move = (file) => {
+    if (!lstatOrNull(file)) return;
+    const rel = path.relative(base, path.resolve(file));
+    const name = rel.split(path.sep).join("__") + ".quarantined-" + stamp;
+    fs.renameSync(file, path.join(qdir, name));
+    moved.push(name);
+  };
+  // Referenced tmp/backup artifacts, but only ones that pass the same
+  // allowlist/normalization checks recovery would apply — a crafted
+  // journal must not turn quarantine into an arbitrary-file mover.
+  const treeRoot = path.resolve(base, "..");
+  for (const f of [journalFile, journalFile + ".prev"]) {
+    if (regularFileError(f)) continue;
+    let parsed = null;
+    try { parsed = JSON.parse(fs.readFileSync(f, "utf8")); } catch (_) { continue; }
+    for (const e of (parsed && Array.isArray(parsed.entries)) ? parsed.entries : []) {
+      if (!e || typeof e.file !== "string" || journalEntryFileError(journalFile, e.file)) continue;
+      for (const [kind, p] of [["tmp", e.tmp], ["backup", e.backup]]) {
+        if (typeof p !== "string") continue;
+        const marker = kind === "tmp" ? ".tmp-" : ".bak-";
+        const resolvedFile = path.resolve(e.file);
+        const resolved = path.resolve(p);
+        const rest = resolved.startsWith(resolvedFile + marker)
+          ? resolved.slice(resolvedFile.length + marker.length) : null;
+        if (!rest || !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(rest)
+            || path.dirname(resolved) !== path.dirname(resolvedFile)) continue;
+        if (symlinkEscapeError(treeRoot, resolved)) continue;
+        move(resolved);
+      }
+    }
+  }
+  // Orphaned ops artifacts whose journal is unreadable (e.g. dangling
+  // symlink): sweep the naming-convention leftovers so loadAll does
+  // not brick on unknown files after quarantine.
+  for (const d of [base, path.join(base, "cards"), path.join(base, "episodes"), path.join(base, "ledger")]) {
+    let names = [];
+    try { names = fs.readdirSync(d); } catch (_) { continue; }
+    for (const f of names) {
+      if (/\.json\.(tmp|bak)-[A-Za-z0-9][A-Za-z0-9-]*$/.test(f) || f.startsWith(".ops-journal.tmp-")) {
+        move(path.join(d, f));
+      }
+    }
+  }
+  move(journalFile + ".prev");
+  move(journalFile);
+  fsyncDir(qdir);
+  fsyncDir(base);
+  return { files: moved, error: cause && cause.message ? cause.message : String(cause) };
 }
 function recoverWorkspace(root) { return recoverJournal(journalFileFor(root)); }
 function validateOrThrow(root, ws) {
@@ -1304,11 +1420,15 @@ if (require.main === module) {
   const opt = {};
   for (let i = 0; i < rest.length; i++) if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[++i];
   const root = path.resolve(opt.root || path.join(__dirname, ".."));
-  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target, reason: opt.reason, confirmProcessStopped: opt["confirm-process-stopped"] === "yes", forcePidAlive: opt["force-pid-alive"] === "yes" };
+  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target, reason: opt.reason, confirmProcessStopped: opt["confirm-process-stopped"] === "yes", forcePidAlive: opt["force-pid-alive"] === "yes", quarantineBrokenJournal: opt["quarantine-broken-journal"] === "yes" };
   const input = opt.input ? readJson(path.resolve(opt.input)) : null;
   let releaseLock = null;
   try {
-    if (command === "recover-lock") {
+    if (command === "recover-lock" || command === "recover-broken-journal") {
+      // recover-broken-journal: recover-lock plus explicit quarantine
+      // of a journal that can never recover (reason + stopped
+      // confirmation required, decision recorded in the audit log).
+      if (command === "recover-broken-journal") opts.quarantineBrokenJournal = true;
       process.stdout.write(JSON.stringify(recoverLock(root, opts), null, 2) + "\n");
     } else {
     releaseLock = acquireLock(root, opts);
@@ -1326,7 +1446,7 @@ if (require.main === module) {
       case "approve-ledger": result = approveLedger(root, opt.episode, input, opts); break;
       case "recover": result = recoverWorkspace(root); break;
       default:
-        process.stderr.write("使い方: node scripts/ss-first-ops.js <reserve|issue-card|assign|register-episode|submit-review|record-review|revise-episode|ledger-candidate|approve-ledger|recover|recover-lock> --actor <actor> [--root dir] [--input file.json] [--card id] [--episode id] [--author ai] [--key k] [--action a]\n");
+        process.stderr.write("使い方: node scripts/ss-first-ops.js <reserve|issue-card|assign|register-episode|submit-review|record-review|revise-episode|ledger-candidate|approve-ledger|recover|recover-lock|recover-broken-journal> --actor <actor> [--root dir] [--input file.json] [--card id] [--episode id] [--author ai] [--key k] [--action a]\n");
         process.exitCode = 2;
     }
     if (result) process.stdout.write(JSON.stringify(result, null, 2) + "\n");
@@ -1355,5 +1475,6 @@ module.exports = {
   recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
   setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
   atomicWriteFiles, recoverWorkspace, recoverJournal, validateJournalShape, acquireLock, recoverLock, loadAll,
+  recoverBrokenJournal: (root, opts = {}) => recoverLock(root, { ...opts, quarantineBrokenJournal: true }),
   lockFileFor, recoveryLockFileFor, recoveryLockFilesFor, recoveryClaimFileFor, pidAlive
 };
