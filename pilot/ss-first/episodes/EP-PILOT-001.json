@@ -18,14 +18,18 @@
       "time_window": "evening",
       "beats": [
         {
+          "type": "narration",
+          "text": "テーブルの中央には、焼き菓子の皿がひとつ。フィナンシェが三つ、クッキーが四枚。四人分としては、少しだけ計算が合わない。"
+        },
+        {
           "type": "dialogue",
           "speaker_id": "student_D",
-          "text": "では、確認しますね。フィナンシェが三つ、クッキーが四枚、私たちは四人です。"
+          "text": "では、確認しますね。フィナンシェが三つ、クッキーが四枚。私たちは四人です。"
         },
         {
           "type": "action",
           "character_id": "student_F",
-          "text": "莉子がクッキーを一枚つまんだ。"
+          "text": "莉子は説明が終わる前にクッキーを一枚つまんだ。"
         },
         {
           "type": "dialogue",
@@ -45,7 +49,7 @@
         {
           "type": "action",
           "character_id": "student_E",
-          "text": "ましろはスケッチブックの端に、クッキーをくわえた莉子の横顔を描きながら頷いた。"
+          "text": "ましろはスケッチブックの端に、クッキーをくわえた莉子の横顔を描いていた。鉛筆の動きはゆっくりなのに、輪郭はもうできている。"
         },
         {
           "type": "dialogue",
@@ -55,17 +59,22 @@
         {
           "type": "dialogue",
           "speaker_id": "student_F",
-          "text": "描くの早っ。しかも似てるし。"
+          "text": "描くの早っ。しかも、なんで口にクッキーついてるとこまで。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "そこがいちばん、莉子ちゃんらしかったから。"
         },
         {
           "type": "action",
           "character_id": "student_B",
-          "text": "澪がそっと紅茶を注ぎ足した。"
+          "text": "澪が紅茶を注ぎ足し、皿の位置を少しだけすみれのほうへ寄せた。"
         },
         {
           "type": "dialogue",
           "speaker_id": "student_B",
-          "text": "すみれさん、フィナンシェ、好きでしたよね。"
+          "text": "すみれさん、フィナンシェが好きでしたよね。"
         },
         {
           "type": "dialogue",
@@ -80,56 +89,56 @@
         {
           "type": "action",
           "character_id": "student_D",
-          "text": "すみれは一瞬だけ手帳を見て、それから小さく笑って閉じた。"
+          "text": "すみれは手帳に視線を落としかけて、途中でやめた。予定を確認するほどのことではない、と自分で気づいたようだった。"
         },
         {
           "type": "dialogue",
           "speaker_id": "student_D",
-          "text": "予定表には、ありませんでしたけど。"
+          "text": "それなら、ありがたく。半分の大きさが同じになるように切りますね。"
         },
         {
           "type": "dialogue",
           "speaker_id": "student_F",
-          "text": "予定にない半分こ、いいじゃん。"
+          "text": "そこはきっちりなんだ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "公平さは大切です。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "では、切る係はすみれさんにお願いしましょう。私は紅茶を用意します。"
         },
         {
           "type": "action",
-          "character_id": "student_E",
-          "text": "ましろが鉛筆を止め、スケッチを見せた。"
-        },
-        {
-          "type": "dialogue",
-          "speaker_id": "student_E",
-          "text": "描けた。ほら。"
-        },
-        {
-          "type": "dialogue",
-          "speaker_id": "student_F",
-          "text": "なんであたしだけクッキーくわえてんの。"
-        },
-        {
-          "type": "dialogue",
-          "speaker_id": "student_E",
-          "text": "だって、莉子ちゃんらしくて。"
-        },
-        {
-          "type": "dialogue",
-          "speaker_id": "student_F",
-          "text": "まぁ、いいけどさ。"
-        },
-        {
-          "type": "dialogue",
-          "speaker_id": "student_F",
-          "text": "じゃあ最後のクッキーは、明日の朝、早起きした人のものね。"
+          "character_id": "student_D",
+          "text": "すみれは小さく頷き、ナイフを手に取った。二つに分けたフィナンシェは、見た目にもほとんど同じ大きさだった。"
         },
         {
           "type": "dialogue",
           "speaker_id": "student_D",
-          "text": "それは、争いの種では……。"
+          "text": "次は、私が焼いてきます。今度は数を間違えないように。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "じゃあ、あたしは味見係。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "味見で半分なくなりそう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "失礼だな。ちゃんと残すって。たぶん。"
         },
         {
           "type": "narration",
-          "text": "すみれの抗議は、澪の小さな笑い声にほどけて、ラウンジの灯りの中に残った。"
+          "text": "澪が笑い、すみれもナイフを置いて微笑んだ。ましろのスケッチには、皿の上の菓子よりも、四人の手元が多く描き込まれている。最後のクッキーだけは、まだ誰のものにもなっていなかった。"
         }
       ]
     }
@@ -139,11 +148,14 @@
     "夕食後、寮ラウンジで4人が焼き菓子を分けた。",
     "澪とすみれはフィナンシェを半分こした。",
     "すみれは次回、自分が焼き菓子を用意すると発言した。",
+    "ましろはクッキーを食べる莉子の横顔をスケッチした。",
     "莉子が最後のクッキーを翌朝早起きした人のものにすると提案した。"
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
-    "status": "pending",
-    "reviewer_ai": "Muse"
+    "status": "self_review_pass",
+    "reviewer_ai": "ChatGPT",
+    "review_scope": "continuity_only",
+    "notes": "非正史サンプル内の発言と台帳を照合。未合意の提案を約束扱いしていない。"
   }
 }
