@@ -896,7 +896,7 @@ function setLedgerCandidate(root, episodeId, opts = {}) {
   // Only experimental_noncanonical -> candidate. A human-approved/rejected
   // ledger must never be silently re-candidated by an AI operation;
   // re-examination requires an explicit human re-review procedure
-  // (not implemented; see design doc section 17).
+  // (not implemented; see design doc section 21).
   if (led.data.canonical_status !== "experimental_noncanonical") {
     throw new Error("candidate化はexperimental_noncanonical状態の台帳に対してのみ可能です（現在: " + led.data.canonical_status + "）。approved/rejectedからの再候補化は人間の明示的な再審査手順が必要です。");
   }

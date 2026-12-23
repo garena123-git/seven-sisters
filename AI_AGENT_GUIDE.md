@@ -1,5 +1,8 @@
 # AI AGENT GUIDE
 
+> **⚠ 旧slot運用は停止中（2026-12-23〜）**
+> 既存slot（slot-01〜08）の日記更新はがれなの指示で一時停止している。再開はがれなの明示的な承認があるまで禁止であり、本ガイドの固定スケジュール等の記述は停止前の仕様記録である。SS-first（`ss-first/`、PR #8）はDraft・未切替であり、正史切替・canon writes有効化もがれなの別途承認が必要。本ガイドだけを読んでslotを再開したりSS-firstを正史運用したりしないこと。現在の安全状態は `ss-first/state.json`（`legacy_slot_status: paused_do_not_resume_without_user_approval`、`canon_writes_enabled: false`、`cutover_approval: null`）が正である。
+
 ## 作業開始時
 1. 最新mainを取得する。
 2. specs（人格状態スナップショット仕様を含む）、担当キャラクターJSON、直近記録、関係性、GM状態、学校設定を読む。

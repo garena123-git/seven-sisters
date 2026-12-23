@@ -151,7 +151,7 @@ Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実
 
 ## 15. 独立監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第19節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
+> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第21節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
 
 ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定した。対応の再現テストは `test/ss-first-audit.test.js`。
 
@@ -194,7 +194,7 @@ ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定し�
 
 ## 16. 再監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-> 監査履歴。現行仕様は第19節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
+> 監査履歴。現行仕様は第21節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
 
 ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テストは `test/ss-first-reaudit.test.js`。
 
@@ -257,7 +257,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - `--confirm-process-stopped yes` は運用者の自己申告であり、コードが所有プロセスの停止を認証するものではない。補助として同一マシン上でowner pidの生存確認を行い、生存しているように見える場合は復旧を拒否する（pid再利用等で誤判定の場合は `--force-pid-alive yes` の明示が必要）。共有作業ツリーや複数端末ではpidだけで停止を判断できないため、生存確認は認証として扱わない。監査ログには旧ownerの識別情報（pid・actor・token・取得時刻）、確認が自己申告である旨、pid生存確認の結果、force使用の有無を記録する。
 
 ## 19. 復旧ゲート引き継ぎの競合窓解消と現行仕様（2026-12-23）
-現行仕様は第1〜14節と第20節（第15〜19節は監査履歴）。
+現行仕様は第1〜14節と第21節（第15〜20節は監査履歴）。
 - 復旧ゲートは2枚の交互ファイル `.ops-recovery.lock` / `.ops-recovery-2.lock` で、通常opsは両方を確認する（lock取得前と取得直後の二重確認）。
 - 中断した復旧のゲート引き継ぎは、まずもう一方のゲートをO_EXCLで作成（引き継ぎ同士の直列化点）してから旧ゲートをquarantine名へrenameする。したがって引き継ぎのどの瞬間にも少なくとも1枚のゲートが存在し、通常opsが「復旧なし」を観測する競合窓はない。旧ゲート所有者が確認時から変化していた場合は復元して中止する。
 - 新ゲート作成後・旧ゲートquarantine前にクラッシュすると両ゲートが残る（fail-closed）。再実行時は一方をquarantineし、残るゲートを引き継ぐ（直列化と所有者置換の現行方式は第20節）。
@@ -265,7 +265,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - 回帰テスト `test/ss-first-gate-takeover.test.js` が、引き継ぎ競合窓への通常ops注入、引き継ぎ途中クラッシュと再実行、両ゲート残留からの再開、複数recover-lockと通常opsの子プロセス競合、各phase失敗時のゲート扱いを決定的に検証する。
 
 ## 20. 両ゲート残留からの復旧直列化と現行仕様（2026-12-23）
-現行仕様は第1〜14節と本節（第15〜19節は監査履歴）。
+現行仕様は第1〜14節と第21節（第15〜20節は監査履歴）。
 - 復旧同士の直列化は復旧claim `.ops-recovery-claim.lock`（O_EXCL）が担う。`recover-lock` はゲートに触れる前にclaimを取得し、監査ログ更新完了まで保持する。通常opsは両ゲートに加えてclaimも確認する（lock取得前と取得直後の二重確認）。
 - 中断した復旧のclaim引き継ぎは、所有pidが生存していないことを確認できた場合（またはforce明示時）のみ行う。旧claimをquarantine名へrename（直列化点は1つだけが勝つ）し、quarantineした所有者tokenが確認時の所有者と一致することを検証する。新しいclaimを誤って隔離していた場合は復元して中止する。その後、新claimをO_EXCLで作成する。途中で別復旧が新claimを取得した場合は、その復旧が正当な保持者であり、こちらは退く。
 - 両ゲート残留からの再開はclaimの内側でのみ行う。片方のゲートをquarantineした後、残るゲートの所有者が確認時から変化していないことを検証してから、所有者記録をtemp file+fsync+renameで原子的に置換する（無条件上書き・部分書き込みの観測はしない）。lock/gate/claimファイルの作成も、完成した所有者記録をtemp fileに書いてからhard linkで配置するため、部分書き込みは観測されない。
@@ -274,3 +274,16 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - 保証範囲：同一ファイルシステム上の単一作業ツリー内。rename/linkの原子性とpid生存確認（同一マシン内のみ有効、認証ではない）に依存する。共有作業ツリー・複数端末・マシン跨ぎの最終的な排他・原子性境界は従来どおりGitコミット（1操作1コミット、force禁止）。
 - `previous_owner` をゲートへ控える保存は原子的に行い、保存後に読み戻して検証する。保存・検証に失敗した場合は古い `.ops.lock` をquarantineせず、ゲートを保持して通常opsを拒否し続け、監査記録も完了扱いにしない。再実行時は手つかずのlockから元のowner情報を読み直して正常に復旧できる。
 - 回帰テスト `test/ss-first-recovery-claim.test.js` が、両ゲート残留から片方quarantine直後への2つ目の復旧・通常ops注入、子プロセス同時起動で成功が1つだけであること、引き継ぎ途中クラッシュと再実行、claim引き継ぎ窓への別復旧注入を決定的に検証する。
+
+## 21. 自己監査（PR #8）への対応と現行仕様（2026-12-23）
+現行仕様は第1〜14節と本節（第15〜20節は監査履歴）。再現テストは `test/ss-first-self-audit.test.js`。
+- **journalとrecover-lockの組み合わせ（B1）**: `recover-lock` はclaim＋ゲート取得後、残留lockのquarantine前に未解決トランザクションjournalを復旧する（committingは全戻し、committedは掃除のみ）。通常操作のcommit途中クラッシュ（journal=committing＋一部新版＋lock残留）でも、混合状態を確定させずに復旧できる。`atomicWriteFiles` 自体も既存journal（`.prev` 含む）があれば上書きせずfail-closedで拒否する。
+- **cleanup削除順序**: journal掃除は `.prev` → backup/tmp → journal の順。成功commit直後クラッシュで「journalなし・`.prev` あり・backupなし」となり復旧がthrowし続ける状態を作らない。旧順序で残ったその形状も、確定済みとして掃除できる。
+- **pid生存確認**: `EPERM`（別uidの生存プロセス）はaliveとして扱う。生存中lockをforceなしで奪えない。
+- **evidenceの束縛（B2）**: 外部証跡は対象リポジトリ `garena123-git/seven-sisters` のPRレビュー（Peer）／PRレビューまたはPR・issueコメント（人間承認）のみ受理する。`chat:`/`record:`、他リポジトリURL、commit URLは不可。同一evidence referenceの複数ゲート使い回しはworkspace検証エラー。ただしvalidatorは参照先の実在・作者・内容までは確認しない。真正性は、参照先レビュー/コメントが認証済みアカウントによるものかをCI等の信頼境界で外部検証する前提であり、文字列形式の一致を認証とみなさない。
+- **canonical_status束縛**: Episodeと台帳の `canonical_status` は完全一致必須。candidate/approved/rejectedはPeer承認済みEpisodeでのみ到達でき、approved/rejectedには人間判断記録（decision一致＋evidence）が必須。記録なしrejectedはエラー。
+- **state schema**: `schemas/ss_first_state.schema.json` を実検証に統合。未知フィールド、型違反（`canon_writes_enabled:"true"` 等）、`legacy_slot_status` のenum外（接頭辞判定廃止）はエラー。承認者名は空白trim・大小文字正規化してAI名チェックを行う。
+- **作者交代のworkspace検証**: 承認済みEpisodeの作者は交代必須（監査ログの `rotation_exception` 記録がある場合を除く）。1カード1Episode、承認済みカード単独はエラー。直近承認Episodeの作者と `next_author_ai` が同じ状態もエラー。
+- **参照の状態条件**: continuity_refsは自己参照・自Episode fact参照不可。Episode参照はapproved、fact参照はcandidate/approved台帳のもののみ解決扱い。knowledge_factのsource_refは自己引用・循環・非参加者character不可で、Episode/fact参照はcanonical approvedのもののみ。
+- **fact判定の細工防止**: narration beatへのspeaker_id/character_id付与はエラーで、relationship_eventのactorはbeat種別に応じたフィールドのみ数える。合意マーカーは「うんざり」「しようか」「約束できない」等の部分一致で成立しない。fact_idのEpisode番号一致、source/agreement beat IDの重複禁止。
+- **読み込みfail-closed**: `ss-first/cards|episodes|ledger` ディレクトリ欠落、`.JSON` 等の未知ファイル、JSON破損は検証エラーとして表面化し、黙って読み飛ばさない（ops経路も同様に拒否）。
