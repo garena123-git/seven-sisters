@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-001",
+  "title": "最後のひとつは、半分こ",
+  "game_date_label": "PILOT-DAY-1",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-001",
+  "participants": [
+    "student_D",
+    "student_B",
+    "student_F",
+    "student_E"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "夕食後の寮ラウンジ",
+      "time_window": "evening",
+      "beats": [
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "では、確認しますね。フィナンシェが三つ、クッキーが四枚、私たちは四人です。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子がクッキーを一枚つまんだ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "はい、解決。あたしクッキー派。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "莉子さん、それは解決ではなく先取りです。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "先取りも立派な決断だって。ね、ましろ？"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろはスケッチブックの端に、クッキーをくわえた莉子の横顔を描きながら頷いた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "うん。莉子ちゃん、もう食べてるし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "描くの早っ。しかも似てるし。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_B",
+          "text": "澪がそっと紅茶を注ぎ足した。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "すみれさん、フィナンシェ、好きでしたよね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "……はい。でも、三つしかありませんから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "じゃあ、半分こしませんか。私と。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_D",
+          "text": "すみれは一瞬だけ手帳を見て、それから小さく笑って閉じた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "予定表には、ありませんでしたけど。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "予定にない半分こ、いいじゃん。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろが鉛筆を止め、スケッチを見せた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "描けた。ほら。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "なんであたしだけクッキーくわえてんの。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "だって、莉子ちゃんらしくて。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "まぁ、いいけどさ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "じゃあ最後のクッキーは、明日の朝、早起きした人のものね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "それは、争いの種では……。"
+        },
+        {
+          "type": "narration",
+          "text": "すみれの抗議は、澪の小さな笑い声にほどけて、ラウンジの灯りの中に残った。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "夕食後、寮ラウンジで4人が焼き菓子を分けた。",
+    "澪とすみれはフィナンシェを半分こした。",
+    "すみれは次回、自分が焼き菓子を用意すると発言した。",
+    "莉子が最後のクッキーを翌朝早起きした人のものにすると提案した。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pending",
+    "reviewer_ai": "Muse"
+  }
+}
