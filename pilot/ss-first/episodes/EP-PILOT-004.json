@@ -187,9 +187,9 @@
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
-    "status": "pending_peer_review",
-    "reviewer_ai": null,
-    "review_scope": "continuity_only",
-    "notes": "ChatGPT authored. Awaiting actual Muse peer review; no self-review is represented as cross-AI review."
+    "status": "pass",
+    "reviewer_ai": "Muse",
+    "review_scope": "continuity_and_quality",
+    "notes": "Muse peer review reported by the user in conversation: PASS with non-blocking ADVISORY items. Muse checked continuity, character voice, all five Fact Ledger entries against the text, and overall quality. No mandatory correction was requested. This metadata records the reported review result; it is not a GitHub-native review event."
   }
 }
