@@ -232,8 +232,9 @@ test("再監査P1-2: lockfile保持中は並列操作が拒否される（stale�
 
 // P1-3
 test("再監査P1-3: rename途中のI/Oエラーで全ファイルがロールバックされる", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ss-first-atomic-"));
-  const a = path.join(dir, "a.json"), b = path.join(dir, "b.json");
+  const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "ss-first-atomic-")), "ss-first");
+  fs.mkdirSync(path.join(dir, "cards"), { recursive: true });
+  const a = path.join(dir, "cards", "a.json"), b = path.join(dir, "cards", "b.json");
   fs.writeFileSync(a, JSON.stringify({ v: 1 })); fs.writeFileSync(b, JSON.stringify({ v: 1 }));
   assert.throws(() => ops.atomicWriteFiles(
     [{ file: a, data: { v: 2 } }, { file: b, data: { v: 2 } }],
@@ -391,7 +392,7 @@ test("再々監査P2: 人間却下/承認済みLedgerは通常操作で再候補
 test("再々監査P2: journal更新途中停止でも原本が保たれjournal残骸が残らない", () => {
   const root = makeWorkspace();
   const dir = path.join(root, "ss-first");
-  const a = path.join(dir, "a.json"), b = path.join(dir, "b.json");
+  const a = path.join(dir, "cards", "a.json"), b = path.join(dir, "cards", "b.json");
   const journalFile = path.join(dir, ".ops-journal");
   fs.writeFileSync(a, JSON.stringify({ v: 1 })); fs.writeFileSync(b, JSON.stringify({ v: 1 }));
   // Crash while writing the "committing" journal (temp written, rename not

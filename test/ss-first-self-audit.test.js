@@ -158,7 +158,7 @@ test("自己監査B1: journal=committing+lock残留からrecover-lockで全戻�
 test("自己監査B1: atomicWriteFilesは既存journalを上書きせずfail-closed", () => {
   const root = makeWorkspace();
   const base = path.join(root, "ss-first");
-  const a = path.join(base, "a.json");
+  const a = path.join(base, "cards", "a.json");
   fs.writeFileSync(a, JSON.stringify({ v: 1 }));
   const journalFile = path.join(base, ".ops-journal");
   fs.writeFileSync(journalFile, JSON.stringify({ phase: "committing", entries: [] }));
@@ -172,7 +172,7 @@ test("自己監査B1: atomicWriteFilesは既存journalを上書きせずfail-clo
 test("自己監査P1-1: cleanup途中クラッシュ（.prev削除後）でも復旧がthrowし続けない", () => {
   const root = makeWorkspace();
   const base = path.join(root, "ss-first");
-  const a = path.join(base, "a.json"), b = path.join(base, "b.json");
+  const a = path.join(base, "cards", "a.json"), b = path.join(base, "cards", "b.json");
   fs.writeFileSync(a, JSON.stringify({ v: 1 })); fs.writeFileSync(b, JSON.stringify({ v: 1 }));
   const journalFile = path.join(base, ".ops-journal");
   assert.throws(() => ops.atomicWriteFiles(
@@ -190,7 +190,7 @@ test("自己監査P1-1: cleanup途中クラッシュ（.prev削除後）でも�
 test("自己監査P1-1: journal削除済み・.prevのみ・backupなしの残留でも復旧できる", () => {
   const root = makeWorkspace();
   const base = path.join(root, "ss-first");
-  const a = path.join(base, "a.json");
+  const a = path.join(base, "cards", "a.json");
   fs.writeFileSync(a, JSON.stringify({ v: 2 }));
   const journalFile = path.join(base, ".ops-journal");
   // Shape left by the old cleanup order crashing after journal+backup

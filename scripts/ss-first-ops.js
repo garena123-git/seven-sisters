@@ -374,6 +374,7 @@ function recoverLockUnderClaim(root, opts = {}) {
     try { fs.unlinkSync(q); } catch (_) {}
   };
   const existingGates = gateFiles.filter((f) => fs.existsSync(f));
+  let gateOwnerUnreadable = false;
   if (existingGates.length === 0) {
     try {
       createLockFile(gateFiles[0], gateOwner);
@@ -384,6 +385,7 @@ function recoverLockUnderClaim(root, opts = {}) {
     }
   } else {
     const owners = existingGates.map((f) => readLockOwner(f));
+    gateOwnerUnreadable = owners.some((o) => !isValidOwnerRecord(o));
     for (let i = 0; i < owners.length; i++) {
       if (!isValidOwnerRecord(owners[i]) && !opts.forcePidAlive) {
         throw new Error("復旧ゲートの所有者記録が読み取れません（fail-closed、ゲート・journal・lockには触れていません）。所有プロセスの停止を確認できた場合のみ --force-pid-alive yes で再実行してください: " + existingGates[i]);
@@ -443,6 +445,7 @@ function recoverLockUnderClaim(root, opts = {}) {
     }
   }
   const resumed = previousGateOwner !== null;
+  const gateExistedBefore = existingGates.length > 0;
   let completed = false;
   // Explicit recovery phase, governing whether the gate may be released on
   // failure:
@@ -496,7 +499,19 @@ function recoverLockUnderClaim(root, opts = {}) {
     let previousOwner = readLockOwner(lockFile);
     let pidCheck = pidAlive(previousOwner && previousOwner.pid);
     if (previousOwner === null && !fs.existsSync(lockFile)) {
-      if (!resumed) throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+      const claimResumed = !!(opts._recoveryClaim && opts._recoveryClaim.resumedClaim);
+      if (!resumed && !gateExistedBefore && !claimResumed) throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+      if (!resumed && !gateExistedBefore && claimResumed) {
+        // Claim-only resume with no lock and no gate: complete with an
+        // audit record only if no recovery has been recorded yet. If a
+        // concurrent recovery already completed inside our claim
+        // takeover window, its lock_recovered entry exists and this run
+        // must not append a second, owner-unknown record.
+        const prior = readJson(auditFile);
+        if ((prior.entries || []).some((e) => e.action === "lock_recovered")) {
+          throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+        }
+      }
       // Interrupted recovery crashed after quarantining the stale lock but
       // before the audit update. Complete the record from the gate's note.
       previousOwner = (previousGateOwner && previousGateOwner.previous_owner) || null;
@@ -565,6 +580,8 @@ function recoverLockUnderClaim(root, opts = {}) {
         + " pid_alive_check=" + pidCheck
         + (opts.forcePidAlive ? " force_pid_alive=yes" : "")
         + (resumed ? " resumed_interrupted_recovery=yes previous_gate_owner=" + JSON.stringify(previousGateOwner) : "")
+        + (gateOwnerUnreadable ? " gate_owner_unreadable=yes" : "")
+        + (!previousOwner ? " previous_owner_unknown=yes" : "")
         + " previous_owner=" + JSON.stringify(previousOwner)
     });
     atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
@@ -612,28 +629,42 @@ function atomicWriteFiles(writes, opts = {}) {
     const err = symlinkEscapeError(treeRoot, f);
     if (err) throw new Error("原子的書き込みを拒否します（fail-closed）: " + err);
   }
+  // Write targets are allowlisted to the SS-first workspace data files
+  // ops actually writes. A crafted journal (or a direct atomicWriteFiles
+  // call) must not overwrite arbitrary tree files (scripts, guides) or
+  // delete the lock/gate/claim/journal/audit machinery itself.
+  const seenFiles = new Set();
   for (const { file } of writes) {
-    for (const f of [file + ".tmp-" + process.pid, file + ".bak-" + process.pid]) {
-      try {
-        if (fs.lstatSync(f).isSymbolicLink()) throw new Error("原子的書き込みを拒否します（fail-closed）: tmp/backupがsymlinkです: " + f);
-      } catch (e) { if (e.code !== "ENOENT") throw e; }
-    }
+    const err = journalEntryFileError(journalFile, file);
+    if (err) throw new Error("原子的書き込みを拒否します（fail-closed）: " + err);
+    const resolved = path.resolve(file);
+    if (seenFiles.has(resolved)) throw new Error("原子的書き込みを拒否します（fail-closed）: 対象ファイルが重複しています: " + file);
+    seenFiles.add(resolved);
   }
+  // tmp/backup names carry a random suffix and are created with O_EXCL
+  // below, so a pre-planted symlink at a predictable name cannot redirect
+  // the write outside the tree.
+  const suffix = process.pid + "-" + crypto.randomBytes(8).toString("hex");
   const entries = writes.map(({ file }) => ({
     file,
-    tmp: file + ".tmp-" + process.pid,
-    backup: file + ".bak-" + process.pid,
+    tmp: file + ".tmp-" + suffix,
+    backup: file + ".bak-" + suffix,
     existed: fs.existsSync(file)
   }));
   // Journal updates are atomic (temp + fsync + rename), keeping the
   // previous journal as .prev so a crash mid-journal-update still leaves
   // a parseable journal (current or previous phase) for recovery.
+  let journalTmp = null;
   const writeJournal = (phase) => {
-    const tmp = journalFile + ".tmp-" + process.pid;
-    const fd = fs.openSync(tmp, "w");
-    fs.writeSync(fd, JSON.stringify({ phase, entries }, null, 2) + "\n");
-    fs.fsyncSync(fd);
-    fs.closeSync(fd);
+    // Random suffix + O_EXCL: a pre-planted symlink at a predictable
+    // journal tmp name must not redirect this write outside the tree.
+    const tmp = journalFile + ".tmp-" + process.pid + "-" + crypto.randomBytes(8).toString("hex");
+    journalTmp = tmp;
+    const fd = fs.openSync(tmp, "wx");
+    try {
+      fs.writeSync(fd, JSON.stringify({ phase, entries }, null, 2) + "\n");
+      fs.fsyncSync(fd);
+    } finally { fs.closeSync(fd); }
     if (opts.failDuringJournalWrite === phase) throw new Error("injected I/O error during journal write: " + phase);
     if (fs.existsSync(journalFile)) fs.renameSync(journalFile, journalFile + ".prev");
     fs.renameSync(tmp, journalFile);
@@ -653,14 +684,14 @@ function atomicWriteFiles(writes, opts = {}) {
       throw crash;
     }
     for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
-    for (const f of [journalFile, journalFile + ".tmp-" + process.pid]) { try { fs.unlinkSync(f); } catch (_) {} }
+    for (const f of [journalFile, journalTmp].filter(Boolean)) { try { fs.unlinkSync(f); } catch (_) {} }
   };
   try {
     for (const e of entries) fs.mkdirSync(path.dirname(e.file), { recursive: true });
     writeJournal("prepared");
     writes.forEach(({ data }, i) => {
-      if (entries[i].existed) fs.copyFileSync(entries[i].file, entries[i].backup);
-      fs.writeFileSync(entries[i].tmp, JSON.stringify(data, null, 2) + "\n");
+      if (entries[i].existed) fs.copyFileSync(entries[i].file, entries[i].backup, fs.constants.COPYFILE_EXCL);
+      fs.writeFileSync(entries[i].tmp, JSON.stringify(data, null, 2) + "\n", { flag: "wx" });
     });
     writeJournal("committing");
     let renames = 0;
@@ -724,6 +755,7 @@ function validateJournalShape(journal, journalFile) {
   if (!JOURNAL_PHASES.includes(journal.phase)) return "journal phaseが不正です: " + journal.phase;
   if (!Array.isArray(journal.entries) || journal.entries.length === 0) return "journal entriesが欠落/空です";
   const treeRoot = path.resolve(path.dirname(journalFile), "..");
+  const seen = new Set();
   for (const e of journal.entries) {
     if (!e || typeof e.file !== "string" || typeof e.tmp !== "string" || typeof e.backup !== "string"
         || typeof e.existed !== "boolean") return "journal entryの形式が不正です: " + JSON.stringify(e);
@@ -731,11 +763,50 @@ function validateJournalShape(journal, journalFile) {
       const err = symlinkEscapeError(treeRoot, f);
       if (err) return "journal entryの" + err;
     }
-    if (!e.tmp.startsWith(e.file + ".tmp-") || !e.backup.startsWith(e.file + ".bak-")) {
-      return "journal entryのtmp/backupがfileに対応していません: " + JSON.stringify(e);
+    const fileErr = journalEntryFileError(journalFile, e.file);
+    if (fileErr) return "journal entryの" + fileErr;
+    // state.json / audit_log.json always exist in a workspace (loadAll
+    // refuses without them); an entry claiming they did not exist would
+    // make rollback DELETE them. Refuse that shape.
+    const relFile = path.relative(path.dirname(path.resolve(journalFile)), path.resolve(e.file));
+    if ((relFile === "state.json" || relFile === "audit_log.json") && e.existed !== true) {
+      return "journal entryのstate.json/audit_log.jsonはexisted=trueでなければなりません（削除細工防止）: " + JSON.stringify(e);
+    }
+    // Compare NORMALIZED paths: a raw startsWith check is bypassed by
+    // "state.json.tmp-/../audit_log.json", whose resolved path is a
+    // different file that rollback/cleanup would delete or reuse.
+    for (const [kind, p] of [["tmp", e.tmp], ["backup", e.backup]]) {
+      const marker = kind === "tmp" ? ".tmp-" : ".bak-";
+      const resolvedFile = path.resolve(e.file);
+      const resolved = path.resolve(p);
+      const rest = resolved.startsWith(resolvedFile + marker)
+        ? resolved.slice(resolvedFile.length + marker.length) : null;
+      if (!rest || !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(rest)
+          || path.dirname(resolved) !== path.dirname(resolvedFile)) {
+        return "journal entryのtmp/backupがfileに対応していません（正規化後照合）: " + JSON.stringify(e);
+      }
+    }
+    for (const f of [e.file, e.tmp, e.backup]) {
+      const resolved = path.resolve(f);
+      if (seen.has(resolved)) return "journal entryのパスが重複しています: " + f;
+      seen.add(resolved);
     }
   }
   return null;
+}
+// Allowlist for journal entry / atomic-write target files, relative to
+// the journal's directory (the ss-first workspace): only the data files
+// ops actually writes. Lock/gate/claim/journal files and anything else
+// in the tree (scripts, guides, records) are refused, so a crafted
+// journal cannot overwrite or delete them during rollback/cleanup.
+function journalEntryFileError(journalFile, file) {
+  const base = path.dirname(path.resolve(journalFile));
+  const rel = path.relative(base, path.resolve(file));
+  const segs = rel.split(path.sep);
+  const nameOk = (n) => typeof n === "string" && n.endsWith(".json") && !n.startsWith(".") && n.length > 5;
+  if (segs.length === 1 && (segs[0] === "state.json" || segs[0] === "audit_log.json")) return null;
+  if (segs.length === 2 && ["cards", "episodes", "ledger", "evaluations"].includes(segs[0]) && nameOk(segs[1])) return null;
+  return "対象ファイルがSS-firstワークスペースの許可リスト外です: " + file;
 }
 function writeJournalAtomic(journalFile, journal) {
   const tmp = journalFile + ".tmp-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
@@ -1086,7 +1157,11 @@ function approveLedger(root, episodeId, approval, opts = {}) {
   // still self-declared, not authentication — hence mandatory external
   // evidence (authenticated GitHub review etc.) below.
   const actor = requireActor(opts);
-  if (actor !== "human:" + approval.approver) {
+  // Surrounding whitespace in the approver name / actor is normalized
+  // away (allowlist check already trims); the stored record and audit
+  // detail use the trimmed name so token matching stays exact.
+  approval = { ...approval, approver: String(approval.approver).trim() };
+  if (actor.trim() !== "human:" + approval.approver) {
     throw new Error("人間承認の登録は承認者本人のactor（human:" + approval.approver + "）でのみ可能です。AI actorによる人間承認の偽装登録は拒否されます: actor=" + actor);
   }
   const approvalEvidenceErrors = validateEvidence(approval.evidence, "approval.evidence", "human");
