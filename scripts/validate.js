@@ -289,6 +289,21 @@ for(const entry of episodeRows){
  check(!!record,"episode indexが存在しないrecordを参照しています: "+entry.record_path);
  if(record)check(record.status==="published"&&record.episode_id===entry.episode_id,"episode indexとpublished recordが一致しません: "+entry.episode_id);
 }
+// SS-first workspace is mandatory (fail-closed): deleting ss-first/ must
+// not bypass validation.
+let ssFirstCounts=null;
+if(!fs.existsSync(path.join(ROOT,"ss-first")))errors.push("ss-first/ワークスペースが欠落しています（fail-closed、検証迂回防止）。");
+else{
+ const {loadWorkspace,validateWorkspace}=require("./ss-first");
+ const characterNames={};
+ for(const p of profiles){const parts=String(p.name_ja||"").split(/\s+/).filter(Boolean);characterNames[p.character_id]=[parts.join(""),...parts].filter(Boolean);}
+ const interactionIds=new Set([...((interactionLog&&interactionLog.entries)||[]),...((interactionLog&&interactionLog.events)||[])].map(e=>e.event_id).filter(Boolean));
+ const publishedEpisodeIds=new Set(episodeRows.map(e=>e&&e.episode_id).filter(Boolean));
+ const ssResult=validateWorkspace({...loadWorkspace(ROOT),characterIds:new Set(profiles.map(p=>p.character_id)),characterNames,knownRefs:{interaction_event:interactionIds,episode:publishedEpisodeIds}});
+ errors.push(...ssResult.errors.map(x=>"ss-first: "+x));
+ warnings.push(...ssResult.warnings.map(x=>"ss-first: "+x));
+ ssFirstCounts=ssResult.counts;
+}
 if(errors.length){process.stderr.write("検証失敗 ("+errors.length+"件)\n- "+errors.join("\n- ")+"\n");process.exitCode=1;}
-else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション / 人格状態 "+characterStateResult.filesChecked+"件 / GM Operations shadow\n");
+else process.stdout.write("検証成功: JSON "+jsonFiles.length+"件 / キャラクター8名 / 寮 / 学園設定 / 日付分離 / ローテーション / 人格状態 "+characterStateResult.filesChecked+"件 / GM Operations shadow"+(ssFirstCounts?" / SS-first カード"+ssFirstCounts.cards+"件・エピソード"+ssFirstCounts.episodes+"件・台帳"+ssFirstCounts.ledgers+"件":"")+"\n");
 if(warnings.length)process.stdout.write("人格状態参照警告 ("+warnings.length+"件・現段階では失敗扱いにしない)\n- "+warnings.join("\n- ")+"\n");

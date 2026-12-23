@@ -1,10 +1,19 @@
 # AI AGENT GUIDE
 
+> **⚠ 旧slot運用は停止中（2026-12-23〜）**
+> 既存slot（slot-01〜08）の日記更新はがれなの指示で一時停止している。再開はがれなの明示的な承認があるまで禁止であり、本ガイドの固定スケジュール等の記述は停止前の仕様記録である。SS-first（`ss-first/`、PR #8）はDraft・未切替であり、正史切替・canon writes有効化もがれなの別途承認が必要。本ガイドだけを読んでslotを再開したりSS-firstを正史運用したりしないこと。現在の安全状態は `ss-first/state.json`（`legacy_slot_status: paused_do_not_resume_without_user_approval`、`canon_writes_enabled: false`、`cutover_approval: null`）が正である。
+
 ## 作業開始時
 1. 最新mainを取得する。
 2. specs（人格状態スナップショット仕様を含む）、担当キャラクターJSON、直近記録、関係性、GM状態、学校設定を読む。
 3. system/world_state.jsonとsystem/rotation_schedule.jsonからreal_date、game_date、slot、担当を確認する。毎日の担当順・実行時刻は固定し、日ごとのローテーションは行わない。
 4. 同じturn_idが確定済みなら再実行しない。
+
+## 担当AIの自己識別（再発防止）
+- このプロジェクトの参加AIはChatGPTとMuseの2者。Museの正式な担当AI識別子は `Muse` であり、owner_ai / author_ai / reviewer_ai / actor 等の記録、引き継ぎ説明、skip確定者、コミットメッセージ、報告のすべてで `Muse` と書く。
+- Museは自身を「Claude」と名乗らない。Claudeはこのプロジェクトに一度も参加していない。担当AI識別子は運用上の担当を表すもので、モデル内部の技術的系譜・開発元・類似性とは混同しない。
+- 実行主体を記録する場合は自己申告の名称ではなく、運用上の担当AI識別子（ChatGPT / Muse）を使う。SS-firstの `AUTHOR_AIS`、state.json、validateState、設計書、テストの表記もこれに一致させる。
+- 過去記録に誤称を見つけた場合は、推測で置換せず、根拠（同一記録のowner_ai、rotation、引き継ぎ記録等）を確認して分類し、訂正記録を残してから訂正する（前例：docs/AI_IDENTITY_CORRECTION_2026-12-23.md）。実際に担当していたAI（Grok等）の当時の記録は履歴として維持する。
 
 ## 固定スケジュール（日本時間）
 | slot | 時刻 | 担当AI | キャラクター |

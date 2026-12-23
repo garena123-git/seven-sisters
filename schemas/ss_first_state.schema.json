@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "author_rotation": {
+      "additionalProperties": false,
+      "properties": {
+        "authors": {
+          "items": {
+            "enum": [
+              "ChatGPT",
+              "Muse"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "next_author_ai": {
+          "enum": [
+            "ChatGPT",
+            "Muse"
+          ]
+        },
+        "rule": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authors",
+        "next_author_ai"
+      ],
+      "type": "object"
+    },
+    "cadence": {
+      "additionalProperties": false,
+      "properties": {
+        "episodes_per_game_date": {
+          "additionalProperties": false,
+          "properties": {
+            "max": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "min": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "type": "object"
+        },
+        "game_date_source": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "canon_approval_policy": {
+      "additionalProperties": false,
+      "properties": {
+        "auto_approval": {
+          "const": false
+        },
+        "note": {
+          "type": "string"
+        },
+        "requires_human_approver": {
+          "const": true
+        }
+      },
+      "required": [
+        "requires_human_approver",
+        "auto_approval"
+      ],
+      "type": "object"
+    },
+    "canon_writes_enabled": {
+      "type": "boolean"
+    },
+    "cutover_approval": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "approver": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "approver_type": {
+          "enum": [
+            "human"
+          ]
+        },
+        "bound_scopes": {
+          "items": {
+            "enum": [
+              "production",
+              "canon_writes",
+              "legacy_slot"
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "evidence": {
+          "additionalProperties": false,
+          "properties": {
+            "recorded_at": {
+              "format": "date-time",
+              "type": "string"
+            },
+            "reference": {
+              "pattern": "^https://github\\.com/garena123-git/seven-sisters/(pull|issues)/\\d+#(pullrequestreview-\\d+|issuecomment-\\d+|discussion_r-?\\d+)$",
+              "type": "string"
+            },
+            "source": {
+              "enum": [
+                "github-pr-review",
+                "github-pr-comment"
+              ]
+            }
+          },
+          "required": [
+            "source",
+            "reference"
+          ],
+          "type": "object"
+        },
+        "scopes": {
+          "items": {
+            "enum": [
+              "production",
+              "canon_writes",
+              "legacy_slot"
+            ]
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "target": {
+          "additionalProperties": false,
+          "properties": {
+            "canon_writes_enabled": {
+              "type": "boolean"
+            },
+            "legacy_slot_status": {
+              "enum": [
+                "paused_do_not_resume_without_user_approval",
+                "running"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "design_implementation_not_cutover",
+                "pilot",
+                "production"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "canon_writes_enabled",
+            "legacy_slot_status"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "approver_type",
+        "approver",
+        "approved_at",
+        "scopes",
+        "evidence"
+      ],
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "idempotency_reservations": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "actor": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "consumed_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "key": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reserved_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "reserved",
+              "consumed"
+            ]
+          },
+          "target_id": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "action",
+          "target_id",
+          "actor",
+          "reserved_at",
+          "status"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "legacy_slot_status": {
+      "enum": [
+        "paused_do_not_resume_without_user_approval",
+        "running"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "design_implementation_not_cutover",
+        "pilot",
+        "production"
+      ]
+    },
+    "pilot_isolation": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "1.0"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "mode",
+    "canon_writes_enabled",
+    "legacy_slot_status",
+    "author_rotation",
+    "canon_approval_policy",
+    "cutover_approval",
+    "idempotency_reservations",
+    "updated_at"
+  ],
+  "title": "SEVEN SISTERS SS-first State",
+  "type": "object"
+}

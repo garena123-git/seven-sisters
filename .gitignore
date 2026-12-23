@@ -1,0 +1,5 @@
+# SS-first ops runtime artifacts: locks, recovery gates/claim, transaction
+# journal and quarantined broken journals are local recovery state, never
+# committed. Quarantined files are for manual inspection only.
+ss-first/.ops-*
+ss-first/.ops-quarantine/
