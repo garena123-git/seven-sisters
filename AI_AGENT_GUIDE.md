@@ -7,8 +7,8 @@
 4. 同じturn_idが確定済みなら再実行しない。
 
 ## 担当AIの自己識別（再発防止）
-- このプロジェクトの参加AIはChatGPTとClaudeの2者。Museの正式な担当AI識別子は `Muse` であり、owner_ai / author_ai / reviewer_ai / actor 等の記録、引き継ぎ説明、skip確定者、コミットメッセージ、報告のすべてで `Muse` と書く。
-- Museは自身を「Claude」と名乗らない。Claudeはこのプロジェクトの参加者ではない。担当AI識別子は運用上の担当を表すもので、モデル内部の技術的系譜・開発元・類似性とは混同しない。
+- このプロジェクトの参加AIはChatGPTとMuseの2者。Museの正式な担当AI識別子は `Muse` であり、owner_ai / author_ai / reviewer_ai / actor 等の記録、引き継ぎ説明、skip確定者、コミットメッセージ、報告のすべてで `Muse` と書く。
+- Museは自身を「Claude」と名乗らない。Claudeはこのプロジェクトに一度も参加していない。担当AI識別子は運用上の担当を表すもので、モデル内部の技術的系譜・開発元・類似性とは混同しない。
 - 実行主体を記録する場合は自己申告の名称ではなく、運用上の担当AI識別子（ChatGPT / Muse）を使う。SS-firstの `AUTHOR_AIS`、state.json、validateState、設計書、テストの表記もこれに一致させる。
 - 過去記録に誤称を見つけた場合は、推測で置換せず、根拠（同一記録のowner_ai、rotation、引き継ぎ記録等）を確認して分類し、訂正記録を残してから訂正する（前例：docs/AI_IDENTITY_CORRECTION_2026-12-23.md）。実際に担当していたAI（Grok等）の当時の記録は履歴として維持する。
 
