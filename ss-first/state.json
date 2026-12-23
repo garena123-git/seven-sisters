@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "mode": "design_implementation_not_cutover",
+  "canon_writes_enabled": false,
+  "legacy_slot_status": "paused_do_not_resume_without_user_approval",
+  "pilot_isolation": "pilot/ss-first/ (PR #7) is experimental and separate from this workspace",
+  "author_rotation": {
+    "authors": ["ChatGPT", "Muse"],
+    "next_author_ai": "Muse",
+    "rule": "Alternate per episode. The peer reviewer is always the other AI. Self-review never counts as peer review."
+  },
+  "cadence": {
+    "episodes_per_game_date": {"min": 2, "max": 3},
+    "game_date_source": "Narrative GM assigns the game_date on the story card. SS-first does not advance canonical game_date before cutover."
+  },
+  "canon_approval_policy": {
+    "requires_human_approver": true,
+    "auto_approval": false,
+    "note": "Fact Ledger canonical_status may move candidate -> approved/rejected only with a recorded human approver. Cutover itself needs separate user approval."
+  },
+  "updated_at": "2026-12-23T21:30:00+09:00"
+}

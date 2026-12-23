@@ -1,0 +1,432 @@
+#!/usr/bin/env node
+"use strict";
+/*
+ * SS-first narrative model: validation library + CLI.
+ *
+ * Design decisions (see docs/SS_FIRST_NARRATIVE_MODEL.md):
+ * - Body length: 800-1500 Japanese characters is the target band.
+ *   Outside the band is a WARNING; below 600 or above 1800 is an ERROR.
+ * - Review kind is derived mechanically from reviewer_ai vs author_ai.
+ *   Declaring a self-review as "peer" is an ERROR. Episode approval
+ *   requires an actual peer approval (reviewer != author).
+ * - Canon approval requires a recorded human approver. Automatic
+ *   approval (approved status without human approval record) is an ERROR.
+ * - Fact Ledger entries must match episode fact_extraction exactly,
+ *   cite real beats, and use a fact type consistent with those beats.
+ */
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const AUTHOR_AIS = ["ChatGPT", "Muse"];
+const BEAT_TYPES = ["narration", "dialogue", "action", "inner_monologue"];
+const FACT_TYPES = ["observed_event", "dialogue_fact", "knowledge_fact", "commitment_candidate", "relationship_event"];
+const CARD_STATUSES = ["ready", "assigned", "draft", "peer_review", "approved", "revision_requested", "rejected", "cancelled"];
+const EPISODE_STATUSES = ["draft", "peer_review", "approved", "revision_requested", "rejected"];
+const CANON_STATUSES = ["experimental_noncanonical", "candidate", "approved", "rejected"];
+const CARD_TRANSITIONS = {
+  ready: ["assigned", "cancelled"],
+  assigned: ["draft", "cancelled"],
+  draft: ["peer_review", "cancelled"],
+  peer_review: ["approved", "revision_requested", "rejected"],
+  revision_requested: ["draft", "rejected", "cancelled"],
+  approved: [],
+  rejected: [],
+  cancelled: []
+};
+const EPISODE_TRANSITIONS = {
+  draft: ["peer_review", "rejected"],
+  peer_review: ["approved", "revision_requested", "rejected"],
+  revision_requested: ["draft", "rejected"],
+  approved: [],
+  rejected: []
+};
+// Words that indicate a mere proposal / one-sided statement, not agreement.
+const PROPOSAL_MARKERS = ["提案", "と言った", "と発言", "つもり", "かもしれない", "したらどう", "しませんか", "しない？", "しようか"];
+const AGREEMENT_MARKERS = ["いいよ", "いいですよ", "うん", "分かった", "わかりました", "しましょう", "しよう", "約束", "決めた", "決めましょう", "お願いします", "ありがとう、そうする", "そうしよう"];
+const MOJIBAKE_PATTERNS = [
+  /�/,                       // U+FFFD replacement character
+  /ã[-¿]/,                  // UTF-8 read as Latin-1
+  /â€[™œ“”]/,
+  /縺|繧|譁|荳|螟|髢|逕|蜿|蛹|蟄/, // common Japanese mojibake kanji clusters
+  /\?{3,}/                   // runs of question marks from lost encoding
+];
+
+function isText(v) { return typeof v === "string" && v.trim().length > 0; }
+function isDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + "T00:00:00Z")); }
+function isTimestamp(v) { return typeof v === "string" && Number.isFinite(Date.parse(v)); }
+function detectMojibake(text) {
+  if (typeof text !== "string") return false;
+  return MOJIBAKE_PATTERNS.some((re) => re.test(text));
+}
+function normalizeNumbers(text) {
+  return String(text).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+}
+const KANJI_DIGITS = { 一: "1", 二: "2", 三: "3", 四: "4", 五: "5", 六: "6", 七: "7", 八: "8", 九: "9" };
+function extractNumbers(text) {
+  const t = normalizeNumbers(text);
+  const found = new Set();
+  for (const m of t.matchAll(/\d+(?:\.\d+)?/g)) found.add(m[0]);
+  // Kanji numerals before counters, normalized to digits so 四人 == 4人.
+  for (const m of t.matchAll(/([一二三四五六七八九])(?=[つ個枚人回日時分年月円本冊杯])/g)) found.add(KANJI_DIGITS[m[1]]);
+  for (const m of t.matchAll(/十(?=[つ個枚人回日時分年月円本冊杯])/g)) found.add("10");
+  return [...found];
+}
+function canTransition(table, from, to) {
+  return Array.isArray(table[from]) && table[from].includes(to);
+}
+
+function checkCommon(errors, label, obj, required) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) { errors.push(label + ": objectではありません。"); return false; }
+  for (const key of required) if (obj[key] === undefined || obj[key] === null || obj[key] === "") errors.push(label + ": 必須フィールド " + key + " がありません。");
+  return true;
+}
+function checkParticipants(errors, label, participants, characterIds) {
+  if (!Array.isArray(participants) || participants.length < 2 || participants.length > 4) {
+    errors.push(label + ": participantsは2〜4人である必要があります。");
+    return;
+  }
+  if (new Set(participants).size !== participants.length) errors.push(label + ": participantsに重複があります。");
+  if (characterIds) for (const id of participants) if (!characterIds.has(id)) errors.push(label + ": 実在しないcharacter_idです: " + id);
+}
+function checkContinuityRefs(errors, label, refs, knownRefs) {
+  if (refs === undefined) return;
+  if (!Array.isArray(refs)) { errors.push(label + ": continuity_refsは配列である必要があります。"); return; }
+  for (const ref of refs) {
+    if (!ref || !["episode", "fact", "interaction_event"].includes(ref.type) || !isText(ref.id)) {
+      errors.push(label + ": continuity_refsの形式が不正です: " + JSON.stringify(ref));
+      continue;
+    }
+    if (knownRefs && knownRefs[ref.type] && !knownRefs[ref.type].has(ref.id)) {
+      errors.push(label + ": continuity_refsが解決できません: " + ref.type + ":" + ref.id);
+    }
+  }
+}
+
+function validateCard(card, ctx = {}) {
+  const errors = [], warnings = [];
+  const label = "card " + ((card && card.card_id) || "(unknown)");
+  if (!checkCommon(errors, label, card, ["schema_version", "card_id", "idempotency_key", "game_date", "time_window", "participants", "location", "activity", "opening_state", "tone", "constraints", "avoid", "continuity_refs", "variety_tags", "status", "created_by", "created_at"])) return { errors, warnings };
+  if (!/^SS-CARD-\d{4,}$/.test(card.card_id)) errors.push(label + ": card_id形式が不正です（SS-CARD-NNNN）。");
+  if (!isDate(card.game_date)) errors.push(label + ": game_dateが不正です。");
+  if (!isTimestamp(card.created_at)) errors.push(label + ": created_atが不正です。");
+  checkParticipants(errors, label, card.participants, ctx.characterIds);
+  if (!CARD_STATUSES.includes(card.status)) errors.push(label + ": statusが不正です: " + card.status);
+  if (card.assigned_author_ai !== undefined && card.assigned_author_ai !== null && !AUTHOR_AIS.includes(card.assigned_author_ai)) errors.push(label + ": assigned_author_aiが不正です: " + card.assigned_author_ai);
+  if (["assigned", "draft", "peer_review", "approved", "revision_requested"].includes(card.status) && !AUTHOR_AIS.includes(card.assigned_author_ai)) errors.push(label + ": status=" + card.status + " にはassigned_author_aiが必要です。");
+  if (!Array.isArray(card.constraints) || card.constraints.length === 0) errors.push(label + ": constraintsが空です。");
+  if (!Array.isArray(card.variety_tags) || card.variety_tags.length === 0) warnings.push(label + ": variety_tagsが空です（多様性管理に必要）。");
+  checkContinuityRefs(errors, label, card.continuity_refs, ctx.knownRefs);
+  for (const field of ["location", "activity", "opening_state"]) if (detectMojibake(card[field])) errors.push(label + ": " + field + "に文字化けが疑われます。");
+  return { errors, warnings };
+}
+
+function episodeBeats(episode) {
+  const beats = [];
+  for (const scene of (episode && episode.scenes) || []) for (const beat of scene.beats || []) beats.push({ scene_id: scene.scene_id, ...beat });
+  return beats;
+}
+function episodeBodyText(episode) {
+  return episodeBeats(episode).map((b) => b.text || "").join("\n");
+}
+
+function validateEpisode(episode, ctx = {}) {
+  const errors = [], warnings = [];
+  const label = "episode " + ((episode && episode.episode_id) || "(unknown)");
+  if (!checkCommon(errors, label, episode, ["schema_version", "episode_id", "idempotency_key", "story_card_id", "title", "game_date", "author_ai", "participants", "scenes", "continuity_refs", "fact_extraction", "canonical_status", "status", "version", "review", "created_at", "updated_at"])) return { errors, warnings };
+  if (!/^SS-EP-\d{4,}$/.test(episode.episode_id)) errors.push(label + ": episode_id形式が不正です（SS-EP-NNNN）。");
+  if (!/^SS-CARD-\d{4,}$/.test(episode.story_card_id)) errors.push(label + ": story_card_id形式が不正です。");
+  if (!isDate(episode.game_date)) errors.push(label + ": game_dateが不正です。");
+  if (!AUTHOR_AIS.includes(episode.author_ai)) errors.push(label + ": author_aiが不正です: " + episode.author_ai);
+  if (!EPISODE_STATUSES.includes(episode.status)) errors.push(label + ": statusが不正です: " + episode.status);
+  if (!CANON_STATUSES.includes(episode.canonical_status)) errors.push(label + ": canonical_statusが不正です: " + episode.canonical_status);
+  if (!Number.isInteger(episode.version) || episode.version < 1) errors.push(label + ": versionが不正です。");
+  checkParticipants(errors, label, episode.participants, ctx.characterIds);
+  checkContinuityRefs(errors, label, episode.continuity_refs, ctx.knownRefs);
+  const participants = new Set(episode.participants || []);
+  const beats = episodeBeats(episode);
+  if (!Array.isArray(episode.scenes) || episode.scenes.length === 0) errors.push(label + ": scenesが空です。");
+  const beatIds = new Set();
+  let dialogueCount = 0;
+  for (const beat of beats) {
+    if (!isText(beat.beat_id)) errors.push(label + ": beat_idのないbeatがあります。");
+    else if (beatIds.has(beat.beat_id)) errors.push(label + ": beat_idが重複しています: " + beat.beat_id);
+    else beatIds.add(beat.beat_id);
+    if (!BEAT_TYPES.includes(beat.type)) errors.push(label + ": beat typeが不正です: " + beat.type);
+    if (!isText(beat.text)) errors.push(label + ": textが空のbeatがあります: " + beat.beat_id);
+    if (detectMojibake(beat.text)) errors.push(label + ": beat " + beat.beat_id + " に文字化けが疑われます。");
+    if (beat.type === "dialogue") {
+      dialogueCount++;
+      if (!participants.has(beat.speaker_id)) errors.push(label + ": speaker_idがparticipants外です: " + beat.speaker_id + " (" + beat.beat_id + ")");
+    }
+    if ((beat.type === "action" || beat.type === "inner_monologue") && beat.character_id !== undefined && !participants.has(beat.character_id)) {
+      errors.push(label + ": character_idがparticipants外です: " + beat.character_id + " (" + beat.beat_id + ")");
+    }
+    if (beat.type === "inner_monologue" && !participants.has(beat.character_id)) errors.push(label + ": inner_monologueにはparticipants内のcharacter_idが必要です: " + beat.beat_id);
+  }
+  const bodyLength = [...episodeBodyText(episode).replace(/\s/g, "")].length;
+  if (bodyLength < 600 || bodyLength > 1800) errors.push(label + ": 本文文字数が許容範囲外です（" + bodyLength + "字、許容600〜1800字）。");
+  else if (bodyLength < 800 || bodyLength > 1500) warnings.push(label + ": 本文文字数が目標帯域外です（" + bodyLength + "字、目標800〜1500字）。");
+  if (beats.length > 0 && dialogueCount / beats.length < 0.4) warnings.push(label + ": 会話beat比率が低めです（" + dialogueCount + "/" + beats.length + "）。");
+  if (!Array.isArray(episode.fact_extraction) || episode.fact_extraction.length < 1 || episode.fact_extraction.length > 5) errors.push(label + ": fact_extractionは1〜5件である必要があります。");
+  for (const fact of episode.fact_extraction || []) if (detectMojibake(fact)) errors.push(label + ": fact_extractionに文字化けが疑われます: " + fact);
+
+  // Review: kind is derived mechanically; declaration must match reality.
+  const review = episode.review || {};
+  const derivedKind = review.reviewer_ai ? (review.reviewer_ai === episode.author_ai ? "self" : "peer") : null;
+  if (review.declared_review_kind !== undefined && review.declared_review_kind !== null) {
+    if (!["self", "peer"].includes(review.declared_review_kind)) errors.push(label + ": declared_review_kindが不正です: " + review.declared_review_kind);
+    else if (derivedKind && review.declared_review_kind !== derivedKind) {
+      errors.push(label + ": 自己レビューをpeerレビューとして申告しています（author=" + episode.author_ai + ", reviewer=" + review.reviewer_ai + "）。");
+    }
+  }
+  if (review.reviewer_ai !== undefined && review.reviewer_ai !== null && !AUTHOR_AIS.includes(review.reviewer_ai)) errors.push(label + ": reviewer_aiが不正です: " + review.reviewer_ai);
+  const reviewStatuses = ["not_reviewed", "self_reviewed", "peer_approved", "peer_changes_requested"];
+  if (!reviewStatuses.includes(review.status)) errors.push(label + ": review.statusが不正です: " + review.status);
+  if (review.status === "peer_approved" || review.status === "peer_changes_requested") {
+    if (derivedKind !== "peer") errors.push(label + ": " + review.status + " にはauthorと異なるreviewer_aiが必要です（自己承認は不可）。");
+    if (!isTimestamp(review.reviewed_at)) errors.push(label + ": peerレビューにはreviewed_atが必要です。");
+    if (review.reviewed_version !== episode.version) errors.push(label + ": reviewed_versionが現行versionと一致しません（旧版への承認は無効）。");
+  }
+  if (review.status === "self_reviewed" && derivedKind !== "self") errors.push(label + ": self_reviewedなのにreviewer_aiがauthorと異なります。");
+  if (episode.status === "approved" && review.status !== "peer_approved") errors.push(label + ": episode承認にはpeer_approvedレビューが必要です。");
+  if (episode.status === "peer_review" && review.status === "peer_approved") warnings.push(label + ": peer承認済みですがstatusがpeer_reviewのままです。");
+  return { errors, warnings };
+}
+
+function validateLedger(ledger, episode, ctx = {}) {
+  const errors = [], warnings = [];
+  const label = "ledger " + ((ledger && ledger.ledger_id) || "(unknown)");
+  if (!checkCommon(errors, label, ledger, ["schema_version", "ledger_id", "episode_id", "canonical_status", "facts"])) return { errors, warnings };
+  if (!CANON_STATUSES.includes(ledger.canonical_status)) errors.push(label + ": canonical_statusが不正です: " + ledger.canonical_status);
+  if (!episode) { errors.push(label + ": 対応するepisodeが見つかりません: " + ledger.episode_id); return { errors, warnings }; }
+  if (ledger.episode_id !== episode.episode_id) errors.push(label + ": episode_idが対応episodeと一致しません。");
+  // Canon approval: human approver record is mandatory; no auto-approval.
+  if (ledger.canonical_status === "approved") {
+    const a = ledger.approval || {};
+    if (a.approver_type !== "human" || !isText(a.approver) || !isTimestamp(a.approved_at) || a.decision !== "approved") {
+      errors.push(label + ": 正史承認には人間の承認者記録（approver_type=human, approver, approved_at, decision=approved）が必須です。自動承認は禁止です。");
+    }
+  }
+  if (ledger.canonical_status === "rejected" && !(ledger.approval && isTimestamp(ledger.approval.approved_at))) {
+    warnings.push(label + ": rejectedですが判断記録（approval.approved_at）がありません。");
+  }
+  const facts = Array.isArray(ledger.facts) ? ledger.facts : [];
+  if (facts.length < 1 || facts.length > 5) errors.push(label + ": factsは1〜5件である必要があります。");
+  // fact_extraction must match ledger texts exactly (same order).
+  const ledgerTexts = facts.map((f) => f.text);
+  const extraction = episode.fact_extraction || [];
+  if (JSON.stringify(ledgerTexts) !== JSON.stringify(extraction)) {
+    errors.push(label + ": 台帳textとepisode fact_extractionが完全一致しません。");
+  }
+  const beats = episodeBeats(episode);
+  const beatById = new Map(beats.map((b) => [b.beat_id, b]));
+  const body = episodeBodyText(episode);
+  const bodyNumbers = new Set(extractNumbers(body));
+  const factIds = new Set();
+  for (const fact of facts) {
+    const fl = label + " " + (fact.fact_id || "(no id)");
+    if (!isText(fact.fact_id) || factIds.has(fact.fact_id)) errors.push(fl + ": fact_idがないか重複しています。");
+    factIds.add(fact.fact_id);
+    if (!FACT_TYPES.includes(fact.type)) errors.push(fl + ": typeが不正です: " + fact.type);
+    if (!isText(fact.text)) errors.push(fl + ": textが空です。");
+    if (detectMojibake(fact.text)) errors.push(fl + ": 文字化けが疑われます: " + fact.text);
+    const sourceIds = Array.isArray(fact.source_beat_ids) ? fact.source_beat_ids : [];
+    if (sourceIds.length === 0) errors.push(fl + ": source_beat_idsが空です（出典beat必須）。");
+    const sourceBeats = [];
+    for (const id of sourceIds) {
+      const beat = beatById.get(id);
+      if (!beat) errors.push(fl + ": source_beat_idsが実在しないbeatを指しています: " + id);
+      else sourceBeats.push(beat);
+    }
+    const sourceTypes = new Set(sourceBeats.map((b) => b.type));
+    if (fact.type === "dialogue_fact" && !sourceTypes.has("dialogue")) errors.push(fl + ": dialogue_factにはdialogue beatの出典が必要です。");
+    if (fact.type === "observed_event" && sourceBeats.length > 0 && [...sourceTypes].every((t) => t === "inner_monologue")) errors.push(fl + ": observed_eventの出典がinner_monologueのみです（観察可能な出来事ではありません）。");
+    if (fact.type === "knowledge_fact" && !isText(fact.source_ref)) errors.push(fl + ": knowledge_factには出典（source_ref: 既存記録ID等）の明記が必須です。台詞だけから知識状態を確定しないでください。");
+    if (fact.type === "relationship_event") {
+      const actors = new Set(sourceBeats.flatMap((b) => [b.speaker_id, b.character_id]).filter(Boolean));
+      if (actors.size < 2) errors.push(fl + ": relationship_eventには2人以上が関与する出典beatが必要です。");
+    }
+    if (fact.type === "commitment_candidate") {
+      const agreementIds = Array.isArray(fact.agreement_beat_ids) ? fact.agreement_beat_ids : [];
+      const agreementBeats = agreementIds.map((id) => beatById.get(id)).filter(Boolean);
+      if (agreementIds.length !== agreementBeats.length) errors.push(fl + ": agreement_beat_idsが実在しないbeatを指しています。");
+      const speakers = new Set(agreementBeats.filter((b) => b.type === "dialogue").map((b) => b.speaker_id));
+      if (speakers.size < 2) errors.push(fl + ": commitment_candidateには異なる2人の合意beat（agreement_beat_ids）が必要です。単独発言・提案を約束として分類しないでください。");
+      const agreementText = agreementBeats.map((b) => b.text || "").join("\n");
+      if (speakers.size >= 2 && !AGREEMENT_MARKERS.some((m) => agreementText.includes(m))) errors.push(fl + ": agreement_beat_idsに合意を示す表現が見つかりません。");
+      if (PROPOSAL_MARKERS.some((m) => (fact.text || "").includes(m)) && !/(合意|約束|決めた|決まった)/.test(fact.text || "")) {
+        errors.push(fl + ": 提案・発言を約束（commitment_candidate）と誤分類しています: " + fact.text);
+      }
+    }
+    // Numbers in the fact must exist in the body.
+    for (const n of extractNumbers(fact.text || "")) {
+      if (!bodyNumbers.has(n)) errors.push(fl + ": 本文にない数値が台帳に混入しています: " + n);
+    }
+    // Names of non-participant characters must not appear from nowhere.
+    if (ctx.characterNames) {
+      const participants = new Set(episode.participants || []);
+      for (const [id, names] of Object.entries(ctx.characterNames)) {
+        if (participants.has(id)) continue;
+        for (const name of names) {
+          if (name && (fact.text || "").includes(name) && !body.includes(name)) {
+            errors.push(fl + ": 本文にない人物名が台帳に混入しています: " + name);
+          }
+        }
+      }
+    }
+  }
+  return { errors, warnings };
+}
+
+function auditHash(entry) {
+  const { hash, ...rest } = entry;
+  return crypto.createHash("sha256").update(JSON.stringify(rest)).digest("hex");
+}
+function verifyAuditLog(auditLog) {
+  const errors = [];
+  const entries = auditLog && Array.isArray(auditLog.entries) ? auditLog.entries : null;
+  if (!entries) return { errors: ["audit_log: entries配列がありません。"] };
+  let prevHash = null;
+  entries.forEach((entry, i) => {
+    const label = "audit_log entry " + (entry.seq !== undefined ? entry.seq : i);
+    if (entry.seq !== i + 1) errors.push(label + ": seqが連番ではありません（追記専用違反の疑い）。");
+    if ((entry.prev_hash || null) !== prevHash) errors.push(label + ": prev_hashが前entryと一致しません（過去entry改変の疑い）。");
+    if (entry.hash !== auditHash(entry)) errors.push(label + ": hashが一致しません（entry改変の疑い）。");
+    if (!isTimestamp(entry.recorded_at)) errors.push(label + ": recorded_atが不正です。");
+    if (!isText(entry.action)) errors.push(label + ": actionがありません。");
+    prevHash = entry.hash;
+  });
+  return { errors };
+}
+function appendAuditEntry(auditLog, fields) {
+  const entries = auditLog.entries || [];
+  const entry = {
+    seq: entries.length + 1,
+    recorded_at: fields.recorded_at,
+    actor: fields.actor,
+    action: fields.action,
+    target_id: fields.target_id || null,
+    detail: fields.detail || "",
+    prev_hash: entries.length ? entries[entries.length - 1].hash : null
+  };
+  entry.hash = auditHash(entry);
+  return { ...auditLog, entries: [...entries, entry] };
+}
+
+function validateState(state) {
+  const errors = [], warnings = [];
+  if (!state || typeof state !== "object") return { errors: ["ss-first/state.json: objectではありません。"], warnings };
+  if (state.mode !== "design_implementation_not_cutover" && state.mode !== "pilot" && state.mode !== "production") errors.push("state: modeが不正です: " + state.mode);
+  if (state.mode === "design_implementation_not_cutover" && state.canon_writes_enabled !== false) errors.push("state: 切替前はcanon_writes_enabled=falseが必須です。");
+  if (state.author_rotation && !AUTHOR_AIS.includes(state.author_rotation.next_author_ai)) errors.push("state: author_rotation.next_author_aiが不正です。");
+  if (!state.canon_approval_policy || state.canon_approval_policy.requires_human_approver !== true || state.canon_approval_policy.auto_approval !== false) {
+    errors.push("state: canon_approval_policyはrequires_human_approver=true / auto_approval=falseが必須です。");
+  }
+  return { errors, warnings };
+}
+
+function validateWorkspace({ cards = [], episodes = [], ledgers = [], state = null, auditLog = null, characterIds = null, characterNames = null, knownRefs = null } = {}) {
+  const errors = [], warnings = [];
+  const ctx = { characterIds, characterNames, knownRefs };
+  // Known refs include workspace-internal ids when not supplied.
+  const refs = {
+    episode: new Set([...((knownRefs && knownRefs.episode) || []), ...episodes.map((e) => e.episode_id)]),
+    fact: new Set([...((knownRefs && knownRefs.fact) || []), ...ledgers.flatMap((l) => (l.facts || []).map((f) => f.fact_id))]),
+    interaction_event: new Set([...((knownRefs && knownRefs.interaction_event) || [])])
+  };
+  ctx.knownRefs = refs;
+  for (const card of cards) { const r = validateCard(card, ctx); errors.push(...r.errors); warnings.push(...r.warnings); }
+  for (const ep of episodes) { const r = validateEpisode(ep, ctx); errors.push(...r.errors); warnings.push(...r.warnings); }
+  const episodeById = new Map(episodes.map((e) => [e.episode_id, e]));
+  for (const ledger of ledgers) { const r = validateLedger(ledger, episodeById.get(ledger.episode_id), ctx); errors.push(...r.errors); warnings.push(...r.warnings); }
+  // Uniqueness / idempotency across the whole workspace.
+  const seen = new Map();
+  const register = (kind, id) => {
+    if (!id) return;
+    if (seen.has(id)) errors.push("重複ID: " + id + "（" + seen.get(id) + " と " + kind + "）");
+    else seen.set(id, kind);
+  };
+  for (const c of cards) { register("card", c.card_id); register("card idempotency_key", c.idempotency_key); }
+  for (const e of episodes) { register("episode", e.episode_id); register("episode idempotency_key", e.idempotency_key); }
+  for (const l of ledgers) register("ledger", l.ledger_id);
+  // Card <-> episode linkage.
+  const cardById = new Map(cards.map((c) => [c.card_id, c]));
+  for (const ep of episodes) {
+    const card = cardById.get(ep.story_card_id);
+    if (cards.length > 0 && !card) errors.push("episode " + ep.episode_id + ": story_card_idに対応するカードがありません: " + ep.story_card_id);
+    if (card) {
+      if (card.assigned_author_ai && card.assigned_author_ai !== ep.author_ai) errors.push("episode " + ep.episode_id + ": author_aiがカードのassigned_author_aiと一致しません。");
+      if (JSON.stringify([...(card.participants || [])].sort()) !== JSON.stringify([...(ep.participants || [])].sort())) errors.push("episode " + ep.episode_id + ": participantsがカードと一致しません。");
+    }
+  }
+  if (state) { const r = validateState(state); errors.push(...r.errors); warnings.push(...r.warnings); }
+  if (auditLog) errors.push(...verifyAuditLog(auditLog).errors);
+  return { errors, warnings, counts: { cards: cards.length, episodes: episodes.length, ledgers: ledgers.length } };
+}
+
+function loadWorkspace(root) {
+  const base = path.join(root, "ss-first");
+  const readJsonDir = (dir) => {
+    const full = path.join(base, dir);
+    if (!fs.existsSync(full)) return [];
+    return fs.readdirSync(full).filter((f) => f.endsWith(".json")).sort().map((f) => JSON.parse(fs.readFileSync(path.join(full, f), "utf8")));
+  };
+  const readJson = (name) => {
+    const full = path.join(base, name);
+    return fs.existsSync(full) ? JSON.parse(fs.readFileSync(full, "utf8")) : null;
+  };
+  return {
+    cards: readJsonDir("cards"),
+    episodes: readJsonDir("episodes"),
+    ledgers: readJsonDir("ledger"),
+    state: readJson("state.json"),
+    auditLog: readJson("audit_log.json")
+  };
+}
+
+if (require.main === module) {
+  const [command, rootArg] = process.argv.slice(2);
+  const root = path.resolve(rootArg || path.join(__dirname, ".."));
+  if (command === "validate") {
+    const ws = loadWorkspace(root);
+    // Character ids/names from canonical profiles (read-only).
+    const characterIds = new Set(), characterNames = {};
+    const profileFiles = [];
+    const studentsDir = path.join(root, "characters", "students");
+    if (fs.existsSync(studentsDir)) for (const f of fs.readdirSync(studentsDir)) if (f.endsWith(".json")) profileFiles.push(path.join(studentsDir, f));
+    const teacher = path.join(root, "characters", "teacher.json");
+    if (fs.existsSync(teacher)) profileFiles.push(teacher);
+    for (const file of profileFiles) {
+      const p = JSON.parse(fs.readFileSync(file, "utf8"));
+      characterIds.add(p.character_id);
+      const parts = String(p.name_ja || "").split(/\s+/).filter(Boolean);
+      characterNames[p.character_id] = [parts.join(""), ...parts].filter(Boolean);
+    }
+    const interactionIds = new Set();
+    const ilPath = path.join(root, "records", "interaction_log.json");
+    if (fs.existsSync(ilPath)) {
+      const il = JSON.parse(fs.readFileSync(ilPath, "utf8"));
+      for (const e of [...(il.entries || []), ...(il.events || [])]) if (e.event_id) interactionIds.add(e.event_id);
+    }
+    const result = validateWorkspace({ ...ws, characterIds, characterNames, knownRefs: { interaction_event: interactionIds } });
+    for (const w of result.warnings) process.stdout.write("警告: " + w + "\n");
+    if (result.errors.length) {
+      process.stderr.write("SS-first検証失敗 (" + result.errors.length + "件)\n- " + result.errors.join("\n- ") + "\n");
+      process.exitCode = 1;
+    } else {
+      process.stdout.write("SS-first検証成功: カード" + result.counts.cards + "件 / エピソード" + result.counts.episodes + "件 / 台帳" + result.counts.ledgers + "件\n");
+    }
+  } else {
+    process.stderr.write("使い方: node scripts/ss-first.js validate [repoRoot]\n");
+    process.exitCode = 2;
+  }
+}
+
+module.exports = {
+  AUTHOR_AIS, BEAT_TYPES, FACT_TYPES, CARD_STATUSES, EPISODE_STATUSES, CANON_STATUSES,
+  CARD_TRANSITIONS, EPISODE_TRANSITIONS,
+  detectMojibake, extractNumbers, canTransition,
+  validateCard, validateEpisode, validateLedger, validateState, validateWorkspace,
+  episodeBeats, episodeBodyText, auditHash, verifyAuditLog, appendAuditEntry, loadWorkspace
+};

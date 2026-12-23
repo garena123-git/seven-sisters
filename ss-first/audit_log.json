@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "entries": [
+    {
+      "seq": 1,
+      "recorded_at": "2026-12-23T21:30:00+09:00",
+      "actor": "Muse",
+      "action": "design_implementation_started",
+      "target_id": null,
+      "detail": "SS-first本設計・本実装を開始。main直接変更なし、専用ブランチ+Draft PR、正史切替なし、旧slot停止維持。",
+      "prev_hash": null,
+      "hash": "98bc13f30aeb3d4e89b3b7f059337b7395630623da74d3af40713207bdfff505"
+    }
+  ]
+}

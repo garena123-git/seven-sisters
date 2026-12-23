@@ -1,0 +1,150 @@
+# SS-first Narrative Model — 本設計
+
+Status: DESIGN + IMPLEMENTATION / NOT CUT OVER（正史切替は別途ユーザー承認が必要）
+Base: main @ ee67a89（2026-12-23）。旧slot運用は停止中であり、本設計は再開を前提にしない。
+Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実装のワークスペースは `ss-first/`。
+
+## 0. 調査要約（2026-12-23、最新mainとPR #7）
+
+- 従来方式: 担当キャラクター制 + 16slot=1game_date（TIME SYSTEM v2.0）。主成果物は個人日記（100〜250字）と私信であり、会話そのものは要約されて画面の外にある。誘い→返事→合意→実施に複数slotかかるため、日記の約半分が待ち合わせ・返事待ちの段取りで埋まる構造だった。skip確定・既読記録・commitment整合など、物語と無関係な事故要因も多い（2026-12-23に旧slotは一時停止）。
+- Episode Theater（`specs/EPISODE_THEATER.md` / `scripts/episode-theater.js`）: 起案AIが脚本全体を書く会話劇。beat形式（narration/dialogue/action/inner_monologue）、version管理、修整上限2回、公開indexを持つ。ただし任意・別枠・非正史寄りで、担当制の所有権レビュー（他AI担当キャラの内面は代筆不可）が残る。SS-firstはこのbeat形式とversion管理の考え方を継承し、所有権レビューを「連続性チェックのみのPeerレビュー」に置き換える。
+- interaction_log（`records/interaction_log.json`）: event_id、confirmed_facts、character_knowledge、commitment状態を持つ正史の交流台帳。Fact Ledgerの型（observed_event / dialogue_fact / commitment_candidate 等）は将来ここへ変換可能な形に寄せた。
+- GM関連: `gm/day_plan.json`（次プレイ日・保護日・open commitments）、GM Operations（mode router、shadow/active）、Self-Maintenance（定期監査の統制、既存修理ルールとは優先関係を明記済み）。SS-firstのNarrative GMはこれらと独立し、カード作成と多様性管理に徹する。GM modeやday_planを書き換えない。
+- キャラクター設定: `characters/` プロフィール（owner_ai含む）が正本。`specs/DIARY_VOICE_GUIDE.md` は日記の視点・欲求・摩擦の仮説集であり、会話の声は `docs/DIALOGUE_VOICE_GUIDE.md` で別途校正する。人格状態スナップショット（`records/character_states/`）は担当AI所有の制作資料。
+- パイロットPR #7の教訓: (1) 仕様はEP002作者の交代を謳ったが実際は2本とも同一作者・self_reviewのみで、作者交代とPeerレビューが未実証だった。(2) 台帳の文字化けと fact_extraction との文言不一致がValidateを素通りした。(3) knowledge_fact分類が強すぎた。(4) continuity_refsが空で既存フック接続が未検証。(5) トーンが均質で全員が優等生的に的確だった。本設計はこの5点を機械検証と運用ルールで塞ぐ。
+
+## 1. 原則
+
+1. 主成果物は短編SS（800〜1500字目標、会話中心）。キャラクターはもうその場にいる状態から始める。段取り描写は原則書かない。
+2. 作者AIは出演者2〜4人の全台詞・行動を執筆する。担当キャラクター制による内面・台詞の所有権はSS内では適用しない。ただし固定プロフィールと確定済み正史は作者も破れない。
+3. Narrative GMは物語を書かない。Story Card（出演・場所・活動・制約・トーン・continuity_refs）の作成と多様性管理に徹する。
+4. Peer AIは連続性・声・台帳のチェックのみ行う。内面の拒否権は持たない。ただしPeerレビューは作者と異なるAIでなければ成立しない（機械判定、後述）。
+5. 正史化はFact Ledger単位で、人間の承認者記録がある場合のみ。自動承認は禁止。切替（本番運用開始）自体も別途ユーザー承認が必要。
+6. 既存正規データは破壊・削除・移行しない。旧slotは停止状態を維持する。
+
+## 2. 登場人物（運用ロール）
+
+| ロール | 担当 | 権限 |
+|---|---|---|
+| Narrative GM | ChatGPT / Muse のいずれか（カードごとに記録） | Story Card作成、多様性管理、台帳の形式確認。台詞・感情の結末・キャラの決定は書かない |
+| 作者AI | ChatGPT / Muse 交代 | SS本文とFact Ledger草案の執筆 |
+| Peer AI | 作者でない方 | 連続性・声・台帳チェック。approve / request_changes |
+| 人間承認者 | がれな | 正史候補の承認・却下、切替判断 |
+
+作者交代は `ss-first/state.json` の `author_rotation.next_author_ai` で管理し、エピソード確定ごとに反転させる。同一作者の連続は、相手AIが実行不能な場合のみ理由を監査ログに残して許可する。
+
+## 3. Story Card生成
+
+形式は `schemas/ss_first_story_card.schema.json`。必須: card_id（SS-CARD-NNNN）、idempotency_key、game_date、time_window、participants（2〜4人、実在character_id）、location、activity、opening_state（全員が既に場面にいる状態）、tone、constraints、avoid、continuity_refs、variety_tags、status、created_by、created_at。
+
+生成補助 `scripts/ss-first-card.js` は、過去カード/エピソードの場所・活動・ペア・出演回数の偏りを減点した候補を決定的seedで提示する。候補は `suggestion_only: true` であり、最終決定とopening_stateの具体化はNarrative GMが行う。制約プールには優等生化対策（言い淀み、沈黙、共同作業の失敗、意地の張り合い等）を混ぜる。
+
+多様性管理の目安:
+- 同じペア・場所・活動の組み合わせを直近3本以内に繰り返さない。
+- 1対1の真面目な約束に寄せすぎず、グループ・共同作業・小さな競争・からかい・繰り返しの小ネタを混ぜる。
+- 教師（千紗）は教師として混ぜる。生徒と同列の友人描写や恋愛対象化は禁止（avoidに明記）。
+
+## 4. SS制作
+
+形式は `schemas/ss_first_episode.schema.json`。Episode Theaterのbeat形式を継承し、各beatに一意のbeat_idを必須化した（台帳の出典引用のため）。
+
+- 本文文字数: 目標800〜1500字。帯域外は警告、600字未満・1800字超はエラー（`scripts/ss-first.js`）。
+- speaker_id / character_id はparticipants内のみ。inner_monologueはparticipants内のcharacter_id必須。ただし内面独白の多用は避け、会話と行動で見せる（目安: dialogue beat比率40%以上、未満は警告）。
+- 重大な不可逆展開（告白、交際開始・破局、深刻な対立、恒常的な性格変化）は通常カードの範囲外とし、別途承認された物語方向でのみ扱う。
+- 日記・私信の位置づけ: 主成果物ではない。日記は任意の余韻メモ（書く場合は既存の日記形式・文体ガイドに従うが、SSの代替にしない）。私信は段取り用に使わず、「言えなかった一言」のような味付けに限る。待ち合わせ交渉を私信で回す運用には戻らない。
+
+## 5. 作者 / Peer交代運用とレビュー
+
+状態遷移:
+- Card: ready → assigned → draft → peer_review → approved / revision_requested（→ draft）/ rejected、任意段階からcancelled。
+- Episode: draft → peer_review → approved / revision_requested（→ draft、version+1）/ rejected。
+
+レビュー記録（episode.review）:
+- author_ai と reviewer_ai は実記録必須。レビュー種別（self/peer）は reviewer_ai == author_ai かで機械判定する。
+- 自己レビューをpeerと申告（declared_review_kind: "peer" かつ reviewer == author）したら検証エラー。
+- peer_approved / peer_changes_requested は reviewer != author、reviewed_at、reviewed_version == 現行version が必須。旧版への承認は無効。
+- episode status=approved は peer_approved レビューなしでは成立しない。
+- Peerの指摘区分は BLOCK（設定・正史との明確な矛盾、根拠引用必須）/ ADVISORY（改善推奨）/ PASS。好みだけでBLOCKにしない。
+- 修整は最大2回（version 3まで）。version 3でrequest_changesならrejected。
+
+これはパイロットで未実証だった「作者交代とPeerレビュー」を、申告ではなく記録と機械判定で担保するための設計である。
+
+## 6. continuity_refs
+
+カードとエピソードは continuity_refs で過去を参照できる。型は3種:
+- `episode`: SS-firstエピソードID（将来はEpisode Theater公開IDも可）
+- `fact`: Fact Ledgerのfact_id
+- `interaction_event`: 既存interaction_logのevent_id
+
+検証は参照解決を必須とする（存在しないIDはエラー）。GMは少なくとも数本に1本、既存フック（未解決の提案、繰り返しの小ネタ、確定済み約束の後日談）を拾うカードを出す。参照した事実と矛盾する描写はPeerレビューのBLOCK対象。
+
+## 7. Fact Ledger生成と検証
+
+形式は `schemas/ss_first_fact_ledger.schema.json`。1エピソードに1台帳、factsは1〜5件。各factは fact_id（SS-FACT-NNNN-NN）、type、text、source_beat_ids を持つ。
+
+型と出典規則（`scripts/ss-first.js` が機械検証）:
+- `observed_event`: 観察可能な出来事。出典がinner_monologueのみはエラー。
+- `dialogue_fact`: 発言の事実。dialogue beatの出典必須。「次回用意すると発言した」はここであり、約束ではない。
+- `knowledge_fact`: 知識状態。出典（source_ref: 既存記録ID等）の明記必須。台詞だけから知識状態を確定しない。
+- `commitment_candidate`: 相互合意の候補。異なる2人の合意beat（agreement_beat_ids、合意表現含む）が必須。単独発言・提案の誤分類はエラー。提案表現（提案した／と言った／つもり等）を含むtextを約束と分類することもエラー。
+- `relationship_event`: 関係性の出来事。2人以上が関与する出典beat必須。数値変更は台帳では行わない。
+
+整合性検証:
+- 台帳textの列は episode.fact_extraction と完全一致（順序含む）。不一致はエラー。
+- source_beat_ids / agreement_beat_ids は実在beatを指すこと。
+- 文字化け検出: U+FFFD、典型的なmojibakeパターンを本文・台帳・カードで検出。
+- 混入検出: 台帳text中の数値（漢数字は算用数字に正規化して比較）と、非参加キャラクター名が本文に無ければエラー。
+- 正史承認: canonical_status=approved は人間の承認者記録（approver_type=human、approver、approved_at、decision）が必須。なければエラー（自動承認禁止）。
+
+## 8. 正史候補の管理と承認
+
+- 台帳の canonical_status: experimental_noncanonical → candidate → approved / rejected。
+- candidate化はPeer承認済みエピソードの台帳のみ。approved/rejectedの判断は人間承認者のみが行い、判断記録を台帳に残す。
+- 承認された事実だけが、将来の切替後にinteraction_log等へ変換される候補になる。切替前はどこへも書き込まない。
+- 却下された台帳も削除せず、判断記録と共に保持する（監査可能性）。
+
+## 9. ゲーム内時間と1日の作品数
+
+- game_dateはNarrative GMがカードに割り当てる。切替前は正史のgame_dateを進めない（ラベルとして扱う）。
+- 1game_dateあたり2〜3本。時間帯（朝／昼／放課後／夕食後／夜）を散らし、同一人物の同時間帯の重複出演を避ける。
+- 日付を進める判断（何日スキップするか、行事日を保護するか）はGMがカード発行時に行い、既存day_planの保護日思想（試験・行事・確定約束を飛び越えない）を継承する。ただしday_planファイル自体は切替まで書き換えない。
+
+## 10. 失敗時復旧・重複実行防止・監査ログ
+
+- 重複実行防止: card_id / episode_id / ledger_id / idempotency_key の全体一意性を検証する。同じidempotency_keyの再実行はエラーとして弾き、二重生成を防ぐ。
+- 監査ログ: `ss-first/audit_log.json` は追記専用。各entryは seq連番、prev_hash、hash（entry内容のSHA-256）を持ち、過去entryの改変・削除・並べ替えを検証で検出する。カード発行、執筆、レビュー、承認判断、作者交代の例外はすべて記録する。
+- 失敗時復旧: 検証が赤いまま次へ進まない（既存修理ルールの原則を継承）。修理は最小範囲の機械的修正に限り、物語内容の書き換えは作者の修整（version+1）として扱う。状態が不整合なら無理に進めず、監査ログに停止理由を残して報告する。
+- 原子性: カード・エピソード・台帳・監査ログ・stateの更新は1コミットにまとめる。force push禁止。
+
+## 11. 自動検証
+
+- `scripts/ss-first.js validate [repoRoot]`: ワークスペース全体を検証（カード/エピソード/台帳/state/監査ログ、参照解決、重複、レビュー機械判定、台帳整合）。
+- `scripts/validate.js`: `ss-first/` が存在する場合に上記を組み込み、成功メッセージにSS-first件数を表示する。既存のGitHub Actions Validateがそのまま実行するため、workflowファイルの変更は不要（本実装でも変更していない）。
+- `test/ss-first.test.js`: パイロットの失敗型（文字化け、自己レビュー誤認、台帳不一致、提案の約束誤分類、knowledge_fact出典なし、数値・人物名混入、監査ログ改変、重複idempotency_key）が検出されることと、正常系が通ることを固定する。
+
+## 12. 既存資産の継承（将来接続マッピング）
+
+切替は別承認だが、接続可能性は設計時点で確保する。
+
+| 既存資産 | SS-firstでの扱い |
+|---|---|
+| キャラクタープロフィール | 正本のまま。owner_aiはSS内では所有権として使わないが、履歴として保持 |
+| DIARY_VOICE_GUIDE | 視点・欲求・摩擦の仮説集として作者資料に継承。会話はDIALOGUE_VOICE_GUIDEで校正 |
+| interaction_log | 承認済み台帳の observed_event / commitment_candidate をevent形式へ変換可能（event_id採番、confirmed_facts、character_knowledgeは承認時に人間/GMが付与） |
+| 関係性マトリクス | 台帳では数値を変えない。relationship_eventの蓄積を根拠に、切替後にGMが提案し人間が承認する形を想定 |
+| 人格状態スナップショット | 担当AI所有のまま凍結。切替後は「作者資料」として読み、更新は承認済み事実を根拠に別途設計 |
+| Episode Theater | beat形式とversion管理を継承済み。公開済みエピソードはcontinuity_refsの参照先になり得る |
+| 日記・私信履歴 | 削除せず履歴として保持。SSの題材・フックの出典になる |
+| GM day_plan / Operations | 切替まで不変更。日付進行と保護日の思想のみ継承 |
+
+## 13. パイロットとの分離と切替条件
+
+- パイロット（PR #7、`pilot/ss-first/`）は非正史実験として分離し、本実装へ成果物をコピーしない。パイロットの2作品を正史候補に昇格させる場合も、本形式へ書き直してPeerレビューと人間承認を通す。
+- 切替（本番運用開始、旧slot終了の確定、正史への書き込み開始）は別途ユーザーの明示承認が必要。本設計・本実装はその承認を先取りしない。
+- 切替判断の材料: 作者交代とPeerレビューを実際に回した実績、continuity_refs付きカードの実績、トーンの多様性、台帳検証の実効性、運用負荷の評価（`ss-first/evaluations/`）。
+
+## 14. 従来仕様への反対意見（設計者見解）
+
+- 担当キャラクター制の所有権レビューは、公平さの代償として会話を成立させなくしていた。SS-firstでは所有権を外し、代わりに「固定プロフィールと確定正史は破れない」「Peerは連続性のみ見る」「正史化は人間承認」という3点で安全を担保する方が、目的（会話劇が見たい）に合っている。
+- 日記を主成果物にする形式は、独白と段取りを量産する。日記は余韻メモに降格すべきであり、主成果物は場面であるべきだ。
+- 関係性数値や人格状態の自動更新は、物語より管理を肥大化させる。台帳は事実だけを残し、数値化は人間の判断を挟むべきだ。
