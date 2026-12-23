@@ -170,14 +170,14 @@
     "PILOT-DAY-3の放課後、ひより・すみれ・透子は寮の共用ラウンジで紅茶と焼き菓子のあるテーブルを囲んだ。",
     "ひよりはテーブルの写真を撮ろうとして、画面内の配置を調整した。",
     "透子はカップの縁に窓が反射していることに気づき、ひよりに伝えた。",
-    "すみれはカップと皿の位置を整え、反射や影を含めた構図を提案した。",
+    "すみれは自分のカップの位置を少し整え、反射を残す構図に同意した。透子は皿の影が窓の形に似ていると指摘した。",
     "ひよりは写真の構図を変えたが、本文中では撮影やSNSへの投稿は確定していない。"
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
-    "status": "pending_peer_review",
-    "reviewer_ai": null,
+    "status": "pass",
+    "reviewer_ai": "Muse",
     "review_scope": "continuity_only",
-    "notes": "ChatGPT authored. Awaiting actual Muse peer review; no self-review is represented as cross-AI review."
+    "notes": "Muse peer review reported by the user in conversation: PASS with non-blocking ADVISORY. Voice and Story Card constraints were assessed as good; Toko's observation changed the composition. Advisory: the original ledger fact overstated Sumire's contribution. The ledger wording was narrowed to her adjusting her cup position and agreeing to retain the reflection; Toko is credited with noticing the plate shadow. No blocking issue. This is a conversation-reported review, not a GitHub-native review event."
   }
 }
