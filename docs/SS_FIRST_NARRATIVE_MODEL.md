@@ -151,7 +151,7 @@ Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実
 
 ## 15. 独立監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第21節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
+> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第23節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
 
 ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定した。対応の再現テストは `test/ss-first-audit.test.js`。
 
@@ -194,7 +194,7 @@ ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定し�
 
 ## 16. 再監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-> 監査履歴。現行仕様は第21節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
+> 監査履歴。現行仕様は第23節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
 
 ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テストは `test/ss-first-reaudit.test.js`。
 
@@ -257,7 +257,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - `--confirm-process-stopped yes` は運用者の自己申告であり、コードが所有プロセスの停止を認証するものではない。補助として同一マシン上でowner pidの生存確認を行い、生存しているように見える場合は復旧を拒否する（pid再利用等で誤判定の場合は `--force-pid-alive yes` の明示が必要）。共有作業ツリーや複数端末ではpidだけで停止を判断できないため、生存確認は認証として扱わない。監査ログには旧ownerの識別情報（pid・actor・token・取得時刻）、確認が自己申告である旨、pid生存確認の結果、force使用の有無を記録する。
 
 ## 19. 復旧ゲート引き継ぎの競合窓解消と現行仕様（2026-12-23）
-現行仕様は第1〜14節と第22節（第15〜21節は監査履歴）。
+現行仕様は第1〜14節と第23節（第15〜22節は監査履歴）。
 - 復旧ゲートは2枚の交互ファイル `.ops-recovery.lock` / `.ops-recovery-2.lock` で、通常opsは両方を確認する（lock取得前と取得直後の二重確認）。
 - 中断した復旧のゲート引き継ぎは、まずもう一方のゲートをO_EXCLで作成（引き継ぎ同士の直列化点）してから旧ゲートをquarantine名へrenameする。したがって引き継ぎのどの瞬間にも少なくとも1枚のゲートが存在し、通常opsが「復旧なし」を観測する競合窓はない。旧ゲート所有者が確認時から変化していた場合は復元して中止する。
 - 新ゲート作成後・旧ゲートquarantine前にクラッシュすると両ゲートが残る（fail-closed）。再実行時は一方をquarantineし、残るゲートを引き継ぐ（直列化と所有者置換の現行方式は第20節）。
@@ -265,7 +265,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - 回帰テスト `test/ss-first-gate-takeover.test.js` が、引き継ぎ競合窓への通常ops注入、引き継ぎ途中クラッシュと再実行、両ゲート残留からの再開、複数recover-lockと通常opsの子プロセス競合、各phase失敗時のゲート扱いを決定的に検証する。
 
 ## 20. 両ゲート残留からの復旧直列化と現行仕様（2026-12-23）
-現行仕様は第1〜14節と第22節（第15〜21節は監査履歴）。
+現行仕様は第1〜14節と第23節（第15〜22節は監査履歴）。
 - 復旧同士の直列化は復旧claim `.ops-recovery-claim.lock`（O_EXCL）が担う。`recover-lock` はゲートに触れる前にclaimを取得し、監査ログ更新完了まで保持する。通常opsは両ゲートに加えてclaimも確認する（lock取得前と取得直後の二重確認）。
 - 中断した復旧のclaim引き継ぎは、所有pidが生存していないことを確認できた場合（またはforce明示時）のみ行う。旧claimをquarantine名へrename（直列化点は1つだけが勝つ）し、quarantineした所有者tokenが確認時の所有者と一致することを検証する。新しいclaimを誤って隔離していた場合は復元して中止する。その後、新claimをO_EXCLで作成する。途中で別復旧が新claimを取得した場合は、その復旧が正当な保持者であり、こちらは退く。
 - 両ゲート残留からの再開はclaimの内側でのみ行う。片方のゲートをquarantineした後、残るゲートの所有者が確認時から変化していないことを検証してから、所有者記録をtemp file+fsync+renameで原子的に置換する（無条件上書き・部分書き込みの観測はしない）。lock/gate/claimファイルの作成も、完成した所有者記録をtemp fileに書いてからhard linkで配置するため、部分書き込みは観測されない。
@@ -276,7 +276,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - 回帰テスト `test/ss-first-recovery-claim.test.js` が、両ゲート残留から片方quarantine直後への2つ目の復旧・通常ops注入、子プロセス同時起動で成功が1つだけであること、引き継ぎ途中クラッシュと再実行、claim引き継ぎ窓への別復旧注入を決定的に検証する。
 
 ## 21. 自己監査（PR #8）への対応（2026-12-23）
-現行仕様は第1〜14節と第22節（第15〜21節は監査履歴）。再現テストは `test/ss-first-self-audit.test.js`。
+現行仕様は第1〜14節と第23節（第15〜22節は監査履歴）。再現テストは `test/ss-first-self-audit.test.js`。
 - **journalとrecover-lockの組み合わせ（B1）**: `recover-lock` はclaim＋ゲート取得後、残留lockのquarantine前に未解決トランザクションjournalを復旧する（committingは全戻し、committedは掃除のみ）。通常操作のcommit途中クラッシュ（journal=committing＋一部新版＋lock残留）でも、混合状態を確定させずに復旧できる。`atomicWriteFiles` 自体も既存journal（`.prev` 含む）があれば上書きせずfail-closedで拒否する。
 - **cleanup削除順序**: journal掃除は `.prev` → backup/tmp → journal の順。成功commit直後クラッシュで「journalなし・`.prev` あり・backupなし」となり復旧がthrowし続ける状態を作らない。旧順序で残ったその形状も、確定済みとして掃除できる。
 - **pid生存確認**: `EPERM`（別uidの生存プロセス）はaliveとして扱う。生存中lockをforceなしで奪えない。
@@ -289,7 +289,7 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - **読み込みfail-closed**: `ss-first/cards|episodes|ledger` ディレクトリ欠落、`.JSON` 等の未知ファイル、JSON破損は検証エラーとして表面化し、黙って読み飛ばさない（ops経路も同様に拒否）。
 
 ## 22. 再自己監査（PR #8）への対応と現行仕様（2026-12-23）
-現行仕様は第1〜14節と本節（第15〜21節は監査履歴）。再現テストは `test/ss-first-reaudit2.test.js`。
+現行仕様は第1〜14節と第23節（第15〜22節は監査履歴）。再現テストは `test/ss-first-reaudit2.test.js`。
 - **生存中lockとjournal（P1-1）**: `recover-lock` はlock所有者のpid生存確認をjournal復旧より前に行う。生存中（forceなし）ならjournal・lock・ファイルに一切触れず拒否する。第21節の「claim＋ゲート取得後、quarantine前にjournal復旧」はこの順序に読み替える。
 - **journal復旧の原子性（P1-2/P1-3）**: ロールバック完了後にjournal phaseを `rolled_back` へ原子的に更新してからcleanup削除に入る。cleanup途中クラッシュでも再復旧でき、永久brickにならない。journalはschema検証（phase enum、entries必須・型、パスは作業ツリー内相対範囲、tmp/backup対応）を行い、未知phase・欠落・ツリー外パスはfail-closedで手動確認を要求する（混合状態を静かに確定させない）。
 - **evidence正規化（P1-4）**: 使い回し検出は正規化キーで行う。先行ゼロ、`pull/` と `issues/` の表記違い、`discussion_r` のハイフン有無では回避できない。
@@ -298,3 +298,10 @@ ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-fir
 - **承認者allowlist（P1-7）**: 人間承認者はallowlist（がれな / garena / garena123-git）のみ。名前はNFKC全角折り畳み・ゼロ幅除去・空白/大小文字正規化後に判定し、AI名変形・架空名は拒否される。`human:<name>` actorもallowlist内のみ既知actorとして扱う。
 - **canonical approvedの定義と監査対応（P1-8）**: `canonical_status=approved` は「人間承認済みの正史候補」であり、それ自体は正史への書き込みではない。正史記録への反映は `canon_writes_enabled` と切替承認で別途ゲートされるため、切替前（`canon_writes_enabled=false`）にapprovedが存在すること自体は設計どおりである。ただしcandidate/approved/rejectedには対応する監査記録（`review_recorded`、`ledger_candidate`、`ledger_<decision>` のapprover/episode_hash/evidence束縛）が必須で、直接編集だけの承認はworkspace検証エラーになる。
 - **evidence真正性（B2）**: validatorが確認するのは形式と束縛までで、参照先の実在・作者・stateは確認しない。**evidenceはポインタであり、真正性は未担保である。** 切替・正史承認を認証済みとして扱う条件として、信頼境界（CI等）での外部検証が必須である。任意検証スクリプト `scripts/ss-first-evidence-verify.js` がGitHub APIで実在・作者（人間承認は `garena123-git`）・レビューstate（APPROVED）を確認する。外部検証を通っていない承認を「認証済み」と主張しない。
+
+## 23. 再自己監査の残P1への対応と現行仕様（2026-12-24）
+現行仕様は第1〜14節と本節（第15〜22節は監査履歴）。再現テストは `test/ss-first-reaudit3.test.js`。
+- **休眠切替承認の禁止（残P1-1）**: `cutover_approval` の各scopeは、そのscopeに対応する状態が既に有効な場合にのみ存在できる（production scopeは `mode=production`、canon_writes scopeは `canon_writes_enabled=true`、legacy_slot scopeは旧slot再開状態のときのみ）。`target` が現在の切替前状態を記述していて束縛チェックを通る形でも、切替前stateに承認記録を先置きすることは検証エラー。正当な遷移手順は、承認記録と、それが許可する状態変更を同一コミットで反映することであり、承認だけを先に置いて後から状態を書き換える運用はしない。
+- **owner記録破損時のfail-closed（残P1-2）**: lock/gate/claimファイルが存在しても所有者記録が破損・不正（token/pid欠落等）なら、pid生存確認ができないため所有者不明（生存の可能性あり）として扱う。`recover-lock` はforce明示なしではjournal・lock・ゲートに触れず拒否する。ゲートに控えた `previous_owner` が不正な場合も同様。停止確認に基づくforce（`--force-pid-alive yes`、監査記録あり）の場合のみ進行できる。
+- **journal symlink escape防止（残P1-3）**: journal entryのfile/tmp/backup、原子的書き込みの対象、journalファイル自体について、作業ツリー内のsymlinkコンポーネント（ファイル自体・親ディレクトリ）を拒否し、実パスが作業ツリー内であることを確認する。backup symlink経由でツリー外ファイル内容をロールバックで取り込む経路はfail-closedで手動確認を要求する。
+- **監査detail照合**: 監査対応検証のdetail照合は部分文字列一致ではなく空白区切りトークンの完全一致で行う（`approver=garena` は `approver=garena123-git` の記録に一致しない）。
