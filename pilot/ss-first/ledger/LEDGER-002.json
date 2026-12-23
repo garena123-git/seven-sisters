@@ -1,0 +1,33 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-002",
+  "episode_id": "EP-PILOT-002",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "三人は図書室の窓際で三枚の風景写真をしおりの候補として見比べた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "dialogue_fact",
+      "text": "乃々花は中庭の写真、ひよりは校舎の影、透子は窓に映った雲の写真を選んだ。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "三人は一枚に決めず、各写真で試作品を作って使いやすさを比べる案を出した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "knowledge_fact",
+      "text": "ひよりは写真をSNSへ投稿するとは決めていない。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "試作品づくりは場面内の提案であり、実施済みの事実ではない。SNS公開の承諾・投稿は発生していない。"
+}
