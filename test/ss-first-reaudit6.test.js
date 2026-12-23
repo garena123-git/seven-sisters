@@ -70,3 +70,62 @@ test("再監査P2-1: verifyEvidence/validateEvidence/CLIの未知kindを拒否",
   assert.equal(cli.status, 2, cli.stderr);
   assert.match(cli.stderr, /--kind/);
 });
+
+// --- P2-2: orphan sweep must not follow a symlinked sweep directory ---
+test("再監査P2-2: sweep対象ディレクトリが外部symlinkなら隔離を拒否し外部ファイルを動かさない", () => {
+  const root = makeWorkspace();
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), "ss-first-outside6-"));
+  try {
+    const base = path.join(root, "ss-first");
+    // Broken journal (dangling symlink) so quarantine would be eligible.
+    fs.symlinkSync(path.join(base, "no-such-target"), path.join(base, ".ops-journal"));
+    // cards/ is a symlink to an external directory holding a tmp-looking file.
+    const externalTmp = path.join(outside, "victim.json.tmp-123");
+    fs.writeFileSync(externalTmp, "EXTERNAL");
+    fs.rmSync(path.join(base, "cards"), { recursive: true });
+    fs.symlinkSync(outside, path.join(base, "cards"), "dir");
+    assert.throws(() => ops.recoverBrokenJournal(root, RECOVER), /sweep対象|fail-closed/);
+    assert.equal(fs.readFileSync(externalTmp, "utf8"), "EXTERNAL", "外部ファイルは移動されていない");
+    assert.ok(fs.lstatSync(path.join(base, ".ops-journal")).isSymbolicLink(), "journalも未隔離");
+    assert.equal(fs.existsSync(path.join(base, ".ops-quarantine")), false, "隔離先も作られていない");
+    // Removing the symlink restores the explicit quarantine path.
+    fs.unlinkSync(path.join(base, "cards"));
+    fs.mkdirSync(path.join(base, "cards"));
+    const r = ops.recoverBrokenJournal(root, RECOVER);
+    assert.ok(r.journal_quarantined.files.length >= 1);
+    assert.equal(r.workspace_validation.ok, true);
+    assert.equal(fs.readFileSync(externalTmp, "utf8"), "EXTERNAL");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
+
+// --- P2-3: corrupt audit_log blocks quarantine before anything moves ---
+test("再監査P2-3: audit_log破損時はjournal隔離を実行せず拒否する", () => {
+  const root = makeWorkspace();
+  try {
+    const base = path.join(root, "ss-first");
+    fs.symlinkSync(path.join(base, "no-such-target"), path.join(base, ".ops-journal"));
+    const auditFile = path.join(base, "audit_log.json");
+    fs.writeFileSync(auditFile, "{ broken json");
+    assert.throws(() => ops.recoverBrokenJournal(root, RECOVER), /audit_log.*読み取れません|監査記録を残せない/);
+    assert.ok(fs.lstatSync(path.join(base, ".ops-journal")).isSymbolicLink(), "journalは隔離されていない");
+    assert.equal(fs.existsSync(path.join(base, ".ops-quarantine")), false);
+    assert.equal(fs.readFileSync(auditFile, "utf8"), "{ broken json", "audit_logも不変");
+    // Shape-corrupt audit (valid JSON, no entries) is refused the same way.
+    fs.writeFileSync(auditFile, JSON.stringify({ schema_version: "1.0" }));
+    assert.throws(() => ops.recoverBrokenJournal(root, RECOVER), /audit_log.*形式が不正/);
+    assert.ok(fs.lstatSync(path.join(base, ".ops-journal")).isSymbolicLink());
+    // Restoring a readable audit log lets the quarantine complete WITH record.
+    fs.writeFileSync(auditFile, JSON.stringify(makeAudit(), null, 2));
+    const r = ops.recoverBrokenJournal(root, RECOVER);
+    assert.ok(r.journal_quarantined.files.length >= 1);
+    const audit = JSON.parse(fs.readFileSync(auditFile, "utf8"));
+    const rec = audit.entries.find((e) => e.action === "journal_quarantined");
+    assert.ok(rec, "journal_quarantined監査記録がある");
+    assert.match(rec.detail, /workspace_validation=ok/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});

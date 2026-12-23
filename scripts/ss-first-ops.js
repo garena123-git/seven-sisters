@@ -392,6 +392,24 @@ function recoverLock(root, opts = {}) {
   }
 }
 
+// The audit log must be readable and appendable before any recovery
+// step whose only record is an audit entry (journal quarantine).
+// Throws without touching anything when it is not.
+function assertAuditLogReadable(auditFile) {
+  if (!lstatOrNull(auditFile)) {
+    throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed、journal隔離は実行しません）。");
+  }
+  let parsed;
+  try {
+    parsed = readJson(auditFile);
+  } catch (e) {
+    throw new Error("audit_log.jsonが読み取れません（fail-closed、監査記録を残せないためjournal隔離は実行しません）: " + e.message);
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.entries)) {
+    throw new Error("audit_log.jsonの形式が不正です（entries配列がありません。fail-closed、journal隔離は実行しません）: " + auditFile);
+  }
+  return parsed;
+}
 function recoverLockUnderClaim(root, opts = {}) {
   const actor = requireActor(opts);
   if (!opts.reason || !String(opts.reason).trim()) throw new Error("recover-lockには理由（reason）が必須です。");
@@ -561,6 +579,13 @@ function recoverLockUnderClaim(root, opts = {}) {
       recoverJournal(journalFileFor(root));
     } catch (e) {
       if (!opts.quarantineBrokenJournal || !e.brokenJournal) throw e;
+      // The quarantine decision must be audit-recorded before the gate
+      // is released. If audit_log itself is unreadable/corrupt, moving
+      // the journal first would strand the quarantine with no record
+      // (and a held gate). Verify the audit log can be read and
+      // appended to BEFORE touching the journal; otherwise refuse with
+      // journal and gate untouched (fail-closed).
+      assertAuditLogReadable(auditFile);
       journalQuarantine = quarantineBrokenJournal(root, e);
       phase = "quarantined"; // audit record must complete before gate release
     }
@@ -642,7 +667,19 @@ function recoverLockUnderClaim(root, opts = {}) {
         && typeof e.detail === "string"
         && e.detail.includes('"token":"' + previousOwner.token + '"'));
     let auditLog = existingAudit;
+    let workspaceValidation = null;
     if (journalQuarantine) {
+      // Surface the post-quarantine workspace state immediately: a
+      // quarantine can finalize a mixed state, and that must not stay
+      // invisible until the next operation. Validation failure does
+      // not block the audit record (the quarantine already happened);
+      // it is recorded in the entry and returned to the caller.
+      try {
+        validateOrThrow(root, loadAll(root));
+        workspaceValidation = { ok: true };
+      } catch (e) {
+        workspaceValidation = { ok: false, error: e.message };
+      }
       auditLog = appendAuditEntry(auditLog, {
         recorded_at: nowIso(opts), actor, action: "journal_quarantined", target_id: ".ops-journal",
         detail: "reason=" + opts.reason
@@ -650,6 +687,8 @@ function recoverLockUnderClaim(root, opts = {}) {
           + (opts.forcePidAlive ? " force_pid_alive=yes" : "")
           + " quarantine_dir=.ops-quarantine"
           + " quarantined_files=" + journalQuarantine.files.join(",")
+          + " workspace_validation=" + (workspaceValidation.ok ? "ok" : "failed")
+          + (workspaceValidation.ok ? "" : " workspace_error=" + JSON.stringify(workspaceValidation.error))
           + " error=" + JSON.stringify(journalQuarantine.error)
       });
     }
@@ -675,7 +714,7 @@ function recoverLockUnderClaim(root, opts = {}) {
     atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
     phase = "completed";
     completed = true;
-    return { recovered: true, previous_owner: previousOwner, pid_alive_check: pidCheck, resumed_interrupted_recovery: resumed, journal_quarantined: journalQuarantine };
+    return { recovered: true, previous_owner: previousOwner, pid_alive_check: pidCheck, resumed_interrupted_recovery: resumed, journal_quarantined: journalQuarantine, workspace_validation: workspaceValidation };
   } catch (e) {
     // Gate release on failure is allowed only before the quarantine. After
     // it, any failure (crash or ordinary I/O error alike) keeps the gate so
@@ -1093,11 +1132,37 @@ function quarantineBrokenJournal(root, cause) {
   if (qstat && (qstat.isSymbolicLink() || !qstat.isDirectory())) {
     throw new Error("隔離先 .ops-quarantine が通常ディレクトリではありません（fail-closed）: " + qdir);
   }
+  // Pre-validate every directory the orphan sweep will read BEFORE
+  // moving anything: if e.g. ss-first/cards is a symlink to a directory
+  // outside the tree, readdir+rename through it would move external
+  // *.json.tmp-* files into the quarantine. A symlinked/non-directory
+  // sweep target (or a realpath escaping the workspace) refuses the
+  // whole quarantine, fail-closed, with nothing moved.
+  const sweepDirs = [base, path.join(base, "cards"), path.join(base, "episodes"), path.join(base, "ledger")];
+  const realBase = (() => { try { return fs.realpathSync(base); } catch (_) { return path.resolve(base); } })();
+  for (const d of sweepDirs) {
+    const st = lstatOrNull(d);
+    if (!st) continue;
+    if (st.isSymbolicLink() || !st.isDirectory()) {
+      throw new Error("journal隔離のsweep対象が通常ディレクトリではありません（fail-closed、何も隔離していません）: " + d);
+    }
+    let real;
+    try { real = fs.realpathSync(d); } catch (_) { real = path.resolve(d); }
+    if (real !== realBase && !real.startsWith(realBase + path.sep)) {
+      throw new Error("journal隔離のsweep対象の実パスがワークスペース外です（fail-closed、何も隔離していません）: " + d);
+    }
+  }
   fs.mkdirSync(qdir, { recursive: true });
   const stamp = process.pid + "-" + crypto.randomBytes(6).toString("hex");
   const moved = [];
   const move = (file) => {
     if (!lstatOrNull(file)) return;
+    // Defense in depth: the file's parent must be a real directory
+    // inside the workspace (referenced artifacts already passed
+    // symlinkEscapeError, orphan sweep dirs were pre-validated).
+    const parent = path.dirname(path.resolve(file));
+    const pst = lstatOrNull(parent);
+    if (!pst || pst.isSymbolicLink() || !pst.isDirectory()) return;
     const rel = path.relative(base, path.resolve(file));
     const name = rel.split(path.sep).join("__") + ".quarantined-" + stamp;
     fs.renameSync(file, path.join(qdir, name));
@@ -1130,7 +1195,7 @@ function quarantineBrokenJournal(root, cause) {
   // Orphaned ops artifacts whose journal is unreadable (e.g. dangling
   // symlink): sweep the naming-convention leftovers so loadAll does
   // not brick on unknown files after quarantine.
-  for (const d of [base, path.join(base, "cards"), path.join(base, "episodes"), path.join(base, "ledger")]) {
+  for (const d of sweepDirs) {
     let names = [];
     try { names = fs.readdirSync(d); } catch (_) { continue; }
     for (const f of names) {
