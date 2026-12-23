@@ -805,11 +805,21 @@ function atomicWriteFiles(writes, opts = {}) {
     const tmp = journalFile + ".tmp-" + process.pid + "-" + crypto.randomBytes(8).toString("hex");
     journalTmp = tmp;
     const fd = fs.openSync(tmp, "wx");
+    let tmpInode;
     try {
       fs.writeSync(fd, JSON.stringify({ phase, entries }, null, 2) + "\n");
       fs.fsyncSync(fd);
+      const st = fs.fstatSync(fd, { bigint: true });
+      tmpInode = { dev: String(st.dev), ino: String(st.ino) };
     } finally { fs.closeSync(fd); }
     if (opts.failDuringJournalWrite === phase) throw new Error("injected I/O error during journal write: " + phase);
+    if (opts.onBeforeJournalRename) opts.onBeforeJournalRename(tmp, phase);
+    // TOCTOU: the tmp we wrote must still be the same inode at rename
+    // time; a swapped tmp must not become the journal.
+    const nowTmp = devIno(tmp);
+    if (nowTmp.dev !== tmpInode.dev || nowTmp.ino !== tmpInode.ino || regularFileError(tmp)) {
+      throw new Error("journal tmpがrename直前に差し替えられています（fail-closed）: " + tmp);
+    }
     if (fs.existsSync(journalFile)) fs.renameSync(journalFile, journalFile + ".prev");
     fs.renameSync(tmp, journalFile);
     try { const dfd = fs.openSync(path.dirname(journalFile), "r"); fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (_) {}
@@ -849,6 +859,17 @@ function atomicWriteFiles(writes, opts = {}) {
     writeJournal("committing");
     let renames = 0;
     for (const e of entries) {
+      if (opts.onBeforeRename) opts.onBeforeRename(e);
+      // TOCTOU: verify the tmp is still the inode recorded in the
+      // committing journal right before renaming it into place. A tmp
+      // swapped after the journal was written must not be committed;
+      // throwing here rolls the whole transaction back to all-old.
+      const nowTmp = devIno(e.tmp);
+      if (e.tmp_ino !== null && (nowTmp.dev !== String(e.tmp_dev) || nowTmp.ino !== String(e.tmp_ino))) {
+        throw new Error("tmpファイルがrename直前に差し替えられています（inode不一致、fail-closed）: " + e.tmp);
+      }
+      const tmpErr = regularFileError(e.tmp);
+      if (tmpErr) throw new Error("tmpファイルが不正です（fail-closed）: " + tmpErr);
       fs.renameSync(e.tmp, e.file);
       renames++;
       if (opts.simulateCrashAfterRenames === renames) {
@@ -989,8 +1010,16 @@ function journalEntryFileError(journalFile, file) {
 function writeJournalAtomic(journalFile, journal) {
   const tmp = journalFile + ".tmp-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
   const fd = fs.openSync(tmp, "wx");
-  try { fs.writeSync(fd, JSON.stringify(journal, null, 2) + "\n"); fs.fsyncSync(fd); }
-  finally { fs.closeSync(fd); }
+  let tmpInode;
+  try {
+    fs.writeSync(fd, JSON.stringify(journal, null, 2) + "\n"); fs.fsyncSync(fd);
+    const st = fs.fstatSync(fd, { bigint: true });
+    tmpInode = { dev: String(st.dev), ino: String(st.ino) };
+  } finally { fs.closeSync(fd); }
+  const nowTmp = devIno(tmp);
+  if (nowTmp.dev !== tmpInode.dev || nowTmp.ino !== tmpInode.ino || regularFileError(tmp)) {
+    throw new Error("journal tmpがrename直前に差し替えられています（fail-closed）: " + tmp);
+  }
   if (fs.existsSync(journalFile)) fs.renameSync(journalFile, journalFile + ".prev");
   fs.renameSync(tmp, journalFile);
   fsyncDir(path.dirname(journalFile));

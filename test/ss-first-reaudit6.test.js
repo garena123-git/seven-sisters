@@ -129,3 +129,25 @@ test("再監査P2-3: audit_log破損時はjournal隔離を実行せず拒否す�
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+// --- P3: tmp swap TOCTOU + quarantine artifacts are gitignored ---
+test("再監査P3: tmp差し替えをrename直前inode照合で拒否し全戻し、.ops-*はgitignore対象", () => {
+  const root = makeWorkspace();
+  try {
+    const base = path.join(root, "ss-first");
+    const target = path.join(base, "cards", "SS-CARD-0001.json");
+    const original = JSON.stringify({ v: 1 });
+    fs.writeFileSync(target, original);
+    assert.throws(() => ops.atomicWriteFiles([{ file: target, data: { v: 2 } }], {
+      journalFile: path.join(base, ".ops-journal"),
+      onBeforeRename: (e) => { fs.unlinkSync(e.tmp); fs.writeFileSync(e.tmp, JSON.stringify({ v: "SWAPPED" })); }
+    }), /差し替え|inode/);
+    assert.equal(fs.readFileSync(target, "utf8"), original, "差し替え内容はコミットされず全戻し");
+    assert.equal(fs.existsSync(path.join(base, ".ops-journal")), false, "journalは復旧済み");
+    const gitignore = fs.readFileSync(path.join(__dirname, "..", ".gitignore"), "utf8");
+    assert.match(gitignore, /^ss-first\/\.ops-\*$/m);
+    assert.match(gitignore, /^ss-first\/\.ops-quarantine\/$/m);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
