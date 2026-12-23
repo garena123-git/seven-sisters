@@ -6,6 +6,16 @@ Self-Maintenance is an independent repository-health function coordinated by GM 
 
 This function is independent of the GM game-operation mode (`shadow` / `active`) and the Visual Chronicle execution path. It must never be dispatched in the same run as a GM checkpoint or Visual Chronicle production.
 
+## Precedence over existing slot repair rules
+
+Self-Maintenance governs scheduled repository-health audits. It does not replace, suspend, or narrow the existing repair work defined by `AI_AGENT_GUIDE.md` and `specs/UPDATE_PROTOCOL.md`.
+
+When ChatGPT or Muse discovers a defect during ordinary slot execution or otherwise under the existing repair rules, that repair remains a separate, immediate operational responsibility. In particular, the rule that a red validation result or broken operational state must not be carried into the next slot takes precedence over the audit-only restrictions in this document.
+
+The Phase 1 write prohibition applies only to the scheduled Self-Maintenance audit executor and its audit run. It does not apply to ordinary character-slot execution, nor to the separate minimal mechanical repairs permitted or required by the existing repair rules. Such repairs must continue to follow the existing limits: minimum necessary mechanical changes, separate from character updates, no slot or game-date consumption, no unauthorized narrative edits, and the prescribed validation and atomic-commit procedure.
+
+Self-Maintenance must not be used as a reason to defer an urgent slot-blocking repair, and its audit report must not replace the existing repair and handoff reporting.
+
 ## Rollout
 
 ### Phase 1 — Audit-only foundation
@@ -13,7 +23,7 @@ This function is independent of the GM game-operation mode (`shadow` / `active`)
 - Read the latest `main` HEAD once and pin every repository read to that SHA.
 - Inspect implementation, schemas, specs, tests, workflows, and relevant data contracts.
 - Report reproducible defects, contradictions, missing coverage, and risk-ranked improvement proposals.
-- Do not modify repository files, create commits, dispatch workflows, or alter game state.
+- The scheduled audit executor must not modify repository files, create commits, dispatch workflows, or alter game state.
 - Record the report in the automation run output only. Do not write audit history into game-state files.
 
 ### Phase 2 — Isolated repair proposals
@@ -51,7 +61,7 @@ Audit findings must distinguish a confirmed defect from a suspected risk, design
 
 ### R0 — Report only
 
-All findings in Phase 1 are report-only. No writes are permitted, even when the fix appears trivial.
+All findings produced by the scheduled Phase 1 audit executor are report-only. That executor must not write or repair anything, even when a fix appears trivial. This restriction does not override the existing slot repair rules described above.
 
 ### R1 — Candidate for isolated repair
 
