@@ -338,7 +338,7 @@ test("自己監査P1-4: 承認済みEpisodeの作者交代をworkspaceで検証�
   let audit = makeAudit();
   audit = appendAuditEntry(audit, { recorded_at: "2026-12-24T09:00:00+09:00", actor: "NarrativeGM",
     action: "card_assigned", target_id: "SS-CARD-0002",
-    detail: "author=Muse / rotation_exception: next_author_ai=ChatGPT reason=相手AI実行不可" });
+    detail: "author=Muse / rotation_exception=yes next_author_ai=ChatGPT assigned_author_ai=Muse reason=相手AI実行不可" });
   assert.deepEqual(approvedPair("Muse", audit).errors, [], "例外記録があれば通る");
 });
 test("自己監査P1-4: 1カード複数Episode / 承認済みカード単独はerror", () => {

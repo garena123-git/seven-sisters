@@ -31,11 +31,30 @@
  *   - submitted_at/created_at is not before the target was created
  *     (--not-before).
  * Without a binding token and not-before bound, verification fails.
+ *
+ * Peer reviews additionally require:
+ *   - the GitHub author login to be in the peer author allowlist
+ *     (PEER_GITHUB_LOGINS, overridable via --peer-logins), and
+ *   - the declared reviewer_ai (--reviewer-ai, ChatGPT or Muse) to be
+ *     named in the body line "SS-FIRST-EVIDENCE-REVIEWER: <reviewer_ai>".
+ * Both participating AIs act through the repository owner's GitHub
+ * account, so the login alone cannot distinguish which AI reviewed;
+ * the allowlist proves the review came from the project's account,
+ * and the reviewer line binds the declared AI identity into the
+ * authenticated body. It remains a declaration, not cryptographic
+ * proof of which AI actually ran — see design doc section 25.
  */
-const { EVIDENCE_REPO, normalizeEvidenceReference, validateEvidence } = require("./ss-first");
+const { AUTHOR_AIS, EVIDENCE_REPO, normalizeEvidenceReference, validateEvidence } = require("./ss-first");
 
 // Human approvals must come from the repository owner's account.
 const HUMAN_GITHUB_LOGINS = ["garena123-git"];
+// Peer reviews must also come from a known project account. Both
+// participating AIs (ChatGPT / Muse) operate through the owner's
+// account, so this allowlist cannot by itself tell them apart; it
+// rejects reviews by unrelated accounts, and the reviewer_ai body
+// line (below) binds the declared identity.
+const PEER_GITHUB_LOGINS = ["garena123-git"];
+const REVIEWER_LINE_PREFIX = "SS-FIRST-EVIDENCE-REVIEWER: ";
 
 function evidenceApiPath(evidence) {
   const ref = String((evidence && evidence.reference) || "");
@@ -59,6 +78,11 @@ async function verifyEvidence(evidence, kind, fetchJson, opts = {}) {
   const bindingToken = typeof opts.bindingToken === "string" ? opts.bindingToken.trim() : "";
   const notBeforeMs = Date.parse(opts.notBefore || "");
   if (!bindingToken) return { ok: false, errors: ["evidence束縛トークン（bindingToken）が必須です。対象を特定できない証跡は真正性未担保として扱います。"] };
+  if (kind === "peer" && !AUTHOR_AIS.includes(opts.reviewerAi)) {
+    return { ok: false, errors: ["Peer evidence検証には宣言reviewer_ai（reviewerAi: " + AUTHOR_AIS.join("/") + "）が必須です: " + opts.reviewerAi] };
+  }
+  const peerLogins = Array.isArray(opts.peerLogins) && opts.peerLogins.length > 0
+    ? opts.peerLogins : PEER_GITHUB_LOGINS;
   if (!Number.isFinite(notBeforeMs)) return { ok: false, errors: ["evidence時刻下限（notBefore、対象作成時刻）が必須です: " + opts.notBefore] };
   const target = evidenceApiPath(evidence);
   if (!target) return { ok: false, errors: ["evidence.referenceをAPI参照へ変換できません: " + evidence.reference] };
@@ -73,6 +97,9 @@ async function verifyEvidence(evidence, kind, fetchJson, opts = {}) {
   if (!login) errors.push("evidence参照先に作者情報がありません: " + target.path);
   if (kind === "human" && login && !HUMAN_GITHUB_LOGINS.includes(login)) {
     errors.push("人間承認evidenceの作者がallowlist外です: " + login);
+  }
+  if (kind === "peer" && login && !peerLogins.includes(login)) {
+    errors.push("Peerレビューevidenceの作者がallowlist外です: " + login + "（allowlist: " + peerLogins.join("/") + "）");
   }
   if (target.type === "review" && record.state !== "APPROVED") {
     errors.push("PRレビューevidenceのstateがAPPROVEDではありません: " + record.state);
@@ -93,6 +120,10 @@ async function verifyEvidence(evidence, kind, fetchJson, opts = {}) {
   if (!body.split(/\r?\n/).some((line) => line.trim() === BINDING_LINE_PREFIX + bindingToken)) {
     errors.push("evidence本文に束縛行がありません（対象への承認と特定できません）: " + BINDING_LINE_PREFIX + bindingToken);
   }
+  if (kind === "peer"
+      && !body.split(/\r?\n/).some((line) => line.trim() === REVIEWER_LINE_PREFIX + opts.reviewerAi)) {
+    errors.push("Peer evidence本文にreviewer宣言行がありません（宣言reviewer_aiと束縛できません）: " + REVIEWER_LINE_PREFIX + opts.reviewerAi);
+  }
   // Time binding: a review predating the target cannot approve it.
   const submittedMs = Date.parse(record.submitted_at || record.created_at || "");
   if (!Number.isFinite(submittedMs)) {
@@ -105,6 +136,7 @@ async function verifyEvidence(evidence, kind, fetchJson, opts = {}) {
     errors,
     canonical_key: normalizeEvidenceReference(evidence.reference),
     author_login: login || null,
+    reviewer_ai: kind === "peer" ? opts.reviewerAi : null,
     state: record.state || null,
     submitted_at: record.submitted_at || record.created_at || null
   };
@@ -127,7 +159,9 @@ if (require.main === module) {
       return res.json();
     };
     verifyEvidence({ source: opt.source, reference: opt.reference }, opt.kind || "human", fetchJson,
-      { bindingToken: opt["binding-token"], notBefore: opt["not-before"] })
+      { bindingToken: opt["binding-token"], notBefore: opt["not-before"],
+        reviewerAi: opt["reviewer-ai"],
+        peerLogins: opt["peer-logins"] ? opt["peer-logins"].split(",").map((x) => x.trim()).filter(Boolean) : undefined })
       .then((r) => {
         process.stdout.write(JSON.stringify(r, null, 2) + "\n");
         if (!r.ok) process.exitCode = 1;
@@ -136,4 +170,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { evidenceApiPath, verifyEvidence, HUMAN_GITHUB_LOGINS, BINDING_LINE_PREFIX };
+module.exports = { evidenceApiPath, verifyEvidence, HUMAN_GITHUB_LOGINS, PEER_GITHUB_LOGINS, BINDING_LINE_PREFIX, REVIEWER_LINE_PREFIX };

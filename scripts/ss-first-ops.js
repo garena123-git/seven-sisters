@@ -84,8 +84,28 @@ function loadAll(root) {
   const base = baseDir(root);
   const stateFile = path.join(base, "state.json");
   const auditFile = path.join(base, "audit_log.json");
-  if (!fs.existsSync(stateFile)) throw new Error("ss-first/state.jsonが欠落しています（fail-closed）。");
-  if (!fs.existsSync(auditFile)) throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed）。");
+  if (!lstatOrNull(stateFile)) throw new Error("ss-first/state.jsonが欠落しています（fail-closed）。");
+  if (!lstatOrNull(auditFile)) throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed）。");
+  // Mirror loadWorkspace's top-level allowlist so ops and validate
+  // never operate on different views of the workspace.
+  const allowed = new Set(["README.md", "state.json", "audit_log.json", "cards", "episodes", "ledger", "evaluations"]);
+  for (const f of fs.readdirSync(base).sort()) {
+    if (allowed.has(f) || f.startsWith(".ops")) continue;
+    throw new Error("ss-first/" + f + ": 未知のファイル/ディレクトリです（fail-closed、読み飛ばしません）。");
+  }
+  const evalDir = path.join(base, "evaluations");
+  const evalStat = lstatOrNull(evalDir);
+  if (evalStat) {
+    if (evalStat.isSymbolicLink() || !evalStat.isDirectory()) {
+      throw new Error("ss-first/evaluations: 通常ディレクトリではありません（fail-closed）。");
+    }
+    for (const f of fs.readdirSync(evalDir).sort()) {
+      if (f === "README.md") continue;
+      if (!f.endsWith(".json")) throw new Error("ss-first/evaluations/" + f + ": 未知のファイルです（fail-closed）。");
+      const err = regularFileError(path.join(evalDir, f));
+      if (err) throw new Error("ss-first/evaluations/" + f + "（fail-closed）: " + err);
+    }
+  }
   return {
     base, stateFile, auditFile,
     state: readJson(stateFile),
@@ -1219,7 +1239,8 @@ function assignCard(root, cardId, authorAi, opts = {}) {
     if (!opts.exceptionReason || !String(opts.exceptionReason).trim()) {
       throw new Error("作者交代違反: 次作者は " + nextAuthor + " です。" + authorAi + " への割当には例外理由（exceptionReason）が必須です。");
     }
-    detail += " / rotation_exception: next_author_ai=" + nextAuthor + " reason=" + opts.exceptionReason;
+    detail += " / rotation_exception=yes next_author_ai=" + nextAuthor
+      + " assigned_author_ai=" + authorAi + " reason=" + opts.exceptionReason;
   }
   entry.data.status = "assigned";
   entry.data.assigned_author_ai = authorAi;

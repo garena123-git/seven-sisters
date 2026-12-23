@@ -118,8 +118,28 @@ const MOJIBAKE_PATTERNS = [
 ];
 
 function isText(v) { return typeof v === "string" && v.trim().length > 0; }
-function isDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + "T00:00:00Z")); }
-function isTimestamp(v) { return typeof v === "string" && Number.isFinite(Date.parse(v)); }
+function isDate(v) {
+  // Real calendar dates only: Date.parse rolls 2026-02-30 over to
+  // March, so round-trip the components instead of trusting it.
+  const m = typeof v === "string" && /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if (!m) return false;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
+}
+function isTimestamp(v) {
+  // ISO 8601 with explicit timezone only. Date.parse alone accepts
+  // "2026/12/24", naive local times, and impossible dates (rolled
+  // over); all of those make cross-record time ordering meaningless.
+  const m = typeof v === "string"
+    && /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.exec(v);
+  if (!m || !isDate(m[1])) return false;
+  if (+m[2] > 23 || +m[3] > 59 || (m[4] !== undefined && +m[4] > 59)) return false;
+  if (m[5] !== "Z" && +m[5].slice(1, 3) > 14) return false;
+  return Number.isFinite(Date.parse(v));
+}
+function timeBefore(a, b) {
+  return isTimestamp(a) && isTimestamp(b) && Date.parse(a) < Date.parse(b);
+}
 function detectMojibake(text) {
   if (typeof text !== "string") return false;
   return MOJIBAKE_PATTERNS.some((re) => re.test(text));
@@ -350,6 +370,17 @@ function validateEpisode(episode, ctx = {}) {
   }
   if (review.status === "self_reviewed" && derivedKind !== "self") errors.push(label + ": self_reviewedなのにreviewer_aiがauthorと異なります。");
   if (episode.status === "approved" && review.status !== "peer_approved") errors.push(label + ": episode承認にはpeer_approvedレビューが必要です。");
+  if (!isTimestamp(episode.created_at) || !isTimestamp(episode.updated_at)) {
+    errors.push(label + ": created_at/updated_atはタイムゾーン付きISO8601である必要があります。");
+  } else if (timeBefore(episode.updated_at, episode.created_at)) {
+    errors.push(label + ": updated_atがcreated_atより前です（時刻の前後関係が不正）。");
+  }
+  if (review.reviewed_at && timeBefore(review.reviewed_at, episode.created_at)) {
+    errors.push(label + ": review.reviewed_atがepisode created_atより前です（作成前のレビューは不可）。");
+  }
+  if (review.evidence && review.evidence.recorded_at && timeBefore(review.evidence.recorded_at, episode.created_at)) {
+    errors.push(label + ": review.evidence.recorded_atがepisode created_atより前です。");
+  }
   // Canonical status is bound to the lifecycle: candidate/approved/rejected
   // are only reachable through peer approval (+ human decision for the
   // latter two, enforced against the ledger). A draft episode claiming
@@ -407,6 +438,9 @@ function validateLedger(ledger, episode, ctx = {}) {
     else errors.push(...validateEvidence(a.evidence, label + " approval.evidence", "human"));
     if (!peerApproved) {
       errors.push(label + ": " + ledger.canonical_status + "には対応EpisodeのPeer承認（approved + peer_approved + decision=approve）が必須です。");
+    }
+    if (a.approved_at && episode.review && timeBefore(a.approved_at, episode.review.reviewed_at)) {
+      errors.push(label + ": approval.approved_atがPeerレビュー時刻より前です（時刻の前後関係が不正）。");
     }
   }
   if ((ledger.canonical_status === "candidate" || ledger.canonical_status === "experimental_noncanonical")
@@ -532,6 +566,9 @@ function verifyAuditLog(auditLog) {
     if ((entry.prev_hash || null) !== prevHash) errors.push(label + ": prev_hashが前entryと一致しません（過去entry改変の疑い）。");
     if (entry.hash !== auditHash(entry)) errors.push(label + ": hashが一致しません（entry改変の疑い）。");
     if (!isTimestamp(entry.recorded_at)) errors.push(label + ": recorded_atが不正です。");
+    // Note: recorded_at monotonicity is NOT enforced. Operator clocks
+    // and explicit --at timestamps can legitimately go backwards;
+    // seq + hash chain, not wall time, order the log.
     if (!isText(entry.action)) errors.push(label + ": actionがありません。");
     if (!isKnownActor(entry.actor)) errors.push(label + ": actorが必須であり、既知のactor（ChatGPT / Muse / NarrativeGM / human:<allowlist内承認者>）である必要があります: " + entry.actor);
     prevHash = entry.hash;
@@ -642,12 +679,19 @@ function validateState(state, ctx = {}) {
   if (!state.canon_approval_policy || state.canon_approval_policy.requires_human_approver !== true || state.canon_approval_policy.auto_approval !== false) {
     errors.push("state: canon_approval_policyはrequires_human_approver=true / auto_approval=falseが必須です。");
   }
+  if (state.updated_at !== undefined && state.updated_at !== null && !isTimestamp(state.updated_at)) {
+    errors.push("state: updated_atはタイムゾーン付きISO8601である必要があります: " + state.updated_at);
+  }
   if (state.idempotency_reservations !== undefined) {
     if (!Array.isArray(state.idempotency_reservations)) errors.push("state: idempotency_reservationsは配列である必要があります。");
     else {
       const keys = new Set();
       for (const r of state.idempotency_reservations) {
         if (!r || !isText(r.key) || !isText(r.action) || !isText(r.target_id) || !isTimestamp(r.reserved_at) || !isKnownActor(r.actor) || !["reserved", "consumed"].includes(r.status || "reserved")) errors.push("state: idempotency_reservationの形式が不正です: " + JSON.stringify(r));
+        else if (r.consumed_at !== undefined && r.consumed_at !== null
+            && (!isTimestamp(r.consumed_at) || timeBefore(r.consumed_at, r.reserved_at))) {
+          errors.push("state: idempotency_reservation consumed_atがreserved_atより前/不正です: " + r.key);
+        }
         else if (keys.has(r.key)) errors.push("state: idempotency_reservation keyが重複しています: " + r.key);
         else keys.add(r.key);
       }
@@ -729,20 +773,88 @@ function validateWorkspace({ cards = [], episodes = [], ledgers = [], state = nu
       errors.push("card " + card.card_id + ": approvedですが対応Episodeがありません。");
     }
   }
+  // Reference cycles of any length: continuity_refs / knowledge_fact
+  // source_ref must form a DAG over card/episode/fact nodes (fact ->
+  // owner episode and episode -> its card are implicit dependencies).
+  // Self-reference checks alone miss A -> B -> A loops assembled by
+  // direct edits, which would make "established continuity" circular.
+  {
+    const graph = new Map();
+    const addEdge = (from, to) => {
+      if (!from || !to) return;
+      if (!graph.has(from)) graph.set(from, []);
+      graph.get(from).push(to);
+      if (!graph.has(to)) graph.set(to, []);
+    };
+    const refNode = (ref) => ref && ["episode", "fact"].includes(ref.type) && ref.id
+      ? ref.type + ":" + ref.id : null;
+    for (const card of cards) {
+      for (const ref of card.continuity_refs || []) addEdge("card:" + card.card_id, refNode(ref));
+    }
+    for (const ep of episodes) {
+      addEdge("episode:" + ep.episode_id, ep.story_card_id ? "card:" + ep.story_card_id : null);
+      for (const ref of ep.continuity_refs || []) addEdge("episode:" + ep.episode_id, refNode(ref));
+    }
+    for (const l of ledgers) for (const f of l.facts || []) {
+      addEdge("fact:" + f.fact_id, l.episode_id ? "episode:" + l.episode_id : null);
+      const m = /^(episode|fact):(.+)$/.exec(f.source_ref || "");
+      if (m) addEdge("fact:" + f.fact_id, m[1] + ":" + m[2]);
+    }
+    const color = new Map(); // 1 = on stack, 2 = done
+    const stack = [];
+    const reported = new Set();
+    const visit = (node) => {
+      color.set(node, 1);
+      stack.push(node);
+      for (const next of graph.get(node) || []) {
+        if (color.get(next) === 1) {
+          const cycle = stack.slice(stack.indexOf(next)).concat(next);
+          const key = [...new Set(cycle)].sort().join(">");
+          if (!reported.has(key)) {
+            reported.add(key);
+            errors.push("参照循環が検出されました（continuity_refs/source_refはDAGである必要があります）: " + cycle.join(" -> "));
+          }
+        } else if (!color.has(next)) visit(next);
+      }
+      stack.pop();
+      color.set(node, 2);
+    };
+    for (const node of graph.keys()) if (!color.has(node)) visit(node);
+  }
   // Author alternation, verified at workspace level so direct JSON edits
   // cannot bypass the ops assignment constraint: consecutive approved
   // episodes (episode_id order) must alternate authors, unless the later
   // card's assignment exception is recorded in the audit log. After an
   // approved episode, next_author_ai must point at the other author.
-  const exceptionCards = new Set(((auditLog && auditLog.entries) || [])
-    .filter((e) => e.action === "card_assigned" && typeof e.detail === "string"
-      && /(^|\s)rotation_exception:(\s|$)/.test(e.detail))
-    .map((e) => e.target_id));
+  // Rotation exceptions must be structured audit tokens binding the
+  // card, the assigned author, the skipped next author, and a reason.
+  // A bare "rotation_exception" mention in free text does not count.
+  const exceptionByCard = new Map();
+  for (const e of (auditLog && auditLog.entries) || []) {
+    if (e.action !== "card_assigned" || typeof e.detail !== "string") continue;
+    const tokens = new Map();
+    for (const tok of e.detail.split(/\s+/).filter(Boolean)) {
+      const i = tok.indexOf("=");
+      if (i > 0 && !tokens.has(tok.slice(0, i))) tokens.set(tok.slice(0, i), tok.slice(i + 1));
+    }
+    const reasonMatch = /(?:^|\s)reason=(\S.*)$/.exec(e.detail);
+    if (tokens.get("rotation_exception") === "yes"
+        && AUTHOR_AIS.includes(tokens.get("assigned_author_ai"))
+        && AUTHOR_AIS.includes(tokens.get("next_author_ai"))
+        && tokens.get("assigned_author_ai") !== tokens.get("next_author_ai")
+        && reasonMatch && reasonMatch[1].trim()) {
+      exceptionByCard.set(e.target_id, {
+        assigned: tokens.get("assigned_author_ai"), next: tokens.get("next_author_ai")
+      });
+    }
+  }
   const approvedEpisodes = episodes.filter((e) => e.status === "approved")
     .sort((a, b) => String(a.episode_id).localeCompare(String(b.episode_id)));
   for (let i = 1; i < approvedEpisodes.length; i++) {
     const prev = approvedEpisodes[i - 1], cur = approvedEpisodes[i];
-    if (prev.author_ai === cur.author_ai && !exceptionCards.has(cur.story_card_id)) {
+    const exception = exceptionByCard.get(cur.story_card_id);
+    if (prev.author_ai === cur.author_ai
+        && !(exception && exception.assigned === cur.author_ai && exception.next !== cur.author_ai)) {
       errors.push("episode " + cur.episode_id + ": 作者交代違反です（承認済みEpisodeが連続して " + cur.author_ai + " 作。例外は監査ログのrotation_exception記録が必要です）。");
     }
   }
@@ -816,16 +928,38 @@ function loadWorkspace(root) {
   // Fail-closed loading: a missing directory or a renamed/unknown file
   // (e.g. EP-0001.JSON) must surface as a validation error, never be
   // silently skipped — otherwise deleting/renaming records would make
-  // validation pass over a smaller workspace.
+  // validation pass over a smaller workspace. This mirrors the ops
+  // loader (loadAll/listJson in ss-first-ops.js): same allowed names,
+  // same regular-file requirements, so validate and ops never see
+  // different workspaces. Symlinks/FIFOs/hardlinks are load errors,
+  // never followed or read (a FIFO read would hang validation).
   const base = path.join(root, "ss-first");
   const loadErrors = [];
+  const lstatOrNull = (f) => {
+    try { return fs.lstatSync(f); } catch (e) { if (e.code === "ENOENT") return null; throw e; }
+  };
+  const regularError = (full, label) => {
+    const st = lstatOrNull(full);
+    if (!st) return label + ": 欠落しています（fail-closed）。";
+    if (st.isSymbolicLink()) return label + ": symlinkは拒否されます（ツリー外参照防止）。";
+    if (!st.isFile()) return label + ": 通常ファイルではありません（FIFO等特殊ファイル拒否）。";
+    if (st.nlink > 1) return label + ": hardlinkされたファイルは拒否されます（ツリー外参照防止）。";
+    return null;
+  };
   const readJsonDir = (dir) => {
     const full = path.join(base, dir);
-    if (!fs.existsSync(full)) { loadErrors.push("ss-first/" + dir + "/ディレクトリが欠落しています（fail-closed）。"); return []; }
+    const dirStat = lstatOrNull(full);
+    if (!dirStat) { loadErrors.push("ss-first/" + dir + "/ディレクトリが欠落しています（fail-closed）。"); return []; }
+    if (dirStat.isSymbolicLink() || !dirStat.isDirectory()) {
+      loadErrors.push("ss-first/" + dir + ": 通常ディレクトリではありません（fail-closed）。");
+      return [];
+    }
     const out = [];
     for (const f of fs.readdirSync(full).sort()) {
       if (f === "README.md") continue;
       if (!f.endsWith(".json")) { loadErrors.push("ss-first/" + dir + "/" + f + ": 未知のファイルです（.json以外は読み飛ばさずエラー）。"); continue; }
+      const err = regularError(path.join(full, f), "ss-first/" + dir + "/" + f);
+      if (err) { loadErrors.push(err); continue; }
       try { out.push(JSON.parse(fs.readFileSync(path.join(full, f), "utf8"))); }
       catch (e) { loadErrors.push("ss-first/" + dir + "/" + f + ": JSONとして読めません: " + e.message); }
     }
@@ -833,15 +967,35 @@ function loadWorkspace(root) {
   };
   const readJson = (name) => {
     const full = path.join(base, name);
-    if (!fs.existsSync(full)) return null;
+    if (!lstatOrNull(full)) return null;
+    const err = regularError(full, "ss-first/" + name);
+    if (err) { loadErrors.push(err); return null; }
     try { return JSON.parse(fs.readFileSync(full, "utf8")); }
     catch (e) { loadErrors.push("ss-first/" + name + ": JSONとして読めません: " + e.message); return null; }
   };
-  if (fs.existsSync(base)) {
+  const baseStat = lstatOrNull(base);
+  if (baseStat && (baseStat.isSymbolicLink() || !baseStat.isDirectory())) {
+    loadErrors.push("ss-first: 通常ディレクトリではありません（fail-closed）。");
+  } else if (baseStat) {
     const allowed = new Set(["README.md", "state.json", "audit_log.json", "cards", "episodes", "ledger", "evaluations"]);
     for (const f of fs.readdirSync(base).sort()) {
       if (allowed.has(f) || f.startsWith(".ops")) continue;
       loadErrors.push("ss-first/" + f + ": 未知のファイル/ディレクトリです（読み飛ばさずエラー）。");
+    }
+    // evaluations/ holds manually placed records ops never writes;
+    // validate does not interpret them, but unknown/non-regular
+    // entries there are still surfaced instead of silently ignored.
+    const evalDir = path.join(base, "evaluations");
+    const evalStat = lstatOrNull(evalDir);
+    if (evalStat && (evalStat.isSymbolicLink() || !evalStat.isDirectory())) {
+      loadErrors.push("ss-first/evaluations: 通常ディレクトリではありません（fail-closed）。");
+    } else if (evalStat) {
+      for (const f of fs.readdirSync(evalDir).sort()) {
+        if (f === "README.md") continue;
+        if (!f.endsWith(".json")) { loadErrors.push("ss-first/evaluations/" + f + ": 未知のファイルです（.json以外は読み飛ばさずエラー）。"); continue; }
+        const err = regularError(path.join(evalDir, f), "ss-first/evaluations/" + f);
+        if (err) loadErrors.push(err);
+      }
     }
   }
   return {

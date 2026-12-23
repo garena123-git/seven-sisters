@@ -233,3 +233,114 @@ test("残P2-3: 破損journal+残留lockは隔離フラグ時のみ監査記録�
   ops.reserve(root, "after-quarantine", "issue-card", { ...OPTS, targetId: "SS-CARD-0002" });
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+// --- P2-5: peer evidence author allowlist + reviewer binding ---
+test("残P2-5: Peer evidenceは作者allowlistとreviewer宣言行を照合する", async () => {
+  const { verifyEvidence } = require("../scripts/ss-first-evidence-verify");
+  const review = { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123" };
+  const bind = { bindingToken: "episode-hash-xyz", notBefore: "2026-12-24T00:00:00Z", reviewerAi: "ChatGPT" };
+  const record = (over = {}) => ({ id: 123, user: { login: "garena123-git" }, state: "APPROVED",
+    submitted_at: "2026-12-24T09:00:00Z",
+    pull_request_url: "https://api.github.com/repos/garena123-git/seven-sisters/pulls/8",
+    body: "ok\nSS-FIRST-EVIDENCE-BINDING: episode-hash-xyz\nSS-FIRST-EVIDENCE-REVIEWER: ChatGPT", ...over });
+  assert.equal((await verifyEvidence(review, "peer", async () => record(), bind)).ok, true);
+  // Unrelated GitHub account: rejected even with binding lines.
+  const stranger = await verifyEvidence(review, "peer",
+    async () => record({ user: { login: "someone-else" } }), bind);
+  assert.equal(stranger.ok, false);
+  assert.ok(stranger.errors.some((e) => e.includes("allowlist")), stranger.errors.join("/"));
+  // Declared reviewer not named in the authenticated body.
+  assert.equal((await verifyEvidence(review, "peer",
+    async () => record({ body: "SS-FIRST-EVIDENCE-BINDING: episode-hash-xyz" }), bind)).ok, false);
+  // Body declares the other AI than the record claims.
+  assert.equal((await verifyEvidence(review, "peer", async () => record(),
+    { ...bind, reviewerAi: "Muse" })).ok, false);
+  // No declared reviewer at all: unverifiable.
+  assert.equal((await verifyEvidence(review, "peer", async () => record(),
+    { bindingToken: bind.bindingToken, notBefore: bind.notBefore })).ok, false);
+  // Explicit allowlist override is honoured.
+  assert.equal((await verifyEvidence(review, "peer",
+    async () => record({ user: { login: "peer-bot" } }),
+    { ...bind, peerLogins: ["peer-bot"] })).ok, true);
+});
+
+// --- Cheap residual P2s: cycles, structured exception, time, loading ---
+test("残P2(安価): 参照循環（長さ2以上）を検出する", () => {
+  const { validateWorkspace } = require("../scripts/ss-first");
+  const base = { cards: [], ledgers: [], state: makeState(), auditLog: makeAudit() };
+  const ep = (id, refs) => ({ episode_id: id, story_card_id: "SS-CARD-0001", author_ai: "Muse",
+    status: "approved", continuity_refs: refs });
+  const cycle = validateWorkspace({ ...base, episodes: [
+    ep("SS-EP-0001", [{ type: "episode", id: "SS-EP-0002" }]),
+    ep("SS-EP-0002", [{ type: "episode", id: "SS-EP-0001" }])] });
+  assert.ok(cycle.errors.some((e) => e.includes("参照循環")), cycle.errors.join("\n"));
+  const factCycle = validateWorkspace({ ...base, episodes: [], ledgers: [
+    { ledger_id: "SS-LEDGER-0001", episode_id: "SS-EP-0001",
+      facts: [{ fact_id: "SS-FACT-0001-01", source_ref: "fact:SS-FACT-0002-01" }] },
+    { ledger_id: "SS-LEDGER-0002", episode_id: "SS-EP-0002",
+      facts: [{ fact_id: "SS-FACT-0002-01", source_ref: "fact:SS-FACT-0001-01" }] }] });
+  assert.ok(factCycle.errors.some((e) => e.includes("参照循環")), factCycle.errors.join("\n"));
+  const acyclic = validateWorkspace({ ...base, episodes: [
+    ep("SS-EP-0001", []),
+    ep("SS-EP-0002", [{ type: "episode", id: "SS-EP-0001" }])] });
+  assert.ok(!acyclic.errors.some((e) => e.includes("参照循環")), acyclic.errors.join("\n"));
+});
+
+test("残P2(安価): 作者交代例外は構造化トークン束縛が必須", () => {
+  const { validateWorkspace } = require("../scripts/ss-first");
+  const episodes = [1, 2].map((n) => ({ episode_id: "SS-EP-000" + n, story_card_id: "SS-CARD-000" + n,
+    author_ai: "Muse", status: "approved", continuity_refs: [] }));
+  const withDetail = (detail) => validateWorkspace({ cards: [], episodes, ledgers: [],
+    state: { ...makeState(), author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "ChatGPT" } },
+    auditLog: appendAuditEntry(makeAudit(),
+      { recorded_at: "2026-12-24T01:00:00+09:00", actor: "NarrativeGM", action: "card_assigned",
+        target_id: "SS-CARD-0002", detail }) });
+  const alternationError = (r) => r.errors.some((e) => e.includes("作者交代違反"));
+  assert.equal(alternationError(withDetail("author=Muse rotation_exception")), true, "bare mention does not count");
+  assert.equal(alternationError(withDetail(
+    "author=Muse / rotation_exception=yes next_author_ai=ChatGPT assigned_author_ai=ChatGPT reason=x")), true,
+    "assigned author mismatch does not count");
+  assert.equal(alternationError(withDetail(
+    "author=Muse / rotation_exception=yes next_author_ai=ChatGPT assigned_author_ai=Muse")), true,
+    "missing reason does not count");
+  assert.equal(alternationError(withDetail(
+    "author=Muse / rotation_exception=yes next_author_ai=ChatGPT assigned_author_ai=Muse reason=相手AI実行不可")), false,
+    "structured exception counts");
+});
+
+test("残P2(安価): 時刻形式・前後関係の妥当性を検証する", () => {
+  const { validateState, verifyAuditLog } = require("../scripts/ss-first");
+  for (const bad of ["2026-02-30T00:00:00+09:00", "2026/12/24 09:00", "2026-12-24T09:00:00", "2026-12-24"]) {
+    const r = validateState({ ...makeState(), updated_at: bad });
+    assert.ok(r.errors.some((e) => e.includes("updated_at")), bad + ": " + r.errors.join("/"));
+  }
+  const reversed = validateState({ ...makeState(), idempotency_reservations: [
+    { key: "k", action: "issue-card", target_id: "SS-CARD-0001", actor: "Muse", status: "consumed",
+      reserved_at: "2026-12-24T10:00:00+09:00", consumed_at: "2026-12-24T09:00:00+09:00" }] });
+  assert.ok(reversed.errors.some((e) => e.includes("consumed_at")), reversed.errors.join("/"));
+  const audit = appendAuditEntry({ schema_version: "1.0", entries: [] },
+    { recorded_at: "2026-13-01T00:00:00+09:00", actor: "Muse", action: "started" });
+  assert.ok(verifyAuditLog(audit).errors.some((e) => e.includes("recorded_at")));
+});
+
+test("残P2(安価): ops読み込みとvalidate読み込みが乖離しない", (t) => {
+  const { loadWorkspace } = require("../scripts/ss-first");
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  fs.writeFileSync(path.join(base, "unknown.txt"), "x");
+  assert.ok(loadWorkspace(root).loadErrors.some((e) => e.includes("unknown.txt")));
+  assert.throws(() => ops.reserve(root, "k", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }), /unknown\.txt/);
+  fs.unlinkSync(path.join(base, "unknown.txt"));
+  fs.writeFileSync(path.join(base, "evaluations", "notes.txt"), "x");
+  assert.ok(loadWorkspace(root).loadErrors.some((e) => e.includes("evaluations/notes.txt")));
+  assert.throws(() => ops.reserve(root, "k", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }), /evaluations/);
+  fs.unlinkSync(path.join(base, "evaluations", "notes.txt"));
+  // Symlinked record file: load error in validate, refusal in ops.
+  const outside = path.join(root, "outside.json");
+  fs.writeFileSync(outside, "{}");
+  try { fs.symlinkSync(outside, path.join(base, "cards", "SS-CARD-0001.json")); }
+  catch (e) { t.skip("symlink不可: " + e.code); fs.rmSync(root, { recursive: true, force: true }); return; }
+  assert.ok(loadWorkspace(root).loadErrors.some((e) => e.includes("symlink")));
+  assert.throws(() => ops.reserve(root, "k", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }), /symlink/);
+  fs.rmSync(root, { recursive: true, force: true });
+});
