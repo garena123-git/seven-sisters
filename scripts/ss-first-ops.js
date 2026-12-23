@@ -146,6 +146,22 @@ function recoveryClaimFileFor(root) { return path.join(baseDir(root), ".ops-reco
 function readLockOwner(lockFile) {
   try { return JSON.parse(fs.readFileSync(lockFile, "utf8")); } catch (_) { return null; }
 }
+// An owner record is only trustworthy with a token and an integer pid.
+// A lock/gate/claim file that EXISTS but whose owner record is corrupt
+// or malformed must be treated as held by an unknown (possibly live)
+// owner: pidAlive(null) is "unknown", and proceeding on "unknown" would
+// roll back a live owner's journal and quarantine its lock. Recovery
+// therefore refuses (fail-closed) unless the operator explicitly forces.
+function isValidOwnerRecord(owner) {
+  return !!owner && typeof owner === "object" && !Array.isArray(owner)
+    && typeof owner.token === "string" && owner.token.length > 0
+    && Number.isInteger(owner.pid) && owner.pid > 0;
+}
+function ownerRecordState(lockFile) {
+  if (!fs.existsSync(lockFile)) return { exists: false, owner: null, readable: false };
+  const owner = readLockOwner(lockFile);
+  return { exists: true, owner, readable: isValidOwnerRecord(owner) };
+}
 // Auxiliary same-machine liveness probe. This is NOT authentication: a pid
 // may have been reused, or belong to another machine sharing the tree.
 function pidAlive(pid, killFn) {
@@ -272,7 +288,7 @@ function acquireRecoveryClaim(root, opts, actor) {
     if (existing && pidAlive(existing.pid) === "alive" && !opts.forcePidAlive) {
       throw new Error("別のlock復旧処理が実行中です（recovery claim owner: " + JSON.stringify(existing) + ", pid生存確認: alive）。復旧同士は直列化されます。停止を確認してから再実行してください。");
     }
-    if (!existing && !opts.forcePidAlive) {
+    if (!isValidOwnerRecord(existing) && !opts.forcePidAlive) {
       throw new Error("復旧claimの所有者記録が読み取れません（fail-closed）。所有プロセスの停止を確認できた場合のみ --force-pid-alive yes で再実行してください: " + claimFile);
     }
     const quarantine = claimFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
@@ -368,6 +384,17 @@ function recoverLockUnderClaim(root, opts = {}) {
     }
   } else {
     const owners = existingGates.map((f) => readLockOwner(f));
+    for (let i = 0; i < owners.length; i++) {
+      if (!isValidOwnerRecord(owners[i]) && !opts.forcePidAlive) {
+        throw new Error("復旧ゲートの所有者記録が読み取れません（fail-closed、ゲート・journal・lockには触れていません）。所有プロセスの停止を確認できた場合のみ --force-pid-alive yes で再実行してください: " + existingGates[i]);
+      }
+      // A noted previous_owner that is malformed likewise cannot be
+      // pid-checked; do not proceed past it without explicit force.
+      if (owners[i] && owners[i].previous_owner !== undefined && owners[i].previous_owner !== null
+          && !isValidOwnerRecord(owners[i].previous_owner) && !opts.forcePidAlive) {
+        throw new Error("復旧ゲートのprevious_owner記録が不正です（fail-closed）。停止を確認できた場合のみ --force-pid-alive yes で再実行してください: " + existingGates[i]);
+      }
+    }
     for (const owner of owners) {
       if (pidAlive(owner && owner.pid) === "alive" && !opts.forcePidAlive) {
         throw new Error("別のlock復旧処理が実行中の可能性があります（recovery owner: " + JSON.stringify(owner) + ", pid生存確認: alive）。復旧プロセスの停止を確認してから再実行してください。");
@@ -450,7 +477,14 @@ function recoverLockUnderClaim(root, opts = {}) {
     // that and only then refusing because the owner is alive would destroy
     // a live operation's transaction. A live owner (without explicit
     // force) is refused with journal, lock and files untouched.
-    const lockOwnerBeforeJournal = fs.existsSync(lockFile) ? readLockOwner(lockFile) : null;
+    const lockStateBeforeJournal = ownerRecordState(lockFile);
+    const lockOwnerBeforeJournal = lockStateBeforeJournal.owner;
+    if (lockStateBeforeJournal.exists && !lockStateBeforeJournal.readable && !opts.forcePidAlive) {
+      // Corrupt owner record: pid cannot be probed, so liveness is
+      // unknown. Proceeding would roll back the (possibly live) owner's
+      // journal and quarantine its lock. Refuse untouched, fail-closed.
+      throw new Error("lock所有者記録が読み取れません（fail-closed）。journal・lock・ファイルには触れずに復旧を拒否します。所有プロセスの停止を確認できた場合のみ --force-pid-alive yes を明示してください: " + lockFile);
+    }
     if (lockOwnerBeforeJournal && pidAlive(lockOwnerBeforeJournal.pid) === "alive" && !opts.forcePidAlive) {
       throw new Error("lock所有プロセスが生存している可能性があります（owner: " + JSON.stringify(lockOwnerBeforeJournal) + ", pid生存確認: alive）。journalにも触れずに復旧を拒否します。pid再利用等で誤判定の場合は --force-pid-alive yes を明示してください（監査ログに記録されます）。");
     }
@@ -469,6 +503,9 @@ function recoverLockUnderClaim(root, opts = {}) {
       pidCheck = pidAlive(previousOwner && previousOwner.pid);
       phase = "quarantined"; // quarantine already happened in the interrupted run
     } else {
+      if (!isValidOwnerRecord(previousOwner) && !opts.forcePidAlive) {
+        throw new Error("lock所有者記録が読み取れません（fail-closed）。古いlockはquarantineせず復旧を拒否します。停止を確認できた場合のみ --force-pid-alive yes を明示してください: " + lockFile);
+      }
       if (pidCheck === "alive" && !opts.forcePidAlive) {
         throw new Error("lock所有プロセスが生存している可能性があります（owner: " + JSON.stringify(previousOwner) + ", pid生存確認: alive）。停止を確認できないため復旧を拒否します。pid再利用等で誤判定の場合は --force-pid-alive yes を明示してください（監査ログに記録されます）。");
       }

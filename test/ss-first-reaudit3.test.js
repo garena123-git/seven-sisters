@@ -100,3 +100,61 @@ test("監査detail照合はトークン完全一致（approver=garenaがgarena12
   const r = vw({ cards: [], episodes: [ep], ledgers: [ledger], state: makeState(), auditLog: audit });
   assert.ok(r.errors.some((e) => e.includes("ledger_approved")), r.errors.join("\n"));
 });
+
+// --- P1-2: corrupt owner record must fail closed ---
+test("残P1-2: lock owner記録破損時はjournal・lockに触れず拒否、force時のみ進行", () => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  const lockFile = ops.lockFileFor(root);
+  fs.writeFileSync(lockFile, "{corrupt json");
+  // Pending journal that a buggy recovery would roll back/destroy.
+  const target = path.join(base, "state.json");
+  const backup = target + ".bak-123";
+  fs.copyFileSync(target, backup);
+  const journalFile = path.join(base, ".ops-journal");
+  fs.writeFileSync(journalFile, JSON.stringify({ phase: "committing",
+    entries: [{ file: target, tmp: target + ".tmp-123", backup, existed: true }] }, null, 2));
+  const journalBefore = fs.readFileSync(journalFile, "utf8");
+  assert.throws(() => ops.recoverLock(root, RECOVER), /所有者記録が読み取れません/);
+  assert.equal(fs.readFileSync(journalFile, "utf8"), journalBefore, "journal untouched");
+  assert.ok(fs.existsSync(lockFile), "lock untouched");
+  assert.ok(fs.existsSync(backup), "backup untouched");
+  // Malformed-but-parseable owner (no pid/token) is equally refused.
+  writeOwner(lockFile, { actor: "Muse" });
+  assert.throws(() => ops.recoverLock(root, RECOVER), /所有者記録が読み取れません/);
+  assert.equal(fs.readFileSync(journalFile, "utf8"), journalBefore);
+  // Explicit force (operator confirmed stop) may proceed.
+  fs.writeFileSync(lockFile, "{corrupt json");
+  const r = ops.recoverLock(root, { ...RECOVER, forcePidAlive: true });
+  assert.equal(r.recovered, true);
+  assert.ok(!fs.existsSync(lockFile));
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("残P1-2: gate/claim owner記録破損時もfail-closed", () => {
+  // Corrupt gate owner.
+  let root = makeWorkspace();
+  writeOwner(ops.lockFileFor(root), deadOwner("dead-lock"));
+  fs.writeFileSync(ops.recoveryLockFileFor(root), "not json at all");
+  assert.throws(() => ops.recoverLock(root, RECOVER), /ゲートの所有者記録が読み取れません/);
+  assert.ok(fs.existsSync(ops.lockFileFor(root)), "lock untouched");
+  assert.ok(fs.existsSync(ops.recoveryLockFileFor(root)), "gate untouched");
+  fs.rmSync(root, { recursive: true, force: true });
+  // Corrupt claim owner.
+  root = makeWorkspace();
+  writeOwner(ops.lockFileFor(root), deadOwner("dead-lock"));
+  fs.writeFileSync(ops.recoveryClaimFileFor(root), JSON.stringify({ pid: "x" }));
+  assert.throws(() => ops.recoverLock(root, RECOVER), /claimの所有者記録が読み取れません/);
+  assert.ok(fs.existsSync(ops.lockFileFor(root)), "lock untouched");
+  fs.rmSync(root, { recursive: true, force: true });
+  // Both gates residual, one corrupt.
+  root = makeWorkspace();
+  writeOwner(ops.lockFileFor(root), deadOwner("dead-lock"));
+  const [g1, g2] = ops.recoveryLockFilesFor(root);
+  writeOwner(g1, deadOwner("gate-1"));
+  fs.writeFileSync(g2, "{broken");
+  assert.throws(() => ops.recoverLock(root, RECOVER), /ゲートの所有者記録が読み取れません/);
+  assert.ok(fs.existsSync(g1) && fs.existsSync(g2), "both gates untouched");
+  assert.ok(fs.existsSync(ops.lockFileFor(root)), "lock untouched");
+  fs.rmSync(root, { recursive: true, force: true });
+});
