@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-005",
+  "episode_id": "EP-PILOT-005",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "PILOT-DAY-3の放課後、澪・ましろ・莉子は美術室で、EP-PILOT-003に登場したスケッチブックの同じページを見た。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "observed_event",
+      "text": "そのページには、クッキーをくわえた莉子の横顔と、水たまりに映る校舎の下描きが残っていた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "莉子は以前の発言に続けて、クッキーを少し小さくする希望を伝えた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "dialogue_fact",
+      "text": "澪はクッキーの大きさではなく輪郭を薄くする案を示し、ましろは水面の線との対比に使えると応じた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "observed_event",
+      "text": "ましろはすぐに描き足さず、現在の線も残したまま、もう少し見てから決めることにした。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "EP-PILOT-003のスケッチブックと同じページを参照する。クッキーの修正、スケッチの完成、公開、莉子による最終承認は確定していない。"
+}
