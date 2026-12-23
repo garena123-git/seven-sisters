@@ -204,9 +204,9 @@
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
-    "status": "pending_peer_review",
+    "status": "pass",
     "reviewer_ai": "ChatGPT",
     "review_scope": "continuity_only",
-    "notes": "ChatGPTによるPeer Review待ち。作者による自己レビューは行っていない。"
+    "notes": "PASS: CARD-003およびEP-PILOT-001との連続性、本文とFact Ledgerの対応にブロッキング矛盾なし。作者・reviewerは分離。ADVISORY: 終盤の「乾くまで」はページが濡れた描写がなく、物理状況がやや不明瞭。正史矛盾ではないため修正必須ではない。GitHub PR #7 review 6483567459。"
   }
 }
