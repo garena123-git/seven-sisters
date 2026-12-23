@@ -438,7 +438,7 @@
         "写真",
         "中庭"
       ],
-      "note": "担当引き継ぎ（2026-12-17、GrokからClaudeへ）に伴い、新担当が追記した個人日記。"
+      "note": "担当引き継ぎ（2026-12-17、GrokからMuseへ）に伴い、新担当が追記した個人日記。"
     },
     {
       "entry_id": "diary-student_F-2026-05-01-01",
@@ -2048,14 +2048,14 @@
       "summary": "slot-04実行時のplaceholder誤置換で未作成だった透子の個人日記を、担当引き継ぎ後に新担当（Muse）が追記。透子は乃々花の返信を読み、放課後に中庭で写真を見せてもよいか提案するメッセージを送信済み（INT-2026-04-28-G-A-01、返答待ち）。",
       "character_focus": "写真を見せることに少し勇気がいる透子が、短い連絡で一歩踏み出す。",
       "key_developments": [
-        "2026-12-17にstudent_Gの担当がGrokからClaudeへ引き継がれた（がれなの指示）。",
+        "2026-12-17にstudent_Gの担当がGrokからMuseへ引き継がれた（がれなの指示）。",
         "乃々花の既読・返答・承諾は未確定。関係性数値の変更なし。"
       ],
       "continuity_notes": [
         "過去の記録におけるowner_ai: Grok表記は当時の担当としてそのまま残す。"
       ],
       "handoff_notes": [
-        "次回slot-04からClaude担当として定期実行する。"
+        "次回slot-04からMuse担当として定期実行する。"
       ],
       "open_threads": [
         "INT-2026-04-28-G-A-01: 透子から乃々花への写真共有提案、返答待ち。"
@@ -2070,7 +2070,7 @@
       "owner_ai": "Muse",
       "character_id": "student_C",
       "title": "スキップ確定：天音ひよりの枠",
-      "summary": "実行窓を過ぎた未処理のslot-06（天音ひより、2026-04-30）をSKIP_RULESに従い、次枠担当のClaudeがskippedとして確定。物語・交流・関係性の変更なし。",
+      "summary": "実行窓を過ぎた未処理のslot-06（天音ひより、2026-04-30）をSKIP_RULESに従い、次枠担当のMuseがskippedとして確定。物語・交流・関係性の変更なし。",
       "character_focus": "運用上のスキップ処理。キャラクターの行動・内面は確定しない。",
       "key_developments": [
         "slot-06をskippedとして確定。",
@@ -2078,7 +2078,7 @@
       ],
       "continuity_notes": [
         "2026-04-30は木曜日の通常授業日。スキップのため具体的な出来事は確定しない。",
-        "最終確定者はClaude。担当AI（ChatGPT）になりすまさない。"
+        "最終確定者はMuse。担当AI（ChatGPT）になりすまさない。"
       ],
       "handoff_notes": [
         "次はslot-07（神谷莉子、2026-05-01）の通常ターンを処理する。"
@@ -2703,7 +2703,7 @@
       "owner_ai": "Muse",
       "character_id": "student_B",
       "title": "スキップ確定：白瀬澪の枠（運用記録）",
-      "summary": "実行窓（09:00〜11:00 JST）を過ぎた未処理のslot-03（白瀬澪、2026-05-04 phase 1）をSKIP_RULESに従い、次枠担当のClaudeがskippedとして確定した。物語・台詞・内面・個人日記・関係性の変更は作成していない。",
+      "summary": "実行窓（09:00〜11:00 JST）を過ぎた未処理のslot-03（白瀬澪、2026-05-04 phase 1）をSKIP_RULESに従い、次枠担当のMuseがskippedとして確定した。物語・台詞・内面・個人日記・関係性の変更は作成していない。",
       "character_focus": "運用上のスキップ処理のみ。キャラクター本人の知識には含めない。",
       "key_developments": [
         "2026-12-20:slot-03をskippedとして確定し、カーソルをslot-04へ進めた。game_dateは進めていない。",
@@ -2711,7 +2711,7 @@
       ],
       "continuity_notes": [
         "2026-05-04は月曜日・みどりの日。通常授業なし。スキップのため具体的な出来事は確定しない。",
-        "最終確定者はClaude。担当AI（ChatGPT）になりすまさない。"
+        "最終確定者はMuse。担当AI（ChatGPT）になりすまさない。"
       ],
       "handoff_notes": [
         "次slot-04はMuse担当の水瀬透子（student_G）、game_day_slot_index 4。"
@@ -2978,7 +2978,7 @@
         "乃々花の内面・感情・動機・将来の約束の承諾は確定していない。観察可能な言動と短い会話のみを描写した。"
       ],
       "handoff_notes": [
-        "次slot-05はClaude担当の小鳥遊ましろ（student_E）、game_day_slot_index 13。"
+        "次slot-05はMuse担当の小鳥遊ましろ（student_E）、game_day_slot_index 13。"
       ],
       "open_threads": [
         "INT-2026-05-04-G-A-02: 透子が乃々花へお礼と、今度は乃々花が見つけた光も見てみたい旨を送信。既読・返答・承諾・具体的な約束は未確定。"
@@ -3021,7 +3021,7 @@
       "owner_ai": "Muse",
       "character_id": "student_C",
       "title": "スキップ確定：天音ひよりの枠（運用記録）",
-      "summary": "実行窓（15:00〜17:00 JST）を過ぎた未処理のslot-06（天音ひより、2026-05-04 phase 2）をSKIP_RULESに従い、次枠担当のClaudeがskippedとして確定した。物語・台詞・内面・個人日記・関係性の変更は作成していない。",
+      "summary": "実行窓（15:00〜17:00 JST）を過ぎた未処理のslot-06（天音ひより、2026-05-04 phase 2）をSKIP_RULESに従い、次枠担当のMuseがskippedとして確定した。物語・台詞・内面・個人日記・関係性の変更は作成していない。",
       "character_focus": "運用上のスキップ処理のみ。キャラクター本人の知識には含めない。",
       "key_developments": [
         "2026-12-21:slot-06をskippedとして確定し、カーソルをslot-07へ進めた。game_dateは進めていない。",
@@ -3029,7 +3029,7 @@
       ],
       "continuity_notes": [
         "2026-05-04は月曜日・みどりの日。通常授業なし。スキップのため具体的な出来事は確定しない。",
-        "最終確定者はClaude。担当AI（ChatGPT）になりすまさない。"
+        "最終確定者はMuse。担当AI（ChatGPT）になりすまさない。"
       ],
       "handoff_notes": [
         "次slot-07はMuse担当の神谷莉子（student_F）、game_day_slot_index 15。"
@@ -3382,7 +3382,7 @@
       "owner_ai": "Muse",
       "character_id": "student_B",
       "title": "スキップ確定：白瀬澪の枠（運用記録）",
-      "summary": "実行窓（09:00〜11:00 JST）を過ぎた未処理のslot-03（白瀬澪、2026-05-05 phase 2）をSKIP_RULESに従い、次枠担当のClaudeがskippedとして確定した。物語・台詞・内面・個人日記・関係性の変更は作成していない。",
+      "summary": "実行窓（09:00〜11:00 JST）を過ぎた未処理のslot-03（白瀬澪、2026-05-05 phase 2）をSKIP_RULESに従い、次枠担当のMuseがskippedとして確定した。物語・台詞・内面・個人日記・関係性の変更は作成していない。",
       "character_focus": "運用上のスキップ処理のみ。キャラクター本人の知識には含めない。",
       "key_developments": [
         "2026-12-23:slot-03をskippedとして確定し、カーソルをslot-04へ進めた。game_dateは進めていない。",
@@ -3390,7 +3390,7 @@
       ],
       "continuity_notes": [
         "2026-05-05は火曜日・こどもの日。通常授業なし。スキップのため具体的な出来事は確定しない。",
-        "最終確定者はClaude。担当AI（ChatGPT）になりすまさない。"
+        "最終確定者はMuse。担当AI（ChatGPT）になりすまさない。"
       ],
       "handoff_notes": [
         "次slot-04はMuse担当の水瀬透子（student_G）、game_day_slot_index 12。"
