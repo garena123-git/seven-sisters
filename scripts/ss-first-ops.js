@@ -85,57 +85,177 @@ function characterContext(root) {
 // lock (crashed process) is cleared only via the explicit recover-lock
 // command, which requires a reason and confirmation that the owning
 // process has stopped, and records the recovery in the audit log.
+//
+// Recovery is part of the same exclusion protocol, via a recovery gate
+// (.ops-recovery.lock):
+//   - recover-lock first acquires the gate (O_EXCL), only then quarantines
+//     the stale .ops.lock and updates the audit log, and releases the gate
+//     last. The audit update therefore happens entirely inside the gate.
+//   - A normal operation creates .ops.lock (O_EXCL) and then re-checks the
+//     gate; if a recovery is in progress it releases its own lock and is
+//     refused. Because the gate is created before the stale lock is
+//     quarantined, any operation that could create .ops.lock after the
+//     quarantine necessarily observes the gate and backs off — recovery and
+//     normal operations can never update the audit log concurrently, so a
+//     lock_recovered entry cannot be lost to a stale read-modify-write.
+//   - If recover-lock itself crashes, the gate remains and normal
+//     operations stay refused (fail-closed). Re-running recover-lock (same
+//     reason + stopped-confirmation requirements) takes over the gate via a
+//     quarantine rename — the serialization point between concurrent
+//     recoveries — and completes the audit record, noting the resume.
 // The Git commit remains the final atomicity boundary across machines.
 function lockFileFor(root) { return path.join(baseDir(root), ".ops.lock"); }
+function recoveryLockFileFor(root) { return path.join(baseDir(root), ".ops-recovery.lock"); }
 function readLockOwner(lockFile) {
   try { return JSON.parse(fs.readFileSync(lockFile, "utf8")); } catch (_) { return null; }
+}
+// Auxiliary same-machine liveness probe. This is NOT authentication: a pid
+// may have been reused, or belong to another machine sharing the tree.
+function pidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return "unknown";
+  try { process.kill(pid, 0); return "alive"; }
+  catch (e) { return e.code === "ESRCH" ? "dead" : "unknown"; }
+}
+function createLockFile(lockFile, owner) {
+  const fd = fs.openSync(lockFile, "wx");
+  try {
+    fs.writeSync(fd, JSON.stringify(owner) + "\n");
+    fs.fsyncSync(fd);
+  } finally { fs.closeSync(fd); }
+}
+function releaseLockFile(lockFile, token) {
+  const owner = readLockOwner(lockFile);
+  if (owner && owner.token === token) { try { fs.unlinkSync(lockFile); } catch (_) {} }
 }
 function acquireLock(root, opts = {}) {
   const base = baseDir(root);
   fs.mkdirSync(base, { recursive: true });
   const lockFile = lockFileFor(root);
+  const recoveryFile = recoveryLockFileFor(root);
+  const recoveryInProgress = () => new Error("lock復旧処理が進行中（または中断）です（recovery lockfile: " + recoveryFile + ", owner: " + JSON.stringify(readLockOwner(recoveryFile)) + "）。復旧の監査ログ更新が完了するまで通常操作は拒否されます。復旧プロセスの停止を確認できた場合は recover-lock を再実行して復旧を完了してください。");
+  if (fs.existsSync(recoveryFile)) throw recoveryInProgress();
   const token = crypto.randomBytes(16).toString("hex");
-  let fd;
   try {
-    fd = fs.openSync(lockFile, "wx");
+    createLockFile(lockFile, { token, pid: process.pid, actor: opts.actor || null, acquired_at: nowIso(opts) });
   } catch (e) {
     if (e.code !== "EEXIST") throw e;
     const owner = readLockOwner(lockFile);
     throw new Error("別のSS-first操作が実行中です（lockfile: " + lockFile + ", owner: " + JSON.stringify(owner) + "）。並列実行は拒否されます。所有プロセスの停止を確認できた場合のみ recover-lock（理由必須）で明示的に復旧してください。stale lockの自動引き継ぎは競合窓があるため行いません。");
   }
-  fs.writeSync(fd, JSON.stringify({ token, pid: process.pid, actor: opts.actor || null, acquired_at: nowIso(opts) }) + "\n");
-  fs.fsyncSync(fd);
-  fs.closeSync(fd);
-  return () => {
-    const owner = readLockOwner(lockFile);
-    if (owner && owner.token === token) { try { fs.unlinkSync(lockFile); } catch (_) {} }
-  };
+  // Double-check the recovery gate after acquiring: recovery creates the
+  // gate before quarantining the stale lock, so if we acquired .ops.lock in
+  // the window after that quarantine, the gate is already visible here.
+  if (fs.existsSync(recoveryFile)) {
+    releaseLockFile(lockFile, token);
+    throw recoveryInProgress();
+  }
+  return () => releaseLockFile(lockFile, token);
 }
-// Explicit stale-lock recovery. The rename to a unique quarantine name is
-// the serialization point: if two processes recover concurrently, exactly
-// one rename succeeds and the other fails, so both can never proceed.
+// Explicit stale-lock recovery, under the recovery gate described above.
+// confirmProcessStopped is the operator's self-declaration, not proof: the
+// code additionally probes the owner pid on this machine and refuses while
+// it appears alive (unless forcePidAlive is given, e.g. pid reuse, which is
+// recorded in the audit entry). Owner identity (pid/actor/token/acquired_at)
+// and the probe result are recorded in the audit log.
 function recoverLock(root, opts = {}) {
   const actor = requireActor(opts);
   if (!opts.reason || !String(opts.reason).trim()) throw new Error("recover-lockには理由（reason）が必須です。");
   if (opts.confirmProcessStopped !== true) throw new Error("recover-lockには所有プロセス停止の確認（confirmProcessStopped）が必須です。");
+  const base = baseDir(root);
+  fs.mkdirSync(base, { recursive: true });
   const lockFile = lockFileFor(root);
-  const auditFile = path.join(baseDir(root), "audit_log.json");
+  const recoveryFile = recoveryLockFileFor(root);
+  const auditFile = path.join(base, "audit_log.json");
   if (!fs.existsSync(auditFile)) throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed）。");
-  const quarantine = lockFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  const gateToken = crypto.randomBytes(16).toString("hex");
+  const gateOwner = { token: gateToken, pid: process.pid, actor, acquired_at: nowIso(opts), purpose: "lock-recovery" };
+  let previousGateOwner = null;
   try {
-    fs.renameSync(lockFile, quarantine);
+    createLockFile(recoveryFile, gateOwner);
   } catch (e) {
-    if (e.code === "ENOENT") throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
-    throw e;
+    if (e.code !== "EEXIST") throw e;
+    // A previous recovery is running or was interrupted. Take over only if
+    // its pid does not appear alive here (or force is given); the rename is
+    // the serialization point so two takeovers cannot both proceed.
+    previousGateOwner = readLockOwner(recoveryFile);
+    const gatePidCheck = pidAlive(previousGateOwner && previousGateOwner.pid);
+    if (gatePidCheck === "alive" && !opts.forcePidAlive) {
+      throw new Error("別のlock復旧処理が実行中の可能性があります（recovery owner: " + JSON.stringify(previousGateOwner) + ", pid生存確認: alive）。復旧プロセスの停止を確認してから再実行してください。");
+    }
+    const gateQuarantine = recoveryFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+    try {
+      fs.renameSync(recoveryFile, gateQuarantine);
+    } catch (e2) {
+      if (e2.code === "ENOENT") throw new Error("復旧ゲートの状態が変化しました（別の復旧処理と競合）。再実行してください。");
+      throw e2;
+    }
+    try { fs.unlinkSync(gateQuarantine); } catch (_) {}
+    try {
+      createLockFile(recoveryFile, gateOwner);
+    } catch (e2) {
+      if (e2.code === "EEXIST") throw new Error("別のlock復旧処理が先にゲートを取得しました。再実行してください。");
+      throw e2;
+    }
   }
-  const previousOwner = readLockOwner(quarantine);
-  const auditLog = appendAuditEntry(readJson(auditFile), {
-    recorded_at: nowIso(opts), actor, action: "lock_recovered", target_id: ".ops.lock",
-    detail: "reason=" + opts.reason + " previous_owner=" + JSON.stringify(previousOwner)
-  });
-  atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
-  try { fs.unlinkSync(quarantine); } catch (_) {}
-  return { recovered: true, previous_owner: previousOwner };
+  const resumed = previousGateOwner !== null;
+  let completed = false;
+  try {
+    if (opts.onRecoveryGateAcquired) opts.onRecoveryGateAcquired();
+    let previousOwner = readLockOwner(lockFile);
+    let pidCheck = pidAlive(previousOwner && previousOwner.pid);
+    if (previousOwner === null && !fs.existsSync(lockFile)) {
+      if (!resumed) throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+      // Interrupted recovery crashed after quarantining the stale lock but
+      // before the audit update. Complete the record from the gate's note.
+      previousOwner = (previousGateOwner && previousGateOwner.previous_owner) || null;
+      pidCheck = pidAlive(previousOwner && previousOwner.pid);
+    } else {
+      if (pidCheck === "alive" && !opts.forcePidAlive) {
+        throw new Error("lock所有プロセスが生存している可能性があります（owner: " + JSON.stringify(previousOwner) + ", pid生存確認: alive）。停止を確認できないため復旧を拒否します。pid再利用等で誤判定の場合は --force-pid-alive yes を明示してください（監査ログに記録されます）。");
+      }
+      // Note the intended previous owner in the gate so a crash after the
+      // quarantine can still complete an accurate audit record on resume.
+      try { fs.writeFileSync(recoveryFile, JSON.stringify({ ...gateOwner, previous_owner: previousOwner }) + "\n"); } catch (_) {}
+      const quarantine = lockFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+      try {
+        fs.renameSync(lockFile, quarantine);
+      } catch (e) {
+        if (e.code === "ENOENT") throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
+        throw e;
+      }
+      const quarantinedOwner = readLockOwner(quarantine);
+      if (previousOwner && previousOwner.token && (!quarantinedOwner || quarantinedOwner.token !== previousOwner.token)) {
+        // The lock was replaced between reading the owner and quarantining:
+        // this is not the lock the operator confirmed stopped. Restore it.
+        try { fs.linkSync(quarantine, lockFile); fs.unlinkSync(quarantine); } catch (_) {}
+        throw new Error("lock所有者が確認時から変化しています（確認時: " + JSON.stringify(previousOwner) + ", 実際: " + JSON.stringify(quarantinedOwner) + "）。復旧を中止しました。");
+      }
+      previousOwner = quarantinedOwner || previousOwner;
+      pidCheck = pidAlive(previousOwner && previousOwner.pid);
+      if (opts.onLockQuarantined) opts.onLockQuarantined();
+      try { fs.unlinkSync(quarantine); } catch (_) {}
+    }
+    const auditLog = appendAuditEntry(readJson(auditFile), {
+      recorded_at: nowIso(opts), actor, action: "lock_recovered", target_id: ".ops.lock",
+      detail: "reason=" + opts.reason
+        + " confirm_process_stopped=self-declared"
+        + " pid_alive_check=" + pidCheck
+        + (opts.forcePidAlive ? " force_pid_alive=yes" : "")
+        + (resumed ? " resumed_interrupted_recovery=yes previous_gate_owner=" + JSON.stringify(previousGateOwner) : "")
+        + " previous_owner=" + JSON.stringify(previousOwner)
+    });
+    atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
+    completed = true;
+    return { recovered: true, previous_owner: previousOwner, pid_alive_check: pidCheck, resumed_interrupted_recovery: resumed };
+  } catch (e) {
+    // A simulated crash leaves the gate in place, exactly like a real one:
+    // normal operations stay refused until recover-lock is re-run.
+    if (!e.simulatedCrash) releaseLockFile(recoveryFile, gateToken);
+    throw e;
+  } finally {
+    // The gate is released only after the audit update has completed.
+    if (completed) releaseLockFile(recoveryFile, gateToken);
+  }
 }
 function journalFileFor(root) { return path.join(baseDir(root), ".ops-journal"); }
 // Transaction journal + recovery. Phases:
@@ -505,7 +625,7 @@ if (require.main === module) {
   const opt = {};
   for (let i = 0; i < rest.length; i++) if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[++i];
   const root = path.resolve(opt.root || path.join(__dirname, ".."));
-  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target, reason: opt.reason, confirmProcessStopped: opt["confirm-process-stopped"] === "yes" };
+  const opts = { actor: opt.actor, at: opt.at, exceptionReason: opt["exception-reason"], targetId: opt.target, reason: opt.reason, confirmProcessStopped: opt["confirm-process-stopped"] === "yes", forcePidAlive: opt["force-pid-alive"] === "yes" };
   const input = opt.input ? readJson(path.resolve(opt.input)) : null;
   let releaseLock = null;
   try {
@@ -555,5 +675,6 @@ module.exports = {
   registerEpisode: withLock(registerEpisode), submitForReview: withLock(submitForReview),
   recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
   setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
-  atomicWriteFiles, recoverWorkspace, acquireLock, recoverLock, loadAll
+  atomicWriteFiles, recoverWorkspace, acquireLock, recoverLock, loadAll,
+  lockFileFor, recoveryLockFileFor, pidAlive
 };

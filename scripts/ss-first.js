@@ -484,7 +484,7 @@ function validateState(state) {
     errors.push("state: author_rotationは必須オブジェクトです（欠落時は作者交代制約が無効化されるためfail-closed）。");
   } else {
     if (!Array.isArray(rotation.authors) || !AUTHOR_AIS.every((a) => rotation.authors.includes(a)) || rotation.authors.some((a) => !AUTHOR_AIS.includes(a)) || new Set(rotation.authors).size !== rotation.authors.length) {
-      errors.push("state: author_rotation.authorsはChatGPTとClaudeの両方を含む必要があります: " + JSON.stringify(rotation.authors));
+      errors.push("state: author_rotation.authorsはChatGPTとMuseの両方を含む必要があります: " + JSON.stringify(rotation.authors));
     }
     if (!AUTHOR_AIS.includes(rotation.next_author_ai) || (Array.isArray(rotation.authors) && !rotation.authors.includes(rotation.next_author_ai))) {
       errors.push("state: author_rotation.next_author_aiはauthors内の作者である必要があります: " + rotation.next_author_ai);

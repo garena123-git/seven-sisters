@@ -151,7 +151,7 @@ Pilot: PR #7（`pilot/ss-first/`、非正史実験）とは分離する。本実
 
 ## 15. 独立監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第17節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
+> 本節と第16節は監査対応の履歴であり、現行仕様ではない。現行仕様は第1〜14節と第18節。特に本節の `scope`（自由記述）とcontent hash対象の記述は第16節で置き換え済み。
 
 ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定した。対応の再現テストは `test/ss-first-audit.test.js`。
 
@@ -194,7 +194,7 @@ ChatGPT側の独立監査指摘を受け、以下を実装・検証で固定し�
 
 ## 16. 再監査（PR #8）への対応（2026-12-23）【監査履歴】
 
-> 監査履歴。現行仕様は第17節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
+> 監査履歴。現行仕様は第18節が優先する（特にstale lock自動引き継ぎの記述は第17節で廃止）。
 
 ChatGPT側の再監査で残ったBLOCK 2件とP1/P2への対応。再現テストは `test/ss-first-reaudit.test.js`。
 
@@ -233,7 +233,7 @@ ChatGPT側の再々監査指摘への対応。再現テストは `test/ss-first-
 - マシン跨ぎの最終的な排他・原子性境界は従来どおりGitコミット。
 
 ### P1: author_rotation必須化
-- `state.author_rotation` は必須オブジェクト。`authors` はChatGPTとClaudeの両方を含み、`next_author_ai` は `authors` 内でなければならない（欠落・一人配列・配列外nextは検証エラー）。
+- `state.author_rotation` は必須オブジェクト。`authors` はChatGPTとMuseの両方を含み、`next_author_ai` は `authors` 内でなければならない（欠落・一人配列・配列外nextは検証エラー）。
 - `assignCard()` も `next_author_ai` 欠落/不正時は割当を拒否する（fail-closed）。
 
 ### P2: その他
@@ -241,3 +241,17 @@ ChatGPT側の再々監査指摘への対応。再現テストは `test/ss-first-
 - Ledger再候補化防止: `ledger-candidate` は `experimental_noncanonical` → `candidate` のみ許可。人間が `approved` / `rejected` にした台帳をAI操作で再候補化することはできない。再審査が必要な場合は、人間が理由と外部証跡を伴う明示的な再審査手順を別途定めてから行う（現時点では未実装であり、通常操作からは到達不能）。
 - journal原子性: トランザクションjournal自体の更新もtemp file+fsync+renameで行い、旧journalを `.ops-journal.prev` として保持する。journal更新途中の停止では旧journalが残り、破損したjournalは `.prev` へフォールバックして全戻し（all-old）に復旧する。両方破損した場合はfail-closedで手動確認を要求する。
 - evidence形式: `reference` はsourceに対応した形式のみ受理する。`github-pr-review` はレビューID（`#pullrequestreview-<id>`）、`github-pr-comment` はコメントID（`#issuecomment-<id>` / `#discussion_r<id>`）、`github-commit` は40桁commit SHAを含むURL。素のPR URLはレビュー証跡として受理しない。参照先の実在・内容の自動確認は行わない（第三者が辿るためのポインタであり、真正性は証跡先の認証に依存する、という限界は従来どおり）。
+
+## 18. 再々々監査（PR #8）への対応と現行仕様（2026-12-23）
+
+ChatGPT側の再々々監査指摘への対応。再現テストは `test/ss-first-recovery-lock.test.js`。第15〜17節と食い違う場合は本節が優先する（第17節のauthor_rotation表記も本節に合わせて統一済み）。
+
+### P1: recover-lockと通常opsの排他制御
+- 復旧処理専用のゲート `.ops-recovery.lock` を設け、復旧と通常操作を同じ排他プロトコルに組み込んだ。`recover-lock` はまずゲートをO_EXCLで取得し、その後に残留 `.ops.lock` をquarantine名へrenameし、監査ログへ `lock_recovered` を追記してから、最後にゲートを解放する。監査ログ更新は全体がゲートの内側で行われる。
+- 通常opsは `.ops.lock` をO_EXCLで取得した直後にゲートの有無を再確認し、復旧進行中なら自分のlockを解放して拒否される。ゲートは残留lockのquarantineより前に作られるため、quarantine後に `.ops.lock` を取得できた操作は必ずゲートを観測して退く。したがって復旧と通常操作が同時に監査ログを書き換えることはなく、古い監査ログの読み戻しで `lock_recovered` 記録が失われる競合窓はない（子プロセス競合テスト＋競合窓への注入フックで検証）。
+- `recover-lock` 自体が途中で停止した場合はゲートが残り、通常opsは拒否され続ける（fail-closed）。理由と停止確認を伴って `recover-lock` を再実行すると、ゲートをquarantine名へのrename（復旧同士の直列化点）で引き継ぎ、監査記録まで完了させる。quarantine後に停止していた場合は、ゲートに控えた旧owner情報から監査記録を補完し、中断復旧の再開である旨を記録する。
+- マシン跨ぎの最終的な排他・原子性境界は従来どおりGitコミット。
+
+### P2: 表記統一と停止確認の扱い
+- 作者AIの表記は識別子どおりChatGPTとMuseに統一した（`validateState` のエラーメッセージと第17節）。
+- `--confirm-process-stopped yes` は運用者の自己申告であり、コードが所有プロセスの停止を認証するものではない。補助として同一マシン上でowner pidの生存確認を行い、生存しているように見える場合は復旧を拒否する（pid再利用等で誤判定の場合は `--force-pid-alive yes` の明示が必要）。共有作業ツリーや複数端末ではpidだけで停止を判断できないため、生存確認は認証として扱わない。監査ログには旧ownerの識別情報（pid・actor・token・取得時刻）、確認が自己申告である旨、pid生存確認の結果、force使用の有無を記録する。
