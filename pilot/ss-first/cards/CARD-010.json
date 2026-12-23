@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-010",
+  "game_date_label": "PILOT-R2-DAY-3",
+  "time_window": "放課後",
+  "participants": [
+    "student_B",
+    "student_E",
+    "student_G"
+  ],
+  "location": "音楽室",
+  "activity": "短いピアノの音が部屋に残す響きを三人で確かめる",
+  "opening_state": "放課後の音楽室で、ましろはピアノの前に座り、澪と透子は少し離れた場所でその音を聞ける位置にいる。",
+  "tone": [
+    "静かな日常",
+    "感覚的な観察",
+    "ささやかな親密さ"
+  ],
+  "constraints": [
+    "既存曲を引用せず、短いオリジナルの音型だけを扱う",
+    "澪と透子は異なる聞き方で感想を伝える",
+    "ましろは演奏を続けるかどうかを自分で決める",
+    "誰かが相手の返事を急かさず待つ、小さな気遣いを一度描く",
+    "その気遣いを恋愛感情や関係確定として説明しない"
+  ],
+  "avoid": [
+    "実在曲の歌詞や旋律を再現しない",
+    "演奏の完成や発表を確定しない",
+    "告白・恋愛関係・継続的な約束を確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "music_room",
+    "original_piano_phrase",
+    "quiet_observation",
+    "trio",
+    "subtle_care"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}
