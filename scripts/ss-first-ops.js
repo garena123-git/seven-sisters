@@ -100,12 +100,24 @@ function characterContext(root) {
 //     lock_recovered entry cannot be lost to a stale read-modify-write.
 //   - If recover-lock itself crashes, the gate remains and normal
 //     operations stay refused (fail-closed). Re-running recover-lock (same
-//     reason + stopped-confirmation requirements) takes over the gate via a
-//     quarantine rename — the serialization point between concurrent
-//     recoveries — and completes the audit record, noting the resume.
+//     reason + stopped-confirmation requirements) takes over the gate and
+//     completes the audit record, noting the resume.
+//   - Gate takeover never leaves a window with no gate: there are two
+//     alternating gate files (.ops-recovery.lock / .ops-recovery-2.lock)
+//     and normal operations check BOTH. A takeover first creates the
+//     other gate (O_EXCL — the serialization point between concurrent
+//     takeovers), and only then quarantines the old gate, so at least one
+//     gate is present at every instant. If a takeover crashes after
+//     creating the second gate but before quarantining the first, both
+//     gates remain; the next recovery quarantines one (rename is the
+//     serialization point) while the other stays in place, then claims
+//     the remaining gate by rewriting its owner in place.
 // The Git commit remains the final atomicity boundary across machines.
 function lockFileFor(root) { return path.join(baseDir(root), ".ops.lock"); }
 function recoveryLockFileFor(root) { return path.join(baseDir(root), ".ops-recovery.lock"); }
+function recoveryLockFilesFor(root) {
+  return [recoveryLockFileFor(root), path.join(baseDir(root), ".ops-recovery-2.lock")];
+}
 function readLockOwner(lockFile) {
   try { return JSON.parse(fs.readFileSync(lockFile, "utf8")); } catch (_) { return null; }
 }
@@ -131,9 +143,10 @@ function acquireLock(root, opts = {}) {
   const base = baseDir(root);
   fs.mkdirSync(base, { recursive: true });
   const lockFile = lockFileFor(root);
-  const recoveryFile = recoveryLockFileFor(root);
-  const recoveryInProgress = () => new Error("lock復旧処理が進行中（または中断）です（recovery lockfile: " + recoveryFile + ", owner: " + JSON.stringify(readLockOwner(recoveryFile)) + "）。復旧の監査ログ更新が完了するまで通常操作は拒否されます。復旧プロセスの停止を確認できた場合は recover-lock を再実行して復旧を完了してください。");
-  if (fs.existsSync(recoveryFile)) throw recoveryInProgress();
+  const recoveryFiles = recoveryLockFilesFor(root);
+  const presentGate = () => recoveryFiles.find((f) => fs.existsSync(f));
+  const recoveryInProgress = () => { const f = presentGate(); return new Error("lock復旧処理が進行中（または中断）です（recovery lockfile: " + f + ", owner: " + JSON.stringify(f && readLockOwner(f)) + "）。復旧の監査ログ更新が完了するまで通常操作は拒否されます。復旧プロセスの停止を確認できた場合は recover-lock を再実行して復旧を完了してください。"); };
+  if (presentGate()) throw recoveryInProgress();
   const token = crypto.randomBytes(16).toString("hex");
   try {
     createLockFile(lockFile, { token, pid: process.pid, actor: opts.actor || null, acquired_at: nowIso(opts) });
@@ -145,7 +158,7 @@ function acquireLock(root, opts = {}) {
   // Double-check the recovery gate after acquiring: recovery creates the
   // gate before quarantining the stale lock, so if we acquired .ops.lock in
   // the window after that quarantine, the gate is already visible here.
-  if (fs.existsSync(recoveryFile)) {
+  if (presentGate()) {
     releaseLockFile(lockFile, token);
     throw recoveryInProgress();
   }
@@ -164,37 +177,75 @@ function recoverLock(root, opts = {}) {
   const base = baseDir(root);
   fs.mkdirSync(base, { recursive: true });
   const lockFile = lockFileFor(root);
-  const recoveryFile = recoveryLockFileFor(root);
   const auditFile = path.join(base, "audit_log.json");
   if (!fs.existsSync(auditFile)) throw new Error("ss-first/audit_log.jsonが欠落しています（fail-closed）。");
   const gateToken = crypto.randomBytes(16).toString("hex");
+  const gateFiles = recoveryLockFilesFor(root);
   const gateOwner = { token: gateToken, pid: process.pid, actor, acquired_at: nowIso(opts), purpose: "lock-recovery" };
   let previousGateOwner = null;
-  try {
-    createLockFile(recoveryFile, gateOwner);
-  } catch (e) {
-    if (e.code !== "EEXIST") throw e;
-    // A previous recovery is running or was interrupted. Take over only if
-    // its pid does not appear alive here (or force is given); the rename is
-    // the serialization point so two takeovers cannot both proceed.
-    previousGateOwner = readLockOwner(recoveryFile);
-    const gatePidCheck = pidAlive(previousGateOwner && previousGateOwner.pid);
-    if (gatePidCheck === "alive" && !opts.forcePidAlive) {
-      throw new Error("別のlock復旧処理が実行中の可能性があります（recovery owner: " + JSON.stringify(previousGateOwner) + ", pid生存確認: alive）。復旧プロセスの停止を確認してから再実行してください。");
-    }
-    const gateQuarantine = recoveryFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  let recoveryFile = null; // the gate file this process holds
+  const quarantineGate = (file, expectedOwner) => {
+    const q = file + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
     try {
-      fs.renameSync(recoveryFile, gateQuarantine);
-    } catch (e2) {
-      if (e2.code === "ENOENT") throw new Error("復旧ゲートの状態が変化しました（別の復旧処理と競合）。再実行してください。");
-      throw e2;
+      fs.renameSync(file, q);
+    } catch (e) {
+      if (e.code === "ENOENT") throw new Error("復旧ゲートの状態が変化しました（別の復旧処理と競合）。再実行してください。");
+      throw e;
     }
-    try { fs.unlinkSync(gateQuarantine); } catch (_) {}
+    const actual = readLockOwner(q);
+    if (expectedOwner && expectedOwner.token && (!actual || actual.token !== expectedOwner.token)) {
+      // Not the gate whose owner was confirmed stopped: restore it.
+      try { fs.linkSync(q, file); fs.unlinkSync(q); } catch (_) {}
+      throw new Error("復旧ゲート所有者が確認時から変化しています（確認時: " + JSON.stringify(expectedOwner) + ", 実際: " + JSON.stringify(actual) + "）。復旧を中止しました。");
+    }
+    if (opts.onGateTakeoverQuarantined) opts.onGateTakeoverQuarantined();
+    try { fs.unlinkSync(q); } catch (_) {}
+  };
+  const existingGates = gateFiles.filter((f) => fs.existsSync(f));
+  if (existingGates.length === 0) {
     try {
-      createLockFile(recoveryFile, gateOwner);
-    } catch (e2) {
-      if (e2.code === "EEXIST") throw new Error("別のlock復旧処理が先にゲートを取得しました。再実行してください。");
-      throw e2;
+      createLockFile(gateFiles[0], gateOwner);
+      recoveryFile = gateFiles[0];
+    } catch (e) {
+      if (e.code === "EEXIST") throw new Error("別のlock復旧処理が先にゲートを取得しました。再実行してください。");
+      throw e;
+    }
+  } else {
+    const owners = existingGates.map((f) => readLockOwner(f));
+    for (const owner of owners) {
+      if (pidAlive(owner && owner.pid) === "alive" && !opts.forcePidAlive) {
+        throw new Error("別のlock復旧処理が実行中の可能性があります（recovery owner: " + JSON.stringify(owner) + ", pid生存確認: alive）。復旧プロセスの停止を確認してから再実行してください。");
+      }
+    }
+    previousGateOwner = owners.length === 1 ? owners[0]
+      : { ...(owners.find((o) => o && o.previous_owner) || owners[0]), gates: owners };
+    if (previousGateOwner && previousGateOwner.previous_owner) {
+      gateOwner.previous_owner = previousGateOwner.previous_owner;
+    }
+    if (existingGates.length === 1) {
+      // Takeover without a protection gap: create the OTHER gate first
+      // (O_EXCL serializes concurrent takeovers), then quarantine the old
+      // gate. At least one gate exists at every instant, so a normal
+      // operation can never observe "no recovery in progress" mid-handover.
+      const other = gateFiles.find((f) => f !== existingGates[0]);
+      try {
+        createLockFile(other, gateOwner);
+      } catch (e) {
+        if (e.code === "EEXIST") throw new Error("別のlock復旧処理が先にゲートを引き継ぎました。再実行してください。");
+        throw e;
+      }
+      recoveryFile = other;
+      if (opts.onGateTakeoverCreated) opts.onGateTakeoverCreated();
+      quarantineGate(existingGates[0], owners[0]);
+    } else {
+      // Both gates present: a previous takeover crashed after creating the
+      // second gate. Quarantine one gate (rename serializes concurrent
+      // resumes) while the other remains in place, then claim the
+      // remaining gate by rewriting its owner in place — the file itself
+      // never disappears, so protection is continuous.
+      quarantineGate(gateFiles[0], owners[0]);
+      recoveryFile = gateFiles[1];
+      fs.writeFileSync(recoveryFile, JSON.stringify(gateOwner) + "\n");
     }
   }
   const resumed = previousGateOwner !== null;
@@ -692,5 +743,5 @@ module.exports = {
   recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
   setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
   atomicWriteFiles, recoverWorkspace, acquireLock, recoverLock, loadAll,
-  lockFileFor, recoveryLockFileFor, pidAlive
+  lockFileFor, recoveryLockFileFor, recoveryLockFilesFor, pidAlive
 };
