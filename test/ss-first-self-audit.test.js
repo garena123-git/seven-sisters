@@ -1,0 +1,217 @@
+"use strict";
+/* Regression tests for the self-audit findings (BLOCK B1/B2 + P1) on PR #8. */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const {
+  validateEpisode, validateLedger, validateState, validateWorkspace, validateEvidence,
+  computeEpisodeHash, computeLedgerHash, appendAuditEntry, loadWorkspace
+} = require("../scripts/ss-first");
+const ops = require("../scripts/ss-first-ops");
+
+const CHARACTER_IDS = new Set(["student_A", "student_B", "student_C", "student_D", "student_E", "student_F", "student_G", "teacher_T1"]);
+const CTX = { characterIds: CHARACTER_IDS, characterNames: {}, knownRefs: { interaction_event: new Set(["INT-2026-05-05-A-G-03"]) } };
+const PEER_EVIDENCE = { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-111111111", recorded_at: "2026-12-23T22:00:00+09:00" };
+const HUMAN_EVIDENCE = { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-222222222" };
+
+function makeBeats() {
+  const beats = [{ beat_id: "B01", type: "narration", text: "夕食後の寮ラウンジ。テーブルの中央には焼き菓子の皿がひとつ。フィナンシェが三つ、クッキーが四枚。" }];
+  const lines = [
+    ["student_D", "では確認しますね。フィナンシェが三つ、クッキーが四枚。私たちは四人です。"],
+    ["student_F", "はい、解決。あたしクッキー派。"],
+    ["student_D", "莉子さん、それは解決ではなく先取りです。"],
+    ["student_E", "うん。莉子ちゃん、もう食べてるし。"],
+    ["student_B", "すみれさん、フィナンシェが好きでしたよね。半分こしませんか。私と。"],
+    ["student_D", "ありがたく。半分の大きさが同じになるように切りますね。"],
+    ["student_F", "そこはきっちりなんだ。"],
+    ["student_B", "紅茶ももう少しあります。急いで食べなくても大丈夫ですよ。"]
+  ];
+  lines.forEach(([speaker, text], i) => beats.push({ beat_id: "B" + String(i + 2).padStart(2, "0"), type: "dialogue", speaker_id: speaker, text }));
+  let total = beats.reduce((a, b) => a + [...b.text].length, 0);
+  const filler = "ましろの鉛筆がスケッチブックの端を走り、皿の上の菓子よりも四人の手元が多く描き込まれていく。誰も急いでいない時間がテーブルの上に静かに積もっていた。";
+  while (total < 850) {
+    beats.push({ beat_id: "B" + String(beats.length + 1).padStart(2, "0"), type: "narration", text: filler });
+    total += [...filler].length;
+  }
+  return beats;
+}
+function makeCard(overrides = {}) {
+  return {
+    schema_version: "1.0", card_id: "SS-CARD-0001", idempotency_key: "card-0001",
+    game_date: "2026-05-06", time_window: "evening",
+    participants: ["student_D", "student_B", "student_F", "student_E"],
+    location: "寮ラウンジ", activity: "焼き菓子を分ける",
+    opening_state: "4人はすでに同じテーブルを囲んでいる。",
+    tone: ["軽い日常"], constraints: ["段取り描写から始めない"], avoid: ["待ち合わせの段取り"],
+    continuity_refs: [], variety_tags: ["dorm_lounge"], status: "peer_review",
+    assigned_author_ai: "Muse", created_by: "NarrativeGM", created_at: "2026-12-23T21:00:00+09:00",
+    ...overrides
+  };
+}
+function makeEpisode(overrides = {}) {
+  const ep = {
+    schema_version: "1.0", episode_id: "SS-EP-0001", idempotency_key: "ep-0001",
+    story_card_id: "SS-CARD-0001", title: "最後のひとつは、半分こ", game_date: "2026-05-06",
+    author_ai: "Muse", participants: ["student_D", "student_B", "student_F", "student_E"],
+    scenes: [{ scene_id: "S01", location: "寮ラウンジ", time_window: "evening", beats: makeBeats() }],
+    continuity_refs: [],
+    fact_extraction: ["夕食後、寮ラウンジで4人が焼き菓子を分けた。", "澪とすみれはフィナンシェを半分こした。"],
+    canonical_status: "experimental_noncanonical", status: "peer_review", version: 1,
+    review: { status: "not_reviewed", declared_review_kind: null, reviewer_ai: null, decision: null, notes: "", reviewed_at: null, reviewed_version: null, reviewed_episode_hash: null, reviewed_ledger_hash: null, evidence: null },
+    created_at: "2026-12-23T21:05:00+09:00", updated_at: "2026-12-23T21:05:00+09:00",
+    ...overrides
+  };
+  ep.content_hash = computeEpisodeHash(ep);
+  return ep;
+}
+function makeLedger(overrides = {}) {
+  return {
+    schema_version: "1.0", ledger_id: "SS-LEDGER-0001", episode_id: "SS-EP-0001",
+    canonical_status: "experimental_noncanonical", approval: null,
+    facts: [
+      { fact_id: "SS-FACT-0001-01", type: "observed_event", text: "夕食後、寮ラウンジで4人が焼き菓子を分けた。", source_beat_ids: ["B01"] },
+      { fact_id: "SS-FACT-0001-02", type: "observed_event", text: "澪とすみれはフィナンシェを半分こした。", source_beat_ids: ["B06", "B07"] }
+    ],
+    ...overrides
+  };
+}
+function makeState(overrides = {}) {
+  return {
+    schema_version: "1.0", mode: "design_implementation_not_cutover", canon_writes_enabled: false,
+    legacy_slot_status: "paused_do_not_resume_without_user_approval", cutover_approval: null,
+    author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "Muse" },
+    canon_approval_policy: { requires_human_approver: true, auto_approval: false },
+    idempotency_reservations: [], updated_at: "2026-12-23T21:30:00+09:00", ...overrides
+  };
+}
+function makeAudit() {
+  return appendAuditEntry({ schema_version: "1.0", entries: [] },
+    { recorded_at: "2026-12-23T21:30:00+09:00", actor: "Muse", action: "started" });
+}
+function peerApprove(ep, ledger) {
+  ep.status = "approved";
+  ep.canonical_status = ledger.canonical_status;
+  ep.review = {
+    status: "peer_approved", declared_review_kind: "peer",
+    reviewer_ai: ep.author_ai === "Muse" ? "ChatGPT" : "Muse", decision: "approve",
+    notes: "ok", reviewed_at: "2026-12-23T22:00:00+09:00", reviewed_version: ep.version,
+    reviewed_episode_hash: ep.content_hash, reviewed_ledger_hash: computeLedgerHash(ledger),
+    evidence: { ...PEER_EVIDENCE }
+  };
+  return ep;
+}
+function makeWorkspace() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "ss-first-self-audit-"));
+  const repo = path.join(__dirname, "..");
+  fs.cpSync(path.join(repo, "characters"), path.join(root, "characters"), { recursive: true });
+  fs.cpSync(path.join(repo, "schemas"), path.join(root, "schemas"), { recursive: true });
+  for (const d of ["cards", "episodes", "ledger"]) fs.mkdirSync(path.join(root, "ss-first", d), { recursive: true });
+  fs.writeFileSync(path.join(root, "ss-first", "state.json"), JSON.stringify(makeState(), null, 2));
+  fs.writeFileSync(path.join(root, "ss-first", "audit_log.json"), JSON.stringify(makeAudit(), null, 2));
+  return root;
+}
+const OPTS = { actor: "NarrativeGM", at: "2026-12-24T09:00:00+09:00" };
+const RECOVER = { ...OPTS, reason: "所有プロセス停止を確認", confirmProcessStopped: true };
+
+// --- B1: recover-lock must resolve a pending journal, not destroy it ---
+test("自己監査B1: journal=committing+lock残留からrecover-lockで全戻しになり混合状態にならない", () => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  // A normal operation issues a card, then a later multi-file commit
+  // crashes mid-rename: card file already replaced (assigned), state and
+  // audit still old, journal=committing, .ops.lock left behind.
+  ops.issueCard(root, makeCard({ status: "ready", assigned_author_ai: null }), OPTS);
+  const cardFile = path.join(base, "cards", "SS-CARD-0001.json");
+  const stateFile = path.join(base, "state.json");
+  const auditFile = path.join(base, "audit_log.json");
+  const cardBefore = fs.readFileSync(cardFile, "utf8");
+  const stateBefore = fs.readFileSync(stateFile, "utf8");
+  const journalFile = path.join(base, ".ops-journal");
+  assert.throws(() => ops.atomicWriteFiles([
+    { file: cardFile, data: { ...JSON.parse(cardBefore), status: "assigned", assigned_author_ai: "Muse" } },
+    { file: stateFile, data: { ...JSON.parse(stateBefore), updated_at: "2026-12-24T10:00:00+09:00" } },
+    { file: auditFile, data: makeAudit() }
+  ], { journalFile, simulateCrashAfterRenames: 1 }), /simulated crash/);
+  assert.equal(JSON.parse(fs.readFileSync(cardFile, "utf8")).status, "assigned", "前提: 一部だけ新版");
+  assert.ok(fs.existsSync(journalFile), "前提: journal残留");
+  // The crashed operation's lock is still there; recover() is refused by it,
+  // so recover-lock is the only sanctioned path.
+  fs.writeFileSync(ops.lockFileFor(root), JSON.stringify(
+    { token: "dead-owner", pid: 999999, actor: "Muse", acquired_at: "2026-12-24T09:30:00+09:00" }));
+  assert.throws(() => ops.reserve(root, "during", "issue-card", { ...OPTS, targetId: "SS-CARD-0002" }), /別のSS-first操作/);
+  const r = ops.recoverLock(root, RECOVER);
+  assert.equal(r.recovered, true);
+  // All-old: the partially renamed card is rolled back, journal resolved.
+  assert.equal(fs.readFileSync(cardFile, "utf8"), cardBefore, "カードは全戻し");
+  assert.equal(fs.readFileSync(stateFile, "utf8"), stateBefore, "stateは全戻し");
+  assert.equal(fs.readdirSync(base).some((f) => f.startsWith(".ops-journal")), false, "journal残骸なし");
+  const audit = JSON.parse(fs.readFileSync(auditFile, "utf8"));
+  assert.equal(audit.entries.filter((e) => e.action === "lock_recovered").length, 1);
+  // Not bricked: the operation can be retried normally afterwards.
+  ops.assignCard(root, "SS-CARD-0001", "Muse", OPTS);
+  assert.equal(JSON.parse(fs.readFileSync(cardFile, "utf8")).status, "assigned");
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("自己監査B1: atomicWriteFilesは既存journalを上書きせずfail-closed", () => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  const a = path.join(base, "a.json");
+  fs.writeFileSync(a, JSON.stringify({ v: 1 }));
+  const journalFile = path.join(base, ".ops-journal");
+  fs.writeFileSync(journalFile, JSON.stringify({ phase: "committing", entries: [] }));
+  assert.throws(() => ops.atomicWriteFiles([{ file: a, data: { v: 2 } }], { journalFile }), /未解決のトランザクションjournal/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(a, "utf8")), { v: 1 }, "書き込みは行われていない");
+  assert.ok(fs.existsSync(journalFile), "既存journalは保持される");
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+// --- P1-1: cleanup deletion order ---
+test("自己監査P1-1: cleanup途中クラッシュ（.prev削除後）でも復旧がthrowし続けない", () => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  const a = path.join(base, "a.json"), b = path.join(base, "b.json");
+  fs.writeFileSync(a, JSON.stringify({ v: 1 })); fs.writeFileSync(b, JSON.stringify({ v: 1 }));
+  const journalFile = path.join(base, ".ops-journal");
+  assert.throws(() => ops.atomicWriteFiles(
+    [{ file: a, data: { v: 2 } }, { file: b, data: { v: 2 } }],
+    { journalFile, simulateCrashDuringCleanup: "after-prev" }), /simulated crash during cleanup/);
+  // journal=committed remains; recovery just cleans up, all-new stays.
+  const r = ops.recoverWorkspace(root);
+  assert.equal(r.recovered, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(a, "utf8")), { v: 2 });
+  assert.deepEqual(JSON.parse(fs.readFileSync(b, "utf8")), { v: 2 });
+  assert.equal(fs.readdirSync(base).some((f) => f.startsWith(".ops-journal")), false);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("自己監査P1-1: journal削除済み・.prevのみ・backupなしの残留でも復旧できる", () => {
+  const root = makeWorkspace();
+  const base = path.join(root, "ss-first");
+  const a = path.join(base, "a.json");
+  fs.writeFileSync(a, JSON.stringify({ v: 2 }));
+  const journalFile = path.join(base, ".ops-journal");
+  // Shape left by the old cleanup order crashing after journal+backup
+  // deletion: only .prev (older phase) remains, backups are gone.
+  fs.writeFileSync(journalFile + ".prev", JSON.stringify({
+    phase: "committing",
+    entries: [{ file: a, tmp: a + ".tmp-999", backup: a + ".bak-999", existed: true }]
+  }));
+  const r = ops.recoverWorkspace(root);
+  assert.equal(r.recovered, true);
+  assert.deepEqual(JSON.parse(fs.readFileSync(a, "utf8")), { v: 2 }, "確定済みの新版が保持される");
+  assert.equal(fs.readdirSync(base).some((f) => f.startsWith(".ops-journal")), false);
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+// --- P1-2: pidAlive EPERM ---
+test("自己監査P1-2: pidAliveはEPERMをalive、ESRCHをdeadとして扱う", () => {
+  const throwCode = (code) => () => { const e = new Error(code); e.code = code; throw e; };
+  assert.equal(ops.pidAlive(4242, throwCode("EPERM")), "alive");
+  assert.equal(ops.pidAlive(4242, throwCode("ESRCH")), "dead");
+  assert.equal(ops.pidAlive(4242, throwCode("EINVAL")), "unknown");
+  assert.equal(ops.pidAlive(4242, () => {}), "alive");
+  assert.equal(ops.pidAlive(-1), "unknown");
+});

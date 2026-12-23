@@ -139,10 +139,17 @@ function readLockOwner(lockFile) {
 }
 // Auxiliary same-machine liveness probe. This is NOT authentication: a pid
 // may have been reused, or belong to another machine sharing the tree.
-function pidAlive(pid) {
+function pidAlive(pid, killFn) {
   if (!Number.isInteger(pid) || pid <= 0) return "unknown";
-  try { process.kill(pid, 0); return "alive"; }
-  catch (e) { return e.code === "ESRCH" ? "dead" : "unknown"; }
+  try { (killFn || process.kill)(pid, 0); return "alive"; }
+  catch (e) {
+    if (e.code === "ESRCH") return "dead";
+    // EPERM means the process exists but belongs to another uid: that is
+    // proof of life, not "unknown". Treating it as unknown would let a
+    // different-uid operator steal a live process's lock without force.
+    if (e.code === "EPERM") return "alive";
+    return "unknown";
+  }
 }
 function fsyncDir(dir) {
   try { const dfd = fs.openSync(dir, "r"); fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (_) {}
@@ -418,6 +425,18 @@ function recoverLockUnderClaim(root, opts = {}) {
   let phase = "gate_acquired";
   try {
     if (opts.onRecoveryGateAcquired) opts.onRecoveryGateAcquired();
+    // Resolve any interrupted transaction journal BEFORE touching the stale
+    // lock or the audit log. A normal operation that crashed mid-commit
+    // leaves journal=committing + partially renamed files + a residual
+    // .ops.lock; recover() is refused by that lock, so recover-lock is the
+    // only sanctioned path. If it proceeded straight to its own journaled
+    // audit write, the pending journal (and its rollback backups) would be
+    // overwritten/deleted and the mixed state silently finalized. Rolling
+    // the journal back to all-old (or cleaning a committed one) first,
+    // while claim+gate exclude every other operation, preserves atomicity.
+    // On journal recovery failure the phase is still gate_acquired: the
+    // gate is released and the stale lock keeps refusing normal ops.
+    recoverJournal(journalFileFor(root));
     let previousOwner = readLockOwner(lockFile);
     let pidCheck = pidAlive(previousOwner && previousOwner.pid);
     if (previousOwner === null && !fs.existsSync(lockFile)) {
@@ -516,6 +535,15 @@ function journalFileFor(root) { return path.join(baseDir(root), ".ops-journal");
 // the Git commit is the final boundary for sharing the result.
 function atomicWriteFiles(writes, opts = {}) {
   const journalFile = opts.journalFile || path.join(path.dirname(writes[0].file), ".ops-journal");
+  // Fail-closed: never overwrite a pending transaction journal. An existing
+  // journal means a previous transaction was interrupted and not yet
+  // recovered; starting a new one would destroy its rollback information
+  // and finalize a mixed state. Callers must run recoverJournal first
+  // (normal operations do so under lock; recover-lock does so under
+  // claim+gate).
+  if (fs.existsSync(journalFile) || fs.existsSync(journalFile + ".prev")) {
+    throw new Error("未解決のトランザクションjournalが存在します（fail-closed）。先にjournal復旧（recover / recover-lock）を実行してください: " + journalFile);
+  }
   const entries = writes.map(({ file }) => ({
     file,
     tmp: file + ".tmp-" + process.pid,
@@ -537,8 +565,20 @@ function atomicWriteFiles(writes, opts = {}) {
     try { const dfd = fs.openSync(path.dirname(journalFile), "r"); fs.fsyncSync(dfd); fs.closeSync(dfd); } catch (_) {}
   };
   const cleanup = () => {
+    // Delete .prev BEFORE the journal itself. If the process dies after the
+    // journal is gone but .prev (an older phase) and no backups remain,
+    // recovery would fall back to .prev, assume phase=committing, and throw
+    // forever on the missing backups — bricking every later operation.
+    // Dying after .prev deletion instead leaves journal=committed, which
+    // recovery simply cleans up.
+    try { fs.unlinkSync(journalFile + ".prev"); } catch (_) {}
+    if (opts.simulateCrashDuringCleanup === "after-prev") {
+      const crash = new Error("simulated crash during cleanup after .prev deletion");
+      crash.simulatedCrash = true;
+      throw crash;
+    }
     for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
-    for (const f of [journalFile, journalFile + ".prev", journalFile + ".tmp-" + process.pid]) { try { fs.unlinkSync(f); } catch (_) {} }
+    for (const f of [journalFile, journalFile + ".tmp-" + process.pid]) { try { fs.unlinkSync(f); } catch (_) {} }
   };
   try {
     for (const e of entries) fs.mkdirSync(path.dirname(e.file), { recursive: true });
@@ -587,6 +627,18 @@ function recoverJournal(journalFile) {
   if (usedPrev) journal.phase = "committing";
   if (!journal) throw new Error("トランザクションjournalが破損しており復旧できません（fail-closed、手動確認が必要）: " + journalFile);
   const entries = journal.entries || [];
+  // Leftover from a crash during post-commit cleanup in an older ordering:
+  // journal already deleted, only .prev remains, and the backups/tmp files
+  // are gone. That state is only reachable after the committed journal was
+  // written and cleanup had begun, so the new contents are final; treating
+  // it as an uncertain committing phase would throw on missing backups
+  // forever. (A crash during journal update instead leaves backups in
+  // place, so it does not match this shape and still rolls back.)
+  if (usedPrev && !fs.existsSync(journalFile)
+      && entries.length > 0
+      && entries.every((e) => !fs.existsSync(e.backup) && !fs.existsSync(e.tmp) && (!e.existed || fs.existsSync(e.file)))) {
+    journal.phase = "committed";
+  }
   if (journal.phase === "committing") {
     // Roll back to all-old.
     for (const e of entries) {
@@ -597,8 +649,12 @@ function recoverJournal(journalFile) {
     }
   }
   // prepared: originals untouched. committed: all-new already in place.
+  // Same deletion order as cleanup(): .prev first, then backups/tmp, then
+  // the journal, so a crash mid-recovery-cleanup cannot leave the
+  // journal-gone/.prev-present/no-backups shape.
+  try { fs.unlinkSync(journalFile + ".prev"); } catch (_) {}
   for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
-  for (const f of [journalFile, journalFile + ".prev"]) { try { fs.unlinkSync(f); } catch (_) {} }
+  try { fs.unlinkSync(journalFile); } catch (_) {}
   const dir = path.dirname(journalFile);
   if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(path.basename(journalFile) + ".tmp-")) { try { fs.unlinkSync(path.join(dir, f)); } catch (_) {} }
   return { recovered: true, phase: journal.phase };
