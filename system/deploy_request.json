@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
   "requested_by": "Muse",
-  "turn_id": "2026-12-23:slot-02",
+  "turn_id": "2026-12-23:slot-03",
   "game_date": "2026-05-05",
-  "requested_at": "2026-12-23T08:01:00+09:00",
-  "note": "Publish 2026-05-05 Sumire phase-2 slot-02 update."
+  "requested_at": "2026-12-23T12:01:00+09:00",
+  "note": "Publish 2026-05-05 slot-03 skip finalization."
 }
