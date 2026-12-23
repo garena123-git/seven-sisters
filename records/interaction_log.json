@@ -1997,6 +1997,47 @@
         "status": "completed",
         "reason": "16時半ごろ中庭の花壇そばで実際に対面し、スケッチと写真を見比べたため。"
       }
+    },
+    {
+      "event_id": "INT-2026-05-05-F-C-02",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-23:slot-07",
+      "recorded_at": "2026-12-23T18:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_F",
+      "participant_character_ids": [
+        "student_F",
+        "student_C"
+      ],
+      "interaction_type": "follow_up",
+      "location": "寮の自室／channel: private_message",
+      "time_window": "evening",
+      "confirmed_facts": [
+        "神谷莉子は夜、天音ひよりへ、今朝提案した今夜写真を一緒に見る件は今夜でなく明日以降で大丈夫なこと、返事も急がなくてよいことを送信した（msg-2026-05-05-student_F-02）。",
+        "莉子はラケットのグリップを巻き直し、軽く足運びを確認して夜を過ごした。具体的な日時・場所の約束は作っていない。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_C-01",
+        "msg-2026-05-05-student_F-01",
+        "msg-2026-05-05-student_F-02"
+      ],
+      "pending_response": true,
+      "status": "ongoing",
+      "related_event_ids": [
+        "INT-2026-05-05-F-C-01",
+        "INT-2026-05-05-C-F-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_F",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "unknown"
+        }
+      ],
+      "notes": "ひよりの既読・返答・写真共有は未確定。ひよりの内面・感情・動機は確定しない。関係性数値の変更なし。"
     }
   ],
   "entry_schema": {
