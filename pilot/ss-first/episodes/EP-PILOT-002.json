@@ -166,13 +166,13 @@
     "三人は図書室の窓際で三枚の風景写真をしおりの候補として見比べた。",
     "乃々花は中庭の写真、ひよりは校舎の影、透子は窓に映った雲の写真を選んだ。",
     "三人は一枚に決めず、各写真で試作品を作って使いやすさを比べる案を出した。",
-    "ひよりは写真をSNSへ投稿するとは決めていない。"
+    "透子は「私は投稿しない」と述べ、ひよりは「知ってる」と返した。"
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
     "status": "self_review_pass",
     "reviewer_ai": "ChatGPT",
     "review_scope": "continuity_only",
-    "notes": "プロフィールの口調傾向に沿った台詞分担を確認。SNS公開・継続約束は確定していない。"
+    "notes": "プロフィールの口調傾向に沿った台詞分担を確認。SNS公開・継続約束は確定していない。 Ledger F004 is a dialogue fact only; it does not assert an independently established knowledge state."
   }
 }
