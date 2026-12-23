@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-007",
+  "game_date_label": "PILOT-R2-DAY-1",
+  "time_window": "放課後",
+  "participants": [
+    "student_C",
+    "student_D",
+    "student_F"
+  ],
+  "location": "体育館",
+  "activity": "短い音メモに残す、体育館らしい音を三人で選ぶ",
+  "opening_state": "部活の練習が終わり、三人は片づけの途中で体育館の端に集まっている。ひよりのスマートフォン、すみれのシャトルケース、莉子のラケットが手元にある。",
+  "tone": [
+    "軽い日常",
+    "からかい合い",
+    "小さな発見"
+  ],
+  "constraints": [
+    "音の候補を三つほど出し、それぞれが異なる視点で意見を出す",
+    "ひよりは録音の構成を考えるが、SNS投稿や公開は確定しない",
+    "すみれは順序や長さを整えるが、場を支配しない",
+    "莉子はバドミントン経験者として音の違いを説明するが、競技説明に偏らない",
+    "最後に録音へ残す音を一つだけ保留にする"
+  ],
+  "avoid": [
+    "公式の学校課題や部活動イベントを新設しない",
+    "練習の試合結果、怪我、重大な約束を確定しない",
+    "録音データの公開・送信を確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "sound_memo",
+    "gym",
+    "sports_ambience",
+    "trio",
+    "light_comedy"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}
