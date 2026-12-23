@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-002",
+  "title": "窓の外を、どれにする？",
+  "game_date_label": "PILOT-DAY-1",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-002",
+  "participants": [
+    "student_A",
+    "student_C",
+    "student_G"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "校内図書室の窓際",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "透明なしおりシートの上に、三枚の写真が並んでいた。雨上がりの中庭、夕方の校舎の影、それから窓ガラスに映った雲。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "うーん、どれもいいなぁ。しおりにするなら、毎日見ても飽きないのがいいよね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "毎日見るなら、盛れるやつがいいんじゃない？　ほら、この雲。背景にしたらちょっと映画っぽいよ。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_G",
+          "text": "透子は三枚を順番に見て、窓に映った雲の写真を指先で押さえた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "これ、雲そのものより、窓の汚れが目立つ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "えっ、そこ？　もっと夢のある感想ないの？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "夢はあるよ。窓を拭けば、もっときれいに撮れたと思う。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_A",
+          "text": "乃々花は笑いながら写真を持ち上げ、光に透かした。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "でも、こういうの好きかも。完璧じゃないところも、その日の写真って感じがするし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "それ、投稿するときのキャプションに使えそう。『窓の汚れまで思い出です』。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "私は投稿しない。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "知ってる。だから、しおりの話。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりは写真を一枚ずつシートの下に滑り込ませ、透明な端から見える色を確かめた。中庭の写真は緑が強く、校舎の影は落ち着いている。雲の写真は、紙の白さと重なると少しだけ輪郭がぼやけた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "私は中庭かな。見るたびに、外に出たくなりそう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "私は校舎の影。ちょっと大人っぽいし、ページからはみ出してもかっこいい。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "雲。汚れは切り取ればいい。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "結局、全員バラバラじゃん。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "じゃあ今日は決めなくていいよ。試しに一枚ずつ作って、使いやすさを比べよう？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "それなら、選ぶ理由も増える。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "三種類作るの？　いいね。私、端っこのデザイン担当。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_A",
+          "text": "乃々花は透明シートを三枚に分け、写真の角が折れないようにそっと重ねた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "あ、でも完成したら、どれが一番使いやすいか教えてね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "使いやすさなら、たぶん雲。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "まだ作ってないのに？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "汚れを切り取る余地があるから。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりは呆れたように笑い、乃々花は三枚の写真を同じ向きに揃えた。窓の外では、雲がゆっくり形を変えている。どの写真を選ぶかは、まだ決まらない。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "三人は図書室の窓際で三枚の風景写真をしおりの候補として見比べた。",
+    "乃々花は中庭の写真、ひよりは校舎の影、透子は窓に映った雲の写真を選んだ。",
+    "三人は一枚に決めず、各写真で試作品を作って使いやすさを比べる案を出した。",
+    "ひよりは写真をSNSへ投稿するとは決めていない。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "self_review_pass",
+    "reviewer_ai": "ChatGPT",
+    "review_scope": "continuity_only",
+    "notes": "プロフィールの口調傾向に沿った台詞分担を確認。SNS公開・継続約束は確定していない。"
+  }
+}
