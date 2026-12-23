@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-009",
+  "game_date_label": "PILOT-R2-DAY-2",
+  "time_window": "放課後",
+  "participants": [
+    "student_D",
+    "student_E",
+    "student_F"
+  ],
+  "location": "校舎の昇降口",
+  "activity": "似た傘が並ぶ傘立てで、取り違えを防ぐ方法を考える",
+  "opening_state": "雨が上がった昇降口で、三人は傘立ての前にいる。似た色の傘が二本並び、どちらにも目立つ目印はない。",
+  "tone": [
+    "穏やかな日常",
+    "小さな意見の違い",
+    "柔らかい笑い"
+  ],
+  "constraints": [
+    "持ち主を決めつけず、傘を勝手に開いたり持ち去ったりしない",
+    "すみれは整理の観点を出すが規則を押しつけない",
+    "ましろは色や水滴など目に見える細部を拾う",
+    "莉子は率直な案を出し、二人との掛け合いを作る",
+    "最後は取り違え防止の具体策を一つ提案するが、実際に実行したとは限らない"
+  ],
+  "avoid": [
+    "持ち主や傘の来歴を捏造しない",
+    "他人の持ち物に印をつけない",
+    "忘れ物の持ち主が現れたと確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "entrance_hall",
+    "umbrellas",
+    "small_problem",
+    "trio",
+    "gentle_comedy"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}
