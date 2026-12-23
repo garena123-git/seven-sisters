@@ -109,7 +109,7 @@ test("BLOCK1: productionは切替承認なしではerror", () => {
   assert.ok(r.errors.some((e) => e.includes("cutover_approval")), r.errors.join("\n"));
   const ok = validateState(makeState({
     mode: "production", canon_writes_enabled: true,
-    cutover_approval: { approver_type: "human", approver: "garena", approved_at: "2026-12-24T09:00:00+09:00", scopes: ["production", "canon_writes"], evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } }
+    cutover_approval: { approver_type: "human", approver: "garena", approved_at: "2026-12-24T09:00:00+09:00", scopes: ["production", "canon_writes"], bound_scopes: ["production", "canon_writes"], target: { mode: "production", canon_writes_enabled: true, legacy_slot_status: "paused_do_not_resume_without_user_approval" }, evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } }
   }));
   assert.deepEqual(ok.errors, []);
 });
@@ -138,8 +138,8 @@ test("BLOCK2: candidateはapproved+peer_approvedでのみ許可", () => {
   assert.deepEqual(validateLedger(ledger, ep, CTX).errors, []);
 });
 test("BLOCK2: approvedはPeer承認と人間承認の両方が必須", () => {
-  const approval = { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } };
-  const ledger = makeLedger({ canonical_status: "approved", approval });
+  const ledger = makeLedger({ canonical_status: "approved" });
+  ledger.approval = { approver_type: "human", approver: "garena", decision: "approved", approved_at: "2026-12-24T09:00:00+09:00", episode_hash: makeEpisode().content_hash, ledger_hash: computeLedgerHash(ledger), evidence: { source: "github-pr-review", reference: "https://github.com/garena123-git/seven-sisters/pull/8#pullrequestreview-123456789" } };
   const noPeer = validateLedger(ledger, makeEpisode(), CTX);
   assert.ok(noPeer.errors.some((e) => e.includes("Peer承認")), noPeer.errors.join("\n"));
   const ep = peerApprove(makeEpisode(), ledger);

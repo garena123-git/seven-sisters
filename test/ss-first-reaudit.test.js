@@ -132,7 +132,7 @@ test("再監査BLOCK1: AI actorによる人間承認の偽装登録は拒否", (
   const root = approvedWorkspace();
   const approval = { approver_type: "human", approver: "garena", decision: "approved", evidence: { source: "github-pr-comment", reference: "https://github.com/garena123-git/seven-sisters/pull/8#issuecomment-222222222" } };
   for (const actor of ["Muse", "ChatGPT", "NarrativeGM", "human:someone-else"]) {
-    assert.throws(() => ops.approveLedger(root, "SS-EP-0001", approval, { actor, at: "2026-12-24T13:00:00+09:00" }), /偽装登録は拒否/, actor);
+    assert.throws(() => ops.approveLedger(root, "SS-EP-0001", approval, { actor, at: "2026-12-24T13:00:00+09:00" }), /偽装登録は拒否|既知のactor/, actor);
   }
   // Evidence is mandatory even for the right human actor.
   assert.throws(() => ops.approveLedger(root, "SS-EP-0001",
@@ -155,7 +155,7 @@ test("再監査BLOCK1: cutover scopeは権限配列で個別強制される", ()
   // Unknown scope value rejected; full set passes; evidence mandatory.
   r = validateState(makeState({ mode: "production", canon_writes_enabled: true, cutover_approval: { ...base, scopes: ["production", "canon_writes", "everything"] } }));
   assert.ok(r.errors.length > 0);
-  r = validateState(makeState({ mode: "production", canon_writes_enabled: true, legacy_slot_status: "running", cutover_approval: { ...base, scopes: ["production", "canon_writes", "legacy_slot"] } }));
+  r = validateState(makeState({ mode: "production", canon_writes_enabled: true, legacy_slot_status: "running", cutover_approval: { ...base, scopes: ["production", "canon_writes", "legacy_slot"], bound_scopes: ["production", "canon_writes", "legacy_slot"], target: { mode: "production", canon_writes_enabled: true, legacy_slot_status: "running" } } }));
   assert.deepEqual(r.errors, []);
   r = validateState(makeState({ mode: "production", cutover_approval: { ...base, scopes: ["production"], evidence: null } }));
   assert.ok(r.errors.some((e) => e.includes("evidence")), r.errors.join("\n"));

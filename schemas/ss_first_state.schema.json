@@ -98,6 +98,17 @@
             "human"
           ]
         },
+        "bound_scopes": {
+          "items": {
+            "enum": [
+              "production",
+              "canon_writes",
+              "legacy_slot"
+            ]
+          },
+          "minItems": 1,
+          "type": "array"
+        },
         "evidence": {
           "additionalProperties": false,
           "properties": {
@@ -133,6 +144,33 @@
           "minItems": 1,
           "type": "array",
           "uniqueItems": true
+        },
+        "target": {
+          "additionalProperties": false,
+          "properties": {
+            "canon_writes_enabled": {
+              "type": "boolean"
+            },
+            "legacy_slot_status": {
+              "enum": [
+                "paused_do_not_resume_without_user_approval",
+                "running"
+              ]
+            },
+            "mode": {
+              "enum": [
+                "design_implementation_not_cutover",
+                "pilot",
+                "production"
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "canon_writes_enabled",
+            "legacy_slot_status"
+          ],
+          "type": "object"
         }
       },
       "required": [

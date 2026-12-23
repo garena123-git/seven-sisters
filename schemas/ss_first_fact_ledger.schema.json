@@ -24,6 +24,10 @@
             "rejected"
           ]
         },
+        "episode_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
         "evidence": {
           "additionalProperties": false,
           "properties": {
@@ -48,6 +52,10 @@
             "reference"
           ],
           "type": "object"
+        },
+        "ledger_hash": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
         },
         "note": {
           "type": "string"

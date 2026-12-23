@@ -245,17 +245,24 @@ test("自己監査B2: chat:/record:/他リポジトリ/commit証跡は全ゲー�
 });
 
 test("自己監査B2: 同一evidenceの複数ゲート使い回しはworkspace検証error", () => {
-  const ledger = makeLedger({ canonical_status: "approved", approval: {
-    approver_type: "human", approver: "garena", decision: "approved",
-    approved_at: "2026-12-24T09:00:00+09:00", evidence: { ...PEER_EVIDENCE } } });
+  const ledger = makeLedger({ canonical_status: "approved" });
   const ep = peerApprove(makeEpisode(), ledger);
+  ledger.approval = {
+    approver_type: "human", approver: "garena", decision: "approved",
+    approved_at: "2026-12-24T09:00:00+09:00", episode_hash: ep.content_hash,
+    ledger_hash: computeLedgerHash(ledger), evidence: { ...PEER_EVIDENCE } };
   const card = makeCard({ status: "approved" });
   const state = makeState({ author_rotation: { authors: ["ChatGPT", "Muse"], next_author_ai: "ChatGPT" } });
   const r = validateWorkspace({ cards: [card], episodes: [ep], ledgers: [ledger], state, auditLog: makeAudit(), ...CTX });
   assert.ok(r.errors.some((e) => e.includes("evidence使い回し")), r.errors.join("\n"));
   // Distinct evidence per gate passes.
   ledger.approval.evidence = { ...HUMAN_EVIDENCE };
-  const ok = validateWorkspace({ cards: [card], episodes: [ep], ledgers: [ledger], state, auditLog: makeAudit(), ...CTX });
+  let audit = makeAudit();
+  audit = appendAuditEntry(audit, { recorded_at: "2026-12-24T10:00:00+09:00", actor: "ChatGPT", action: "review_recorded", target_id: "SS-EP-0001", detail: "reviewer=ChatGPT decision=approve" });
+  audit = appendAuditEntry(audit, { recorded_at: "2026-12-24T11:00:00+09:00", actor: "NarrativeGM", action: "ledger_candidate", target_id: "SS-LEDGER-0001", detail: "SS-EP-0001" });
+  audit = appendAuditEntry(audit, { recorded_at: "2026-12-24T12:00:00+09:00", actor: "human:garena", action: "ledger_approved", target_id: "SS-LEDGER-0001",
+    detail: "approver=garena episode_hash=" + ep.content_hash + " evidence=github-pr-review:8:222222222" });
+  const ok = validateWorkspace({ cards: [card], episodes: [ep], ledgers: [ledger], state, auditLog: audit, ...CTX });
   assert.deepEqual(ok.errors, []);
 });
 
@@ -270,10 +277,12 @@ test("自己監査P1-3: draft+canonical approved / episode・ledger不一致 / �
   assert.ok(r.errors.some((e) => e.includes("canonical_statusが一致しません")), r.errors.join("\n"));
   assert.ok(r.errors.some((e) => e.includes("判断記録")), r.errors.join("\n"));
   // Rejected with a proper human decision record + matching episode passes.
-  const rejected = makeLedger({ canonical_status: "rejected", approval: {
-    approver_type: "human", approver: "garena", decision: "rejected",
-    approved_at: "2026-12-24T09:00:00+09:00", evidence: { ...HUMAN_EVIDENCE } } });
+  const rejected = makeLedger({ canonical_status: "rejected" });
   const ep2 = peerApprove(makeEpisode(), rejected);
+  rejected.approval = {
+    approver_type: "human", approver: "garena", decision: "rejected",
+    approved_at: "2026-12-24T09:00:00+09:00", episode_hash: ep2.content_hash,
+    ledger_hash: computeLedgerHash(rejected), evidence: { ...HUMAN_EVIDENCE } };
   assert.deepEqual(validateLedger(rejected, ep2, CTX).errors, []);
 });
 

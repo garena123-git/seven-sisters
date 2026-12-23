@@ -55,13 +55,31 @@ function validateEvidence(evidence, label, kind) {
   if (ev.recorded_at !== undefined && ev.recorded_at !== null && !isTimestamp(ev.recorded_at)) errors.push(label + ": evidence.recorded_atが不正です。");
   return errors;
 }
-// Approver names are compared after normalization so whitespace/case
-// variants of an AI identifier cannot slip past the human-approver check.
+// Canonical evidence key: spelling variants of the same GitHub object
+// (leading zeros, pull/ vs issues/, discussion_r with/without hyphen)
+// must not bypass the one-evidence-one-gate reuse check.
+function normalizeEvidenceReference(reference) {
+  const ref = String(reference || "");
+  let m = new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/pull/(\\d+)#pullrequestreview-(\\d+)$").exec(ref);
+  if (m) return "github-pr-review:" + Number(m[1]) + ":" + Number(m[2]);
+  m = new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/(?:pull|issues)/(\\d+)#(issuecomment|discussion_r)-?(\\d+)$").exec(ref);
+  if (m) return "github-pr-comment:" + Number(m[1]) + ":" + m[2] + ":" + Number(m[3]);
+  return ref;
+}
+// Approver names are compared after normalization (NFKC full-width folding,
+// zero-width removal, whitespace/case) and human approval is allowlist-only:
+// a blocklist cannot enumerate every AI-name variant or invented name.
 function normalizeApproverName(name) {
-  return String(name || "").trim().replace(/\s+/g, " ").toLowerCase();
+  return String(name || "").normalize("NFKC").replace(/[\u200b-\u200d\ufeff]/g, "")
+    .trim().replace(/\s+/g, " ").toLowerCase();
 }
 const AI_APPROVER_NAMES = new Set(["chatgpt", "muse", "narrativegm", "gm"]);
-function isAiApproverName(name) { return AI_APPROVER_NAMES.has(normalizeApproverName(name)); }
+function isAiApproverName(name) { return AI_APPROVER_NAMES.has(normalizeApproverName(name).replace(/\s/g, "")); }
+// The only human who can approve canon/cutover in this project.
+const HUMAN_APPROVER_ALLOWLIST = ["がれな", "garena", "garena123-git"];
+function isAllowedHumanApprover(name) {
+  return HUMAN_APPROVER_ALLOWLIST.includes(normalizeApproverName(name));
+}
 const CARD_TRANSITIONS = {
   ready: ["assigned", "cancelled"],
   assigned: ["draft", "cancelled"],
@@ -373,8 +391,15 @@ function validateLedger(ledger, episode, ctx = {}) {
   // and rejected; no auto-approval, no unrecorded rejection.
   if (ledger.canonical_status === "approved" || ledger.canonical_status === "rejected") {
     const a = ledger.approval || {};
-    if (a.approver_type !== "human" || !isText(a.approver) || isAiApproverName(a.approver) || !isTimestamp(a.approved_at) || a.decision !== ledger.canonical_status) {
-      errors.push(label + ": 正史" + (ledger.canonical_status === "approved" ? "承認" : "却下") + "には人間の判断記録（approver_type=human, approver, approved_at, decision=" + ledger.canonical_status + "）が必須です。自動承認は禁止です。");
+    if (a.approver_type !== "human" || !isText(a.approver) || !isAllowedHumanApprover(a.approver) || !isTimestamp(a.approved_at) || a.decision !== ledger.canonical_status) {
+      errors.push(label + ": 正史" + (ledger.canonical_status === "approved" ? "承認" : "却下") + "にはallowlist内（" + HUMAN_APPROVER_ALLOWLIST.join("/") + "）の人間の判断記録（approver_type=human, approver, approved_at, decision=" + ledger.canonical_status + "）が必須です。自動承認は禁止です。");
+    }
+    // Approval is bound to the exact content it decided on: swapping the
+    // body/facts after approval (even with hashes recomputed), flipping
+    // the decision, or reusing a dormant approval for different content
+    // invalidates it.
+    if (a.episode_hash !== episode.content_hash || a.ledger_hash !== computeLedgerHash(ledger)) {
+      errors.push(label + ": approvalが対象内容に束縛されていません（approval.episode_hash / approval.ledger_hash が現行hashと一致必須。承認後の差し替え・休眠承認の再利用は不可）。");
     }
     // Record != authentication: approval must cite external evidence
     // (e.g. an authenticated GitHub PR review) a third party can check.
@@ -508,14 +533,15 @@ function verifyAuditLog(auditLog) {
     if (entry.hash !== auditHash(entry)) errors.push(label + ": hashが一致しません（entry改変の疑い）。");
     if (!isTimestamp(entry.recorded_at)) errors.push(label + ": recorded_atが不正です。");
     if (!isText(entry.action)) errors.push(label + ": actionがありません。");
-    if (!isKnownActor(entry.actor)) errors.push(label + ": actorが必須であり、既知のactor（ChatGPT / Muse / NarrativeGM / human:<name>）である必要があります: " + entry.actor);
+    if (!isKnownActor(entry.actor)) errors.push(label + ": actorが必須であり、既知のactor（ChatGPT / Muse / NarrativeGM / human:<allowlist内承認者>）である必要があります: " + entry.actor);
     prevHash = entry.hash;
   });
   return { errors };
 }
 const KNOWN_ACTORS = ["ChatGPT", "Muse", "NarrativeGM"];
 function isKnownActor(actor) {
-  return KNOWN_ACTORS.includes(actor) || (typeof actor === "string" && /^human:.+/.test(actor));
+  return KNOWN_ACTORS.includes(actor)
+    || (typeof actor === "string" && actor.startsWith("human:") && isAllowedHumanApprover(actor.slice(6)));
 }
 function appendAuditEntry(auditLog, fields) {
   if (!isKnownActor(fields.actor)) throw new Error("audit actorが不正です: " + fields.actor);
@@ -545,8 +571,23 @@ function validateState(state, ctx = {}) {
   const approval = state.cutover_approval || null;
   let approvalScopes = [];
   if (approval) {
-    if (approval.approver_type !== "human" || !isText(approval.approver) || isAiApproverName(approval.approver) || !isTimestamp(approval.approved_at)) {
-      errors.push("state: cutover_approvalは {approver_type:human, approver, approved_at, scopes, evidence} 形式である必要があります。");
+    if (approval.approver_type !== "human" || !isText(approval.approver) || !isAllowedHumanApprover(approval.approver) || !isTimestamp(approval.approved_at)) {
+      errors.push("state: cutover_approvalは {approver_type:human, approver(allowlist内: " + HUMAN_APPROVER_ALLOWLIST.join("/") + "), approved_at, scopes, bound_scopes, target, evidence} 形式である必要があります。");
+    }
+    // Bound to the exact scopes and target state it approved: expanding
+    // scopes or flipping mode/canon/legacy later under the same record
+    // (dormant-approval reuse) is refused. The approval must also be
+    // applied in the same state it describes; a dormant approval sitting
+    // in a pre-cutover state is not a reusable blank cheque.
+    const boundScopes = Array.isArray(approval.bound_scopes) ? [...approval.bound_scopes].sort() : null;
+    const scopesSorted = Array.isArray(approval.scopes) ? [...approval.scopes].sort() : null;
+    if (!boundScopes || JSON.stringify(boundScopes) !== JSON.stringify(scopesSorted)) {
+      errors.push("state: cutover_approval.bound_scopesがscopesと一致しません（承認後のscope拡張は不可）。");
+    }
+    const target = approval.target || {};
+    if (target.mode !== state.mode || target.canon_writes_enabled !== state.canon_writes_enabled
+        || target.legacy_slot_status !== state.legacy_slot_status) {
+      errors.push("state: cutover_approval.targetが現在のstate（mode/canon_writes_enabled/legacy_slot_status）と一致しません（休眠承認の再利用・承認後の状態変更は不可）。");
     }
     if (!Array.isArray(approval.scopes) || approval.scopes.length === 0 || approval.scopes.some((x) => !CUTOVER_SCOPES.includes(x))) {
       errors.push("state: cutover_approval.scopesは権限配列（" + CUTOVER_SCOPES.join("/") + " の部分集合）である必要があります。自由記述scopeは不可です: " + JSON.stringify(approval.scopes || approval.scope));
@@ -699,13 +740,45 @@ function validateWorkspace({ cards = [], episodes = [], ledgers = [], state = nu
   const evidenceUse = new Map();
   const registerEvidence = (gate, evidence) => {
     if (!evidence || !evidence.reference) return;
-    if (evidenceUse.has(evidence.reference)) {
-      errors.push("evidence使い回し: " + evidence.reference + " が複数ゲートで使用されています（" + evidenceUse.get(evidence.reference) + " / " + gate + "）。ゲートごとに別の外部証跡が必要です。");
-    } else evidenceUse.set(evidence.reference, gate);
+    const key = normalizeEvidenceReference(evidence.reference);
+    if (evidenceUse.has(key)) {
+      errors.push("evidence使い回し: " + evidence.reference + " が複数ゲートで使用されています（" + evidenceUse.get(key) + " / " + gate + "）。ゲートごとに別の外部証跡が必要です。");
+    } else evidenceUse.set(key, gate);
   };
   for (const ep of episodes) if (ep.review) registerEvidence("peer review " + ep.episode_id, ep.review.evidence);
   for (const l of ledgers) if (l.approval) registerEvidence("canon decision " + l.ledger_id, l.approval.evidence);
   if (state && state.cutover_approval) registerEvidence("cutover approval", state.cutover_approval.evidence);
+  // Audit correspondence: a canonical transition that exists only as
+  // edited JSON, without the ops audit entries that produced it, is not
+  // accepted. candidate/approved/rejected require review_recorded +
+  // ledger_candidate (+ ledger_<decision> with approver/evidence binding).
+  // Definition: canonical approved = human-approved canon candidate; it
+  // does NOT itself write canon. Applying it to canonical records is
+  // gated separately by canon_writes_enabled + cutover approval, so
+  // approved may exist while canon_writes_enabled=false (pre-cutover),
+  // but only with this audit trail. See design doc section 22.
+  const auditEntries = (auditLog && auditLog.entries) || [];
+  const hasAudit = (action, targetId, detailParts) => auditEntries.some((e) => e.action === action
+    && e.target_id === targetId && detailParts.every((part) => String(e.detail || "").includes(part)));
+  for (const l of ledgers) {
+    if (!["candidate", "approved", "rejected"].includes(l.canonical_status)) continue;
+    const ep = episodeById.get(l.episode_id);
+    if (!ep) continue;
+    if (!hasAudit("review_recorded", ep.episode_id, ["reviewer=" + (ep.review && ep.review.reviewer_ai), "decision=approve"])) {
+      errors.push("ledger " + l.ledger_id + ": canonical_status=" + l.canonical_status + " に対応する監査記録 review_recorded（" + ep.episode_id + "）がありません。");
+    }
+    if (!hasAudit("ledger_candidate", l.ledger_id, [ep.episode_id])) {
+      errors.push("ledger " + l.ledger_id + ": canonical_status=" + l.canonical_status + " に対応する監査記録 ledger_candidate がありません。");
+    }
+    if (l.canonical_status === "approved" || l.canonical_status === "rejected") {
+      const a = l.approval || {};
+      const evidenceKey = a.evidence ? normalizeEvidenceReference(a.evidence.reference) : "";
+      if (!hasAudit("ledger_" + l.canonical_status, l.ledger_id,
+        ["approver=" + a.approver, "episode_hash=" + ep.content_hash, "evidence=" + evidenceKey])) {
+        errors.push("ledger " + l.ledger_id + ": canonical_status=" + l.canonical_status + " に対応する監査記録 ledger_" + l.canonical_status + "（approver/episode_hash/evidence束縛）がありません。");
+      }
+    }
+  }
   // Fail-closed: state.json / audit_log.json are mandatory.
   if (!state) errors.push("ss-first/state.jsonが欠落しています（fail-closed）。");
   else { const r = validateState(state); errors.push(...r.errors); warnings.push(...r.warnings); }
@@ -802,5 +875,6 @@ module.exports = {
   episodeBeats, episodeBodyText, auditHash, verifyAuditLog, appendAuditEntry, loadWorkspace,
   computeEpisodeHash, computeLedgerHash, canonicalJson, REQUIRED_FIELDS, isKnownActor, KNOWN_ACTORS, parseKanjiNumber,
   CUTOVER_SCOPES, EVIDENCE_SOURCES, EVIDENCE_REPO, validateEvidence, EPISODE_HASH_FIELDS,
-  normalizeApproverName, isAiApproverName, LEGACY_SLOT_STATUSES
+  normalizeApproverName, isAiApproverName, LEGACY_SLOT_STATUSES,
+  normalizeEvidenceReference, HUMAN_APPROVER_ALLOWLIST, isAllowedHumanApprover
 };

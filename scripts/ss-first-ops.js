@@ -25,7 +25,8 @@ const path = require("node:path");
 const {
   AUTHOR_AIS, CARD_TRANSITIONS, EPISODE_TRANSITIONS, canTransition,
   validateWorkspace, computeEpisodeHash, computeLedgerHash,
-  appendAuditEntry, isKnownActor, validateEvidence, isAiApproverName
+  appendAuditEntry, isKnownActor, validateEvidence, isAiApproverName,
+  isAllowedHumanApprover, normalizeEvidenceReference
 } = require("./ss-first");
 
 function nowIso(opts) { return (opts && opts.at) || new Date().toISOString(); }
@@ -444,6 +445,19 @@ function recoverLockUnderClaim(root, opts = {}) {
     // while claim+gate exclude every other operation, preserves atomicity.
     // On journal recovery failure the phase is still gate_acquired: the
     // gate is released and the stale lock keeps refusing normal ops.
+    // P1: confirm the lock owner is not alive BEFORE touching the journal.
+    // recoverJournal rolls back the owner's in-progress transaction; doing
+    // that and only then refusing because the owner is alive would destroy
+    // a live operation's transaction. A live owner (without explicit
+    // force) is refused with journal, lock and files untouched.
+    const lockOwnerBeforeJournal = fs.existsSync(lockFile) ? readLockOwner(lockFile) : null;
+    if (lockOwnerBeforeJournal && pidAlive(lockOwnerBeforeJournal.pid) === "alive" && !opts.forcePidAlive) {
+      throw new Error("lock所有プロセスが生存している可能性があります（owner: " + JSON.stringify(lockOwnerBeforeJournal) + ", pid生存確認: alive）。journalにも触れずに復旧を拒否します。pid再利用等で誤判定の場合は --force-pid-alive yes を明示してください（監査ログに記録されます）。");
+    }
+    if (resumed && previousGateOwner && previousGateOwner.previous_owner
+        && pidAlive(previousGateOwner.previous_owner.pid) === "alive" && !opts.forcePidAlive) {
+      throw new Error("中断復旧のprevious_ownerが生存している可能性があります（owner: " + JSON.stringify(previousGateOwner.previous_owner) + "）。journalにも触れずに復旧を拒否します。");
+    }
     recoverJournal(journalFileFor(root));
     let previousOwner = readLockOwner(lockFile);
     let pidCheck = pidAlive(previousOwner && previousOwner.pid);
@@ -615,51 +629,97 @@ function atomicWriteFiles(writes, opts = {}) {
     throw e;
   }
 }
-function recoverJournal(journalFile) {
+const JOURNAL_PHASES = ["prepared", "committing", "committed", "rolled_back"];
+function validateJournalShape(journal, journalFile) {
+  // Fail-closed schema check: an unknown phase (e.g. one corrupted byte),
+  // missing entries, or paths escaping the working tree must never be
+  // treated as "nothing to recover" — that would silently finalize a
+  // mixed state. Returns an error string or null.
+  if (!journal || typeof journal !== "object" || Array.isArray(journal)) return "journalがobjectではありません";
+  if (!JOURNAL_PHASES.includes(journal.phase)) return "journal phaseが不正です: " + journal.phase;
+  if (!Array.isArray(journal.entries) || journal.entries.length === 0) return "journal entriesが欠落/空です";
+  const treeRoot = path.resolve(path.dirname(journalFile), "..");
+  for (const e of journal.entries) {
+    if (!e || typeof e.file !== "string" || typeof e.tmp !== "string" || typeof e.backup !== "string"
+        || typeof e.existed !== "boolean") return "journal entryの形式が不正です: " + JSON.stringify(e);
+    for (const f of [e.file, e.tmp, e.backup]) {
+      const resolved = path.resolve(f);
+      if (resolved !== treeRoot && !resolved.startsWith(treeRoot + path.sep)) {
+        return "journal entryのパスが作業ツリー外です: " + f;
+      }
+    }
+    if (!e.tmp.startsWith(e.file + ".tmp-") || !e.backup.startsWith(e.file + ".bak-")) {
+      return "journal entryのtmp/backupがfileに対応していません: " + JSON.stringify(e);
+    }
+  }
+  return null;
+}
+function writeJournalAtomic(journalFile, journal) {
+  const tmp = journalFile + ".tmp-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
+  const fd = fs.openSync(tmp, "wx");
+  try { fs.writeSync(fd, JSON.stringify(journal, null, 2) + "\n"); fs.fsyncSync(fd); }
+  finally { fs.closeSync(fd); }
+  if (fs.existsSync(journalFile)) fs.renameSync(journalFile, journalFile + ".prev");
+  fs.renameSync(tmp, journalFile);
+  fsyncDir(path.dirname(journalFile));
+}
+function recoverJournal(journalFile, opts = {}) {
   const candidates = [journalFile, journalFile + ".prev"];
   if (!candidates.some((f) => fs.existsSync(f))) {
-    // Stray journal temp from a crash during journal write: no phase was
-    // committed, originals are untouched; just clean up.
     const dir = path.dirname(journalFile);
     if (fs.existsSync(dir)) for (const f of fs.readdirSync(dir)) if (f.startsWith(path.basename(journalFile) + ".tmp-")) { try { fs.unlinkSync(path.join(dir, f)); } catch (_) {} }
     return { recovered: false };
   }
-  let journal = null, usedPrev = false;
+  let journal = null, usedPrev = false, shapeError = null;
   for (const f of candidates) {
     if (!fs.existsSync(f)) continue;
-    try { journal = JSON.parse(fs.readFileSync(f, "utf8")); usedPrev = f.endsWith(".prev"); break; } catch (_) { /* torn journal: fall back to .prev */ }
+    let parsed = null;
+    try { parsed = JSON.parse(fs.readFileSync(f, "utf8")); } catch (_) { continue; }
+    const err = validateJournalShape(parsed, journalFile);
+    if (err) { shapeError = err; continue; }
+    journal = parsed; usedPrev = f.endsWith(".prev"); break;
   }
-  // Falling back to .prev means the current phase is uncertain (crash
-  // during journal update, possibly after some data renames): always
-  // roll back to all-old, which is consistent in every phase.
-  if (usedPrev) journal.phase = "committing";
-  if (!journal) throw new Error("トランザクションjournalが破損しており復旧できません（fail-closed、手動確認が必要）: " + journalFile);
-  const entries = journal.entries || [];
-  // Leftover from a crash during post-commit cleanup in an older ordering:
-  // journal already deleted, only .prev remains, and the backups/tmp files
-  // are gone. That state is only reachable after the committed journal was
-  // written and cleanup had begun, so the new contents are final; treating
-  // it as an uncertain committing phase would throw on missing backups
-  // forever. (A crash during journal update instead leaves backups in
-  // place, so it does not match this shape and still rolls back.)
-  if (usedPrev && !fs.existsSync(journalFile)
-      && entries.length > 0
-      && entries.every((e) => !fs.existsSync(e.backup) && !fs.existsSync(e.tmp) && (!e.existed || fs.existsSync(e.file)))) {
-    journal.phase = "committed";
+  if (!journal) {
+    throw new Error("トランザクションjournalが破損/不正であり復旧できません（fail-closed、手動確認が必要）"
+      + (shapeError ? ": " + shapeError : "") + ": " + journalFile);
   }
-  if (journal.phase === "committing") {
-    // Roll back to all-old.
-    for (const e of entries) {
-      if (e.existed) {
-        if (!fs.existsSync(e.backup)) throw new Error("復旧用バックアップがありません: " + e.backup);
-        fs.copyFileSync(e.backup, e.file);
-      } else if (fs.existsSync(e.file)) fs.unlinkSync(e.file);
+  const entries = journal.entries;
+  if (usedPrev) {
+    // Current phase uncertain (crash during journal update): roll back to
+    // all-old, unless this is the legacy cleanup shape (journal gone,
+    // only .prev, backups/tmp gone) which is only reachable post-commit.
+    journal = { ...journal, phase: "committing" };
+    if (!fs.existsSync(journalFile)
+        && entries.every((e) => !fs.existsSync(e.backup) && !fs.existsSync(e.tmp) && (!e.existed || fs.existsSync(e.file)))) {
+      journal.phase = "committed";
     }
   }
-  // prepared: originals untouched. committed: all-new already in place.
-  // Same deletion order as cleanup(): .prev first, then backups/tmp, then
-  // the journal, so a crash mid-recovery-cleanup cannot leave the
-  // journal-gone/.prev-present/no-backups shape.
+  if (journal.phase === "committing") {
+    // Precheck every backup before touching any file, so a missing backup
+    // cannot leave a half-rolled-back tree.
+    for (const e of entries) {
+      if (e.existed && !fs.existsSync(e.backup)) throw new Error("復旧用バックアップがありません: " + e.backup);
+    }
+    for (const e of entries) {
+      if (e.existed) fs.copyFileSync(e.backup, e.file);
+      else if (fs.existsSync(e.file)) fs.unlinkSync(e.file);
+    }
+    // Record rolled_back BEFORE cleanup deletions. Crashing during
+    // cleanup then leaves journal=rolled_back (originals already all-old;
+    // recovery just cleans up) instead of journal=committing with backups
+    // deleted, which used to brick every later recovery. Crashing during
+    // this phase update leaves .prev=committing with backups intact, so
+    // the rollback simply re-runs idempotently.
+    writeJournalAtomic(journalFile, { phase: "rolled_back", entries });
+    journal = { phase: "rolled_back", entries };
+    if (opts.simulateCrashDuringRecoveryCleanup) {
+      const crash = new Error("simulated crash during recovery cleanup");
+      crash.simulatedCrash = true;
+      throw crash;
+    }
+  }
+  // prepared: originals untouched. committed/rolled_back: final contents
+  // already in place; cleanup only. .prev first (see atomicWriteFiles).
   try { fs.unlinkSync(journalFile + ".prev"); } catch (_) {}
   for (const e of entries) { for (const f of [e.tmp, e.backup]) { try { fs.unlinkSync(f); } catch (_) {} } }
   try { fs.unlinkSync(journalFile); } catch (_) {}
@@ -770,6 +830,11 @@ function assignCard(root, cardId, authorAi, opts = {}) {
 }
 function registerEpisode(root, episode, ledger, opts = {}) {
   const ws = loadAll(root);
+  validateOrThrow(root, ws); // never wash a pre-existing inconsistency
+  if (requireActor(opts) !== episode.author_ai) throw new Error("register-episodeのactorはauthor_ai本人である必要があります: actor=" + opts.actor + " author_ai=" + episode.author_ai);
+  if (episode.review && episode.review.status !== "not_reviewed") throw new Error("登録時点でreviewが事前埋め込みされています（peer_approved等の保持は不可）: " + episode.review.status);
+  if (episode.canonical_status && episode.canonical_status !== "experimental_noncanonical") throw new Error("登録直後のEpisodeはexperimental_noncanonicalである必要があります。");
+  if (ledger && ledger.approval) throw new Error("登録時点で台帳にapprovalが事前埋め込みされています。");
   reserveKey(ws, episode.idempotency_key, "register-episode", opts, episode.episode_id);
   const card = findCard(ws, episode.story_card_id);
   if (card.data.assigned_author_ai !== episode.author_ai) throw new Error("author_aiがカードのassigned_author_aiと一致しません。");
@@ -807,6 +872,8 @@ function submitForReview(root, episodeId, opts = {}) {
 }
 function recordReview(root, episodeId, review, opts = {}) {
   const ws = loadAll(root);
+  validateOrThrow(root, ws);
+  if (requireActor(opts) !== review.reviewer_ai) throw new Error("record-reviewのactorはreviewer_ai本人である必要があります（他AI名義のレビュー登録は拒否）: actor=" + opts.actor + " reviewer_ai=" + review.reviewer_ai);
   const ep = findEpisode(ws, episodeId);
   const card = findCard(ws, ep.data.story_card_id);
   const ledger = findLedger(ws, episodeId);
@@ -833,7 +900,7 @@ function recordReview(root, episodeId, review, opts = {}) {
   };
   ep.data.updated_at = at;
   const writes = [{ file: ep.file, data: ep.data }];
-  let detail = "reviewer=" + review.reviewer_ai + " decision=" + review.decision;
+  let detail = "reviewer=" + review.reviewer_ai + " decision=" + review.decision + " evidence=" + normalizeEvidenceReference(review.evidence.reference) + " episode_hash=" + ep.data.content_hash;
   if (isPeer && review.decision === "approve") {
     transition(EPISODE_TRANSITIONS, ep.data.status, "approved", "episode " + episodeId);
     transition(CARD_TRANSITIONS, card.data.status, "approved", "card " + card.data.card_id);
@@ -888,8 +955,12 @@ function reviseEpisode(root, episodeId, episode, ledger, opts = {}) {
 }
 function setLedgerCandidate(root, episodeId, opts = {}) {
   const ws = loadAll(root);
+  validateOrThrow(root, ws);
   const ep = findEpisode(ws, episodeId);
   const led = findLedger(ws, episodeId);
+  if (ep.data.canonical_status !== led.data.canonical_status || led.data.approval) {
+    throw new Error("遷移前状態が不整合です（episode/台帳canonical_status不一致、またはapproval事前埋め込み）。直接編集の不整合をcandidate化で洗浄しません。approved/rejectedからの再候補化は人間の明示的な再審査手順が必要です。");
+  }
   if (!(ep.data.status === "approved" && ep.data.review.status === "peer_approved" && ep.data.review.decision === "approve")) {
     throw new Error("candidate化にはEpisodeのapproved + peer_approved（decision=approve）が必要です。");
   }
@@ -908,10 +979,15 @@ function setLedgerCandidate(root, episodeId, opts = {}) {
 }
 function approveLedger(root, episodeId, approval, opts = {}) {
   const ws = loadAll(root);
+  validateOrThrow(root, ws);
   const ep = findEpisode(ws, episodeId);
   const led = findLedger(ws, episodeId);
-  if (!approval || approval.approver_type !== "human" || !approval.approver || isAiApproverName(approval.approver) || !["approved", "rejected"].includes(approval.decision)) {
-    throw new Error("正史承認には人間の承認者記録 {approver_type:human, approver, decision} が必須です。");
+  if (ep.data.canonical_status !== "candidate" || led.data.approval
+      || !(ep.data.status === "approved" && ep.data.review.status === "peer_approved" && ep.data.review.decision === "approve")) {
+    throw new Error("遷移前状態がcandidate（Episode/台帳一致・Peer承認済み・approvalなし）ではありません。直接編集の不整合を承認で洗浄しません。");
+  }
+  if (!approval || approval.approver_type !== "human" || !approval.approver || !isAllowedHumanApprover(approval.approver) || !["approved", "rejected"].includes(approval.decision)) {
+    throw new Error("正史承認にはallowlist内の人間の承認者記録 {approver_type:human, approver, decision} が必須です。");
   }
   // The executing actor must be that human. An AI actor registering a
   // "human approved" record is refused. Note: the actor string itself is
@@ -926,11 +1002,14 @@ function approveLedger(root, episodeId, approval, opts = {}) {
     throw new Error("正史承認には形式の正しい外部証跡 approval.evidence {source, reference} が必須です: " + approvalEvidenceErrors.join(" / "));
   }
   if (led.data.canonical_status !== "candidate") throw new Error("承認はcandidate状態の台帳に対してのみ可能です: " + led.data.canonical_status);
-  led.data.approval = { ...approval, approved_at: approval.approved_at || nowIso(opts) };
+  led.data.approval = { ...approval, approved_at: approval.approved_at || nowIso(opts),
+    episode_hash: ep.data.content_hash, ledger_hash: computeLedgerHash(led.data) };
   led.data.canonical_status = approval.decision;
   ep.data.canonical_status = approval.decision;
   commit(root, ws, [{ file: led.file, data: led.data }, { file: ep.file, data: ep.data }],
-    { recorded_at: nowIso(opts), actor: requireActor(opts), action: "ledger_" + approval.decision, target_id: led.data.ledger_id, detail: "approver=" + approval.approver });
+    { recorded_at: nowIso(opts), actor: requireActor(opts), action: "ledger_" + approval.decision, target_id: led.data.ledger_id, detail: "approver=" + approval.approver + " episode_hash=" + ep.data.content_hash
+      + " ledger_hash=" + computeLedgerHash(led.data)
+      + " evidence=" + normalizeEvidenceReference(approval.evidence.reference) });
   return led.data;
 }
 
@@ -989,6 +1068,6 @@ module.exports = {
   registerEpisode: withLock(registerEpisode), submitForReview: withLock(submitForReview),
   recordReview: withLock(recordReview), reviseEpisode: withLock(reviseEpisode),
   setLedgerCandidate: withLock(setLedgerCandidate), approveLedger: withLock(approveLedger),
-  atomicWriteFiles, recoverWorkspace, acquireLock, recoverLock, loadAll,
+  atomicWriteFiles, recoverWorkspace, recoverJournal, validateJournalShape, acquireLock, recoverLock, loadAll,
   lockFileFor, recoveryLockFileFor, recoveryLockFilesFor, recoveryClaimFileFor, pidAlive
 };
