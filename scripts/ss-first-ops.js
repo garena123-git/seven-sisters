@@ -199,6 +199,17 @@ function recoverLock(root, opts = {}) {
   }
   const resumed = previousGateOwner !== null;
   let completed = false;
+  // Explicit recovery phase, governing whether the gate may be released on
+  // failure:
+  //   gate_acquired -> stale lock not yet quarantined; releasing the gate
+  //     on failure is safe (the stale .ops.lock still refuses normal ops).
+  //   quarantined   -> stale lock isolated but the audit record is not yet
+  //     written; the gate MUST be held on any failure, otherwise a normal
+  //     operation could start and its audit update could interleave with /
+  //     overwrite the pending lock_recovered record. Re-running
+  //     recover-lock resumes and completes the record exactly once.
+  //   completed     -> audit record written; gate is released.
+  let phase = "gate_acquired";
   try {
     if (opts.onRecoveryGateAcquired) opts.onRecoveryGateAcquired();
     let previousOwner = readLockOwner(lockFile);
@@ -209,6 +220,7 @@ function recoverLock(root, opts = {}) {
       // before the audit update. Complete the record from the gate's note.
       previousOwner = (previousGateOwner && previousGateOwner.previous_owner) || null;
       pidCheck = pidAlive(previousOwner && previousOwner.pid);
+      phase = "quarantined"; // quarantine already happened in the interrupted run
     } else {
       if (pidCheck === "alive" && !opts.forcePidAlive) {
         throw new Error("lock所有プロセスが生存している可能性があります（owner: " + JSON.stringify(previousOwner) + ", pid生存確認: alive）。停止を確認できないため復旧を拒否します。pid再利用等で誤判定の場合は --force-pid-alive yes を明示してください（監査ログに記録されます）。");
@@ -223,6 +235,7 @@ function recoverLock(root, opts = {}) {
         if (e.code === "ENOENT") throw new Error("lockfileが存在しません（既に復旧済み、またはロックなし）: " + lockFile);
         throw e;
       }
+      phase = "quarantined";
       const quarantinedOwner = readLockOwner(quarantine);
       if (previousOwner && previousOwner.token && (!quarantinedOwner || quarantinedOwner.token !== previousOwner.token)) {
         // The lock was replaced between reading the owner and quarantining:
@@ -245,12 +258,15 @@ function recoverLock(root, opts = {}) {
         + " previous_owner=" + JSON.stringify(previousOwner)
     });
     atomicWriteFiles([{ file: auditFile, data: auditLog }], { journalFile: journalFileFor(root) });
+    phase = "completed";
     completed = true;
     return { recovered: true, previous_owner: previousOwner, pid_alive_check: pidCheck, resumed_interrupted_recovery: resumed };
   } catch (e) {
-    // A simulated crash leaves the gate in place, exactly like a real one:
-    // normal operations stay refused until recover-lock is re-run.
-    if (!e.simulatedCrash) releaseLockFile(recoveryFile, gateToken);
+    // Gate release on failure is allowed only before the quarantine. After
+    // it, any failure (crash or ordinary I/O error alike) keeps the gate so
+    // normal operations stay refused until recover-lock is re-run and the
+    // lock_recovered audit record is completed.
+    if (phase === "gate_acquired" && !e.simulatedCrash) releaseLockFile(recoveryFile, gateToken);
     throw e;
   } finally {
     // The gate is released only after the audit update has completed.

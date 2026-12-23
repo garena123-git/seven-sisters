@@ -171,3 +171,47 @@ test("再々々監査P2: author_rotationエラーメッセージの表記はChat
   // 旧表記（識別子と異なる作者AI名）が残っていないこと
   assert.equal(r.errors.some((e) => /ChatGPTと(?!Muse)/.test(e)), false);
 });
+
+test("追加監査P1: quarantine直後の通常例外でもゲートが保持され、再実行でlock_recoveredが一度だけ補完される", () => {
+  const root = makeWorkspace();
+  staleLock(root);
+  // Ordinary (non-crash) I/O error injected right after the quarantine:
+  // the stale lock is gone but the audit record is not yet written.
+  assert.throws(() => ops.recoverLock(root, {
+    ...RECOVER,
+    onLockQuarantined: () => { throw new Error("injected I/O error after quarantine"); }
+  }), /injected I\/O error/);
+  // The gate must remain: a normal operation is still refused, so it cannot
+  // race or overwrite the pending lock_recovered audit record.
+  assert.equal(fs.existsSync(ops.lockFileFor(root)), false);
+  assert.equal(fs.existsSync(ops.recoveryLockFileFor(root)), true);
+  assert.throws(
+    () => ops.reserve(root, "during-failed-recovery", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }),
+    /復旧/);
+  assert.equal(readAudit(root).entries.filter((e) => e.action === "lock_recovered").length, 0);
+  // Re-running recover-lock resumes and completes the record exactly once.
+  // (forcePidAlive stands in for the failed recovery process having stopped;
+  // the gate owner pid is this test process.)
+  const r = ops.recoverLock(root, { ...RECOVER, forcePidAlive: true });
+  assert.equal(r.recovered, true);
+  assert.equal(r.resumed_interrupted_recovery, true);
+  assert.equal(fs.existsSync(ops.recoveryLockFileFor(root)), false);
+  const audit = readAudit(root);
+  assert.equal(audit.entries.filter((e) => e.action === "lock_recovered").length, 1);
+  assert.ok(audit.entries.find((e) => e.action === "lock_recovered").detail.includes("dead-owner"));
+  // Normal operations work again afterwards.
+  ops.reserve(root, "after-failed-recovery", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" });
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test("追加監査P1: quarantine前の失敗ではゲートが解放され、残留lockが通常opsを拒否し続ける", () => {
+  const root = makeWorkspace();
+  staleLock(root, { token: "live-owner", pid: process.pid, actor: "Muse", acquired_at: "2026-12-23T22:00:00+09:00" });
+  // Refused before quarantine (owner pid appears alive): gate released,
+  // but the stale .ops.lock itself still refuses normal operations.
+  assert.throws(() => ops.recoverLock(root, RECOVER), /生存/);
+  assert.equal(fs.existsSync(ops.recoveryLockFileFor(root)), false);
+  assert.equal(fs.existsSync(ops.lockFileFor(root)), true);
+  assert.throws(() => ops.acquireLock(root, OPTS), /実行中/);
+  fs.rmSync(root, { recursive: true, force: true });
+});
