@@ -24,8 +24,8 @@
     },
     {
       "fact_id": "F004",
-      "type": "knowledge_fact",
-      "text": "透子は自分は写真を投稿しないと述べ、ひよりはそれを知っていると返した。",
+      "type": "dialogue_fact",
+      "text": "透子は「私は投稿しない」と述べ、ひよりは「知ってる」と返した。",
       "source_scene": "S01"
     }
   ],
