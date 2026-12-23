@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-004",
+  "episode_id": "EP-PILOT-004",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "放課後、乃々花・すみれ・透子は二年生の教室で黒板の隅に描かれた雨雲と傘のチョーク画を見た。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "dialogue_fact",
+      "text": "三人は授業で使う場所や描いた人の気持ちを考え、絵をすぐに消すことを保留した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "乃々花は絵を写真に残す案を出したが、すみれは撮影してよいか確認が必要だと指摘した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "dialogue_fact",
+      "text": "透子は傘の下の三本線を雨ではなく傘から落ちた水滴かもしれないと解釈した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "observed_event",
+      "text": "三人は描いた人が戻ってきた場合に意向を聞くことにし、絵をその場では消さなかった。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "F002とF005は場面内で絵を消さない判断をした事実。描いた人物の特定、写真撮影、翌日まで残す保証は確定していない。"
+}
