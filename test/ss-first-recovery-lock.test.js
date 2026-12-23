@@ -159,7 +159,7 @@ test("再々々監査P2: owner pidが生存している場合は復旧を拒否�
   fs.rmSync(root, { recursive: true, force: true });
 });
 
-test("再々々監査P2: author_rotationエラーメッセージの表記はChatGPTとClaude", () => {
+test("再々々監査P2: author_rotationエラーメッセージの表記はChatGPTとMuse", () => {
   const r = validateState({
     schema_version: "1.0", mode: "design_implementation_not_cutover", canon_writes_enabled: false,
     legacy_slot_status: "paused_do_not_resume_without_user_approval", cutover_approval: null,
@@ -168,5 +168,6 @@ test("再々々監査P2: author_rotationエラーメッセージの表記はChat
     idempotency_reservations: [], updated_at: "2026-12-23T22:30:00+09:00"
   });
   assert.ok(r.errors.some((e) => e.includes("ChatGPTと" + "Muse")), r.errors.join(";"));
-  assert.equal(r.errors.some((e) => e.includes("ChatGPTと" + "Claude")), false);
+  // 旧表記（識別子と異なる作者AI名）が残っていないこと
+  assert.equal(r.errors.some((e) => /ChatGPTと(?!Muse)/.test(e)), false);
 });
