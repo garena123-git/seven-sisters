@@ -36,6 +36,7 @@ const CUTOVER_SCOPES = ["production", "canon_writes", "legacy_slot"];
 //   kind="human" -> GitHub PR review or PR/issue comment in this repo only
 const EVIDENCE_REPO = "garena123-git/seven-sisters";
 const EVIDENCE_SOURCES = ["github-pr-review", "github-pr-comment"];
+const EVIDENCE_KINDS = ["human", "peer"];
 const EVIDENCE_PATTERNS = {
   "github-pr-review": new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/pull/\\d+#pullrequestreview-\\d+$"),
   "github-pr-comment": new RegExp("^https://github\\.com/" + EVIDENCE_REPO + "/(pull|issues)/\\d+#(issuecomment|discussion_r)-?\\d+$")
@@ -43,6 +44,15 @@ const EVIDENCE_PATTERNS = {
 function validateEvidence(evidence, label, kind) {
   const errors = [];
   const ev = evidence || {};
+  // kind is an enum, never a free-form string: an unknown kind (e.g. a
+  // CLI typo like "peer-review") must fail closed instead of silently
+  // falling through to the human branch and skipping the peer-only
+  // source restriction. Omitted kind keeps the historical human default
+  // for internal callers/tests that predate the parameter.
+  if (kind !== undefined && !EVIDENCE_KINDS.includes(kind)) {
+    errors.push(label + ": evidence kindは " + EVIDENCE_KINDS.join("/") + " のいずれかである必要があります: " + kind);
+    return errors;
+  }
   const allowed = kind === "peer" ? ["github-pr-review"] : EVIDENCE_SOURCES;
   if (!allowed.includes(ev.source)) {
     errors.push(label + ": evidence.sourceは " + allowed.join("/") + " のいずれかである必要があります（chat:/record:等の自己申告ポインタは不可）: " + ev.source);
@@ -1053,7 +1063,7 @@ module.exports = {
   validateCard, validateEpisode, validateLedger, validateState, validateWorkspace,
   episodeBeats, episodeBodyText, auditHash, verifyAuditLog, appendAuditEntry, loadWorkspace,
   computeEpisodeHash, computeLedgerHash, canonicalJson, REQUIRED_FIELDS, isKnownActor, KNOWN_ACTORS, parseKanjiNumber,
-  CUTOVER_SCOPES, EVIDENCE_SOURCES, EVIDENCE_REPO, validateEvidence, EPISODE_HASH_FIELDS,
+  CUTOVER_SCOPES, EVIDENCE_SOURCES, EVIDENCE_KINDS, EVIDENCE_REPO, validateEvidence, EPISODE_HASH_FIELDS,
   normalizeApproverName, isAiApproverName, LEGACY_SLOT_STATUSES,
   normalizeEvidenceReference, HUMAN_APPROVER_ALLOWLIST, isAllowedHumanApprover
 };

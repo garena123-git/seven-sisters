@@ -44,7 +44,7 @@
  * authenticated body. It remains a declaration, not cryptographic
  * proof of which AI actually ran — see design doc section 25.
  */
-const { AUTHOR_AIS, EVIDENCE_REPO, normalizeEvidenceReference, validateEvidence } = require("./ss-first");
+const { AUTHOR_AIS, EVIDENCE_KINDS, EVIDENCE_REPO, normalizeEvidenceReference, validateEvidence } = require("./ss-first");
 
 // Human approvals must come from the repository owner's account.
 const HUMAN_GITHUB_LOGINS = ["garena123-git"];
@@ -73,6 +73,12 @@ const BINDING_LINE_PREFIX = "SS-FIRST-EVIDENCE-BINDING: ";
 //   the referenced body must contain "SS-FIRST-EVIDENCE-BINDING: <token>".
 // opts.notBefore (required): ISO timestamp; the record must not predate it.
 async function verifyEvidence(evidence, kind, fetchJson, opts = {}) {
+  // kind selects which allowlist/binding checks run below; an unknown
+  // kind must fail closed BEFORE any fetch, never skip both the human
+  // and peer author checks and return ok:true.
+  if (!EVIDENCE_KINDS.includes(kind)) {
+    return { ok: false, errors: ["evidence kindは " + EVIDENCE_KINDS.join("/") + " のいずれかである必要があります: " + kind] };
+  }
   const formatErrors = validateEvidence(evidence, "evidence", kind);
   if (formatErrors.length) return { ok: false, errors: formatErrors };
   const bindingToken = typeof opts.bindingToken === "string" ? opts.bindingToken.trim() : "";
@@ -146,6 +152,10 @@ if (require.main === module) {
   const opt = {};
   const rest = process.argv.slice(2);
   for (let i = 0; i < rest.length; i++) if (rest[i].startsWith("--")) opt[rest[i].slice(2)] = rest[++i];
+  if (opt.kind !== undefined && !EVIDENCE_KINDS.includes(opt.kind)) {
+    process.stderr.write("--kindは " + EVIDENCE_KINDS.join("|") + " のいずれかである必要があります: " + opt.kind + "\n");
+    process.exitCode = 2;
+  } else {
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
     process.stderr.write("GITHUB_TOKENが必要です（外部検証は信頼境界でのみ実行）。\n");
@@ -168,6 +178,7 @@ if (require.main === module) {
       })
       .catch((e) => { process.stderr.write("エラー: " + e.message + "\n"); process.exitCode = 1; });
   }
+  }
 }
 
-module.exports = { evidenceApiPath, verifyEvidence, HUMAN_GITHUB_LOGINS, PEER_GITHUB_LOGINS, BINDING_LINE_PREFIX, REVIEWER_LINE_PREFIX };
+module.exports = { evidenceApiPath, verifyEvidence, EVIDENCE_KINDS, HUMAN_GITHUB_LOGINS, PEER_GITHUB_LOGINS, BINDING_LINE_PREFIX, REVIEWER_LINE_PREFIX };
