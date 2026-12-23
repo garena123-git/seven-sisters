@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-008",
+  "game_date_label": "PILOT-R2-DAY-2",
+  "time_window": "放課後",
+  "participants": [
+    "student_A",
+    "student_B",
+    "student_G"
+  ],
+  "location": "校内図書室の窓際",
+  "activity": "読書中に聞こえる規則的な小さな音の正体を探る",
+  "opening_state": "三人はすでに図書室の窓際の机で本を開いている。窓のそばから、風が吹くたびに小さな音が二度続けて聞こえる。",
+  "tone": [
+    "静かな日常",
+    "観察",
+    "控えめなユーモア"
+  ],
+  "constraints": [
+    "音の変化を手がかりに三人が異なる推測をする",
+    "透子の観察が場面の方向を変える",
+    "澪は確かめ方を提案するが説明役に固定しない",
+    "乃々花は会話をつなぐが全員の世話役にしない",
+    "原因を見つけても、設備を勝手に修理せず、必要なら職員へ伝える案までに留める"
+  ],
+  "avoid": [
+    "図書室の本や他人の私物を無断で扱わない",
+    "大きな故障や事故へ発展させない",
+    "三人が実際に職員へ報告したと確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "library",
+    "ambient_sound",
+    "observation",
+    "trio",
+    "quiet_humor"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}
