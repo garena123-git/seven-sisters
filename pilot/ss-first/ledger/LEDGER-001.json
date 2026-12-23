@@ -24,10 +24,16 @@
     },
     {
       "fact_id": "F004",
+      "type": "observed_event",
+      "text": "ましろはクッキーを食べる莉子の横顔をスケッチした。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
       "type": "dialogue_fact",
       "text": "莉子が最後のクッキーを翌朝早起きした人のものにすると提案した。",
       "source_scene": "S01"
     }
   ],
-  "notes": "F003は日時・相互合意がないためaccepted commitmentではない。F004も提案段階であり約束として扱わない。"
+  "notes": "F003は日時・相互合意がないためaccepted commitmentではない。F005も提案段階であり約束として扱わない。"
 }
