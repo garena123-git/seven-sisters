@@ -23,12 +23,12 @@ Legacy ChatGPT character-slot automation is paused for the duration of the pilot
 
 ## 2. Operating model
 
-Narrative GM issues a Story Card. The assigned Author AI writes the whole scene, including ordinary dialogue and observable behavior for every participant. The other AI performs a lightweight continuity review, not an ownership or inner-state veto.
+Narrative GM issues a Story Card. The assigned Author AI writes the whole scene, including ordinary dialogue and observable behavior for every participant. The other AI performs a lightweight continuity review, not an ownership or inner-state veto. Record actual author and reviewer identities; self-review must be labeled self-review and is not evidence of cross-AI rotation.
 
 Author rotation is independent of character ownership:
 - Pilot episode 001: ChatGPT
-- Pilot episode 002: Muse
-- Alternate thereafter when the pilot is expanded.
+- Pilot episode 002: ChatGPT (actual author; corrected from the earlier inaccurate Muse attribution)
+- The planned author rotation has not yet been demonstrated. Do not label an episode as Muse-authored or Muse-reviewed unless Muse actually produced that work or review.
 
 The GM does not write story beats, dialogue, emotional outcomes, or character decisions. It selects participants, setting, activity, tone, constraints, and relevant continuity references.
 
