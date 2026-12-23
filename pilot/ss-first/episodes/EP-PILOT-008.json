@@ -168,7 +168,9 @@
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
-    "status": "pending_peer_review",
-    "reviewer_ai": null
+    "status": "pass",
+    "reviewer_ai": "ChatGPT",
+    "review_scope": "continuity_only",
+    "notes": "ChatGPT peer review: PASS with non-blocking ADVISORY. Card constraints, cast, setting, non-canonical boundary, and the decision not to confirm publication or transmission are respected. All 28 beats and all five Fact Ledger entries were checked; the ledger matches the extraction and remains within the evidence stated in the beats. Advisory: candidate bookkeeping is slightly unclear. Early dialogue names the hit, footsteps, and cleanup sounds, then adds the shuttle-case lid, while the ending retains the hit and footsteps and leaves a third sound pending (the net). Clarify which earlier candidates were dropped or superseded if desired. No required revision."
   }
 }
