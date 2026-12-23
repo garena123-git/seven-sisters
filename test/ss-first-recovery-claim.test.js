@@ -175,3 +175,29 @@ test("復旧claim引き継ぎ窓: claim quarantine直後に別復旧が入って
   assert.equal(fs.existsSync(ops.recoveryClaimFileFor(root)), false);
   fs.rmSync(root, { recursive: true, force: true });
 });
+
+test("previous_owner保存P2(5)(6): 保存失敗時は古いlockをquarantineせずゲート保持、再実行で正常復旧", () => {
+  const root = makeWorkspace();
+  fs.writeFileSync(ops.lockFileFor(root), JSON.stringify(STALE));
+  assert.throws(() => ops.recoverLock(root, {
+    ...RECOVER,
+    failPreviousOwnerSave: true
+  }), /previous_owner/);
+  // Stale lock untouched (original owner still recoverable from it),
+  // gate held so normal operations stay refused, no audit record yet.
+  assert.ok(fs.existsSync(ops.lockFileFor(root)), "古いlockがquarantineされていない");
+  assert.equal(JSON.parse(fs.readFileSync(ops.lockFileFor(root), "utf8")).token, STALE.token);
+  assert.equal(gatesPresent(root).length, 1);
+  assert.throws(() => ops.reserve(root, "k", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" }), /復旧/);
+  assert.equal(lockRecovered(root).length, 0);
+  // Re-run completes normally and records the original previous_owner once.
+  const r = ops.recoverLock(root, { ...RECOVER, reason: "previous_owner保存失敗から再実行", forcePidAlive: true });
+  assert.equal(r.recovered, true);
+  assert.equal(r.previous_owner.token, STALE.token);
+  assert.equal(lockRecovered(root).length, 1);
+  assert.ok(lockRecovered(root)[0].detail.includes('"token":"dead-owner"'));
+  assert.equal(gatesPresent(root).length, 0);
+  assert.equal(fs.existsSync(ops.recoveryClaimFileFor(root)), false);
+  ops.reserve(root, "after-previous-owner-retry", "issue-card", { ...OPTS, targetId: "SS-CARD-0001" });
+  fs.rmSync(root, { recursive: true, force: true });
+});

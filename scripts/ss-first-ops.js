@@ -403,8 +403,12 @@ function recoverLockUnderClaim(root, opts = {}) {
   let completed = false;
   // Explicit recovery phase, governing whether the gate may be released on
   // failure:
-  //   gate_acquired -> stale lock not yet quarantined; releasing the gate
-  //     on failure is safe (the stale .ops.lock still refuses normal ops).
+  //   gate_acquired -> stale lock not yet quarantined and previous_owner
+  //     persistence not yet attempted; releasing the gate on failure is
+  //     safe (the stale .ops.lock still refuses normal ops).
+  //   previous_owner_pending -> persisting previous_owner into the gate;
+  //     on failure the gate is held and the stale lock is left untouched,
+  //     so a re-run recovers the original owner from the lock itself.
   //   quarantined   -> stale lock isolated but the audit record is not yet
   //     written; the gate MUST be held on any failure, otherwise a normal
   //     operation could start and its audit update could interleave with /
@@ -429,7 +433,18 @@ function recoverLockUnderClaim(root, opts = {}) {
       }
       // Note the intended previous owner in the gate so a crash after the
       // quarantine can still complete an accurate audit record on resume.
-      try { fs.writeFileSync(recoveryFile, JSON.stringify({ ...gateOwner, previous_owner: previousOwner }) + "\n"); } catch (_) {}
+      // This persistence must not fail silently: if it cannot be saved and
+      // verified, the stale lock is NOT quarantined, the gate is held
+      // (phase leaves gate_acquired, so the failure path keeps it), and a
+      // re-run can still read the original owner from the untouched lock.
+      phase = "previous_owner_pending";
+      if (opts.failPreviousOwnerSave) throw new Error("injected I/O error saving previous_owner");
+      atomicWriteJsonFile(recoveryFile, { ...gateOwner, previous_owner: previousOwner });
+      const noted = readLockOwner(recoveryFile);
+      if (!noted || noted.token !== gateToken
+          || JSON.stringify(noted.previous_owner || null) !== JSON.stringify(previousOwner || null)) {
+        throw new Error("previous_ownerの保存を検証できませんでした。古いlockはquarantineせず、ゲートを保持して中止します（fail-closed）。recover-lockを再実行してください。");
+      }
       const quarantine = lockFile + ".recovered-" + process.pid + "-" + crypto.randomBytes(6).toString("hex");
       try {
         fs.renameSync(lockFile, quarantine);
