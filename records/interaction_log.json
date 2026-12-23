@@ -1948,6 +1948,55 @@
         }
       ],
       "notes": "共有シーン自体はINT-2026-05-05-A-G-03を正本とし重複登録しない。本entryは透子側のお礼送信という新しい事実のみを記録する。乃々花の内面・感情・動機・お礼への既読・返答は確定しない。関係性数値の変更なし。"
+    },
+    {
+      "event_id": "INT-2026-05-05-E-C-02",
+      "game_date": "2026-05-05",
+      "turn_id": "2026-12-23:slot-05",
+      "recorded_at": "2026-12-23T14:01:00+09:00",
+      "recorded_by_ai": "Muse",
+      "initiator_character_id": "student_E",
+      "participant_character_ids": [
+        "student_E",
+        "student_C"
+      ],
+      "interaction_type": "shared_activity",
+      "location": "中庭の花壇そば",
+      "time_window": "afternoon",
+      "confirmed_facts": [
+        "小鳥遊ましろは天音ひよりからの16時半ごろ中庭の花壇そばという提案（msg-2026-05-05-student_C-02）を本人として読み、既読を記録した（receipt-2026-05-05-student_E-C-02）。",
+        "ましろは16時半ごろで大丈夫なこと、スケッチを二枚とも持っていくことを返信した（msg-2026-05-05-student_E-02）。",
+        "16時半ごろ、中庭の花壇そばでましろとひよりが対面し、ましろの花のスケッチ二枚とひよりの写真を見比べた。",
+        "写真では花びらの端が白に近く光が透けて見え、スケッチでは桃色に描かれていることを二人は言葉にした。次回の具体的な日時・場所は決めていない。"
+      ],
+      "related_message_ids": [
+        "msg-2026-05-05-student_E-01",
+        "msg-2026-05-05-student_C-02",
+        "msg-2026-05-05-student_E-02"
+      ],
+      "pending_response": false,
+      "status": "completed",
+      "related_event_ids": [
+        "INT-2026-05-04-C-E-01",
+        "INT-2026-05-05-E-C-01",
+        "INT-2026-05-05-C-E-01"
+      ],
+      "character_knowledge": [
+        {
+          "character_id": "student_E",
+          "basis": "experienced"
+        },
+        {
+          "character_id": "student_C",
+          "basis": "experienced"
+        }
+      ],
+      "notes": "Shared Scene Permissionに基づく合意済み活動の実施。ひよりの内面・感情・動機・将来の約束への承諾は確定しない。関係性数値の変更なし。",
+      "commitment_update": {
+        "commitment_id": "INT-2026-05-04-C-E-01",
+        "status": "completed",
+        "reason": "16時半ごろ中庭の花壇そばで実際に対面し、スケッチと写真を見比べたため。"
+      }
     }
   ],
   "entry_schema": {

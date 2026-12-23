@@ -11,7 +11,9 @@
         "INT-2026-05-03-E-A-02",
         "diary-student_E-2026-05-04-01",
         "INT-2026-05-04-E-C-01",
-        "diary-student_E-2026-05-04-02"
+        "diary-student_E-2026-05-04-02",
+        "diary-student_E-2026-05-05-02",
+        "INT-2026-05-05-E-C-02"
       ],
       "since_game_date": "2026-04-29"
     }
@@ -46,7 +48,7 @@
     },
     {
       "target_character_id": "student_C",
-      "view": "誘いを受けてくれて、色の話を一緒に見られそうな人",
+      "view": "誘いを受けてくれて、色の違いを写真と並べて一緒に見てくれた人",
       "confidence": "provisional",
       "evidence_ids": [
         "diary-student_E-2026-05-04-01",
@@ -55,33 +57,16 @@
         "INT-2026-05-04-C-E-01",
         "INT-2026-05-04-E-C-02",
         "diary-student_E-2026-05-05-01",
-        "INT-2026-05-05-E-C-01"
+        "INT-2026-05-05-E-C-01",
+        "diary-student_E-2026-05-05-02",
+        "INT-2026-05-05-E-C-02"
       ]
     }
   ],
-  "open_concerns": [
-    {
-      "id": "open-E-01",
-      "statement": "ひよりとスケッチと写真の色を見比べたい",
-      "evidence_ids": [
-        "diary-student_E-2026-05-04-01",
-        "INT-2026-05-04-E-C-01",
-        "diary-student_E-2026-05-04-02",
-        "INT-2026-05-04-E-C-02",
-        "diary-student_E-2026-05-05-01",
-        "INT-2026-05-05-E-C-01"
-      ],
-      "since_game_date": "2026-05-04",
-      "related_ids": [
-        "INT-2026-05-04-E-C-01",
-        "INT-2026-05-04-E-C-02",
-        "INT-2026-05-05-E-C-01"
-      ]
-    }
-  ],
+  "open_concerns": [],
   "schema_version": "1.0",
   "character_id": "student_E",
   "owner_ai": "Muse",
-  "updated_at": "2026-12-22",
+  "updated_at": "2026-12-23",
   "last_reviewed_game_date": "2026-05-03"
 }
