@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-011",
+  "game_date_label": "PILOT-R2-DAY-3",
+  "time_window": "放課後",
+  "participants": [
+    "student_A",
+    "student_C",
+    "student_F"
+  ],
+  "location": "寮の共用ラウンジ",
+  "activity": "小さな即興ゲームのルールを三人で作り、試してみる",
+  "opening_state": "三人は共用ラウンジのテーブルを囲み、紙片を数枚とペンを前にしている。ひよりが思いつきのゲームを提案したところだ。",
+  "tone": [
+    "明るい日常",
+    "軽い競争",
+    "親しみのある笑い"
+  ],
+  "constraints": [
+    "ゲームのルールは本文中で理解できる簡単なものにする",
+    "乃々花は全員が参加しやすいようにするが、進行役に固定しない",
+    "ひよりは遊び心と発案力を見せる",
+    "莉子は勝負に乗るが、乱暴な行動にしない",
+    "最後にルールを一つだけ保留し、次回の約束にはしない"
+  ],
+  "avoid": [
+    "既存の市販ゲームの固有ルールやキャラクターを再現しない",
+    "勝敗を重要な関係変化に結びつけない",
+    "次回の日時や参加を確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "dorm_lounge",
+    "improvised_game",
+    "playful_trio",
+    "light_competition"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}

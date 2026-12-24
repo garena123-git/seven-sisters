@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-006",
+  "game_date_label": "PILOT-DAY-3",
+  "time_window": "放課後",
+  "participants": [
+    "student_C",
+    "student_D",
+    "student_G"
+  ],
+  "location": "寮の共用ラウンジ",
+  "activity": "紅茶と焼き菓子を囲み、ひよりが撮る写真の構図を三人で考える",
+  "opening_state": "三人はすでに寮の共用ラウンジの窓際にいて、テーブルには紅茶と小さな焼き菓子が並んでいる。ひよりはスマートフォンを手に、テーブルを撮ろうとしている。",
+  "tone": [
+    "放課後のくつろぎ",
+    "軽い冗談",
+    "静かな観察"
+  ],
+  "constraints": [
+    "EP-PILOT-005とは出演者・場所・活動を変え、作品の幅を試す",
+    "ひよりは写真の見栄えを気にするが、SNS投稿や公開を勝手に確定しない",
+    "すみれは準備や配置に気を配りつつ、細かい指示役に固定しない",
+    "透子は光や反射など画面の端にある要素を短く指摘し、構図を変える",
+    "三人の会話に自然な応答を持たせ、説明だけの台詞を避ける",
+    "最後は写真を撮るかどうか、または構図の選択に小さな余韻を残す"
+  ],
+  "avoid": [
+    "待ち合わせや移動の段取りから始めない",
+    "写真をSNSへ投稿したと確定しない",
+    "焼き菓子をすみれが作ったと根拠なく設定しない",
+    "恋愛関係や重要な正史上の出来事を確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "dorm_lounge",
+    "tea_and_sweets",
+    "photography",
+    "trio",
+    "composition_choice"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}

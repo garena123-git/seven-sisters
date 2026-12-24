@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-007",
+  "episode_id": "EP-PILOT-007",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "放課後、ひより・すみれ・莉子は練習後の体育館で音の候補を話し合った。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "dialogue_fact",
+      "text": "ひよりは体育館らしい音をスマートフォンで録音し、自分で聞き返す案を出した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "observed_event",
+      "text": "莉子はラケットのフレームを弾き、シャトルを一度打ち、床を鳴らす足音を出した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "observed_event",
+      "text": "すみれはシャトルケースの蓋を閉め、小さな音を立てた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "observed_event",
+      "text": "ひよりは四つの音の候補を見比べたが、録音をまとめる操作は完了していない。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "各事実はS01の対応beatで確認できる。録音の公開・送信、音の最終選定、今後の予定は確定していない。"
+}

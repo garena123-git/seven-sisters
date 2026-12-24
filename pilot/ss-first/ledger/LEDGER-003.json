@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-003",
+  "episode_id": "EP-PILOT-003",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "放課後、三人は屋根付き渡り廊下の窓際で、雨上がりの水たまりに映る校舎と空を眺めながら話した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "observed_event",
+      "text": "ましろのスケッチブックには、EP-PILOT-001で描いたクッキーをくわえた莉子の横顔が残っていた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "莉子は横顔のスケッチについて「消さなくていい」と発言した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "dialogue_fact",
+      "text": "ましろはそのページを水たまりと一緒に仕上げると発言し、莉子はクッキーを小さくするよう求めた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "dialogue_fact",
+      "text": "莉子は完成したら見せてほしいと頼んだが、ましろの承諾や期限は確定していない。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "F003はスケッチの所有・公開・継続的な約束を確定するものではない。F004の仕上げとクッキーの大きさは場面内の発言と要望であり、完成や最終形は確定していない。F005は莉子の依頼であり、ましろの承諾・期限を含む約束として扱わない。"
+}

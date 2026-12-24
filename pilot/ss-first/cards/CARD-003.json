@@ -1,0 +1,44 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-003",
+  "game_date_label": "PILOT-DAY-2",
+  "time_window": "放課後",
+  "participants": [
+    "student_B",
+    "student_E",
+    "student_F"
+  ],
+  "location": "校舎と体育館をつなぐ屋根付き渡り廊下",
+  "activity": "雨上がりの水たまりに映る景色を眺めながら、スケッチをめぐって話す",
+  "opening_state": "三人はすでに屋根付き渡り廊下の窓際にいて、ましろのスケッチブックが開かれている。外の水たまりには、夕方の校舎と空が映っている。",
+  "tone": [
+    "静かな日常",
+    "軽いからかい",
+    "少しだけ意外な素直さ"
+  ],
+  "constraints": [
+    "会話中心で、三人それぞれの反応速度と発言量を変える",
+    "EP-PILOT-001でましろが描いた莉子の横顔を自然な連続性の糸口として扱う",
+    "莉子が絵を気に入るかどうかは作者が場面内の反応として描いてよいが、所有・公開・継続的な約束は勝手に確定しない",
+    "澪にも観察や短い機知を通じて場面へ積極的に関わらせる",
+    "最後に小さな余韻か未解決の選択を残す"
+  ],
+  "avoid": [
+    "待ち合わせや移動の段取りから始めない",
+    "恋愛関係や重要な意思決定を確定しない",
+    "既存エピソードにない過去の約束や出来事を捏造しない",
+    "教師・生徒の境界を崩さない"
+  ],
+  "continuity_refs": [
+    "EP-PILOT-001"
+  ],
+  "variety_tags": [
+    "covered_walkway",
+    "rain_reflection",
+    "sketchbook",
+    "trio",
+    "quiet_comedy"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}

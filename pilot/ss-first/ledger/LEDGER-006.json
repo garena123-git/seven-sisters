@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-006",
+  "episode_id": "EP-PILOT-006",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "PILOT-DAY-3の放課後、ひより・すみれ・透子は寮の共用ラウンジで紅茶と焼き菓子のあるテーブルを囲んだ。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "observed_event",
+      "text": "ひよりはテーブルの写真を撮ろうとして、画面内の配置を調整した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "透子はカップの縁に窓が反射していることに気づき、ひよりに伝えた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "observed_event",
+      "text": "すみれはカップと皿の位置を整え、反射や影を含めた構図を提案した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "observed_event",
+      "text": "ひよりは写真の構図を変えたが、本文中では撮影やSNSへの投稿は確定していない。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "写真撮影、保存、共有、SNS投稿は確定していない。ひよりが写真を撮る意図と構図を調整したことのみを記録する。"
+}

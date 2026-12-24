@@ -1,0 +1,188 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-007",
+  "title": "体育館に残る三つの音",
+  "game_date_label": "PILOT-R2-DAY-1",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-007",
+  "participants": [
+    "student_C",
+    "student_D",
+    "student_F"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "体育館",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "練習が終わった体育館には、まだシューズの擦れる音が少し残っていた。三人は片づけの途中で、コート脇に集まっている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "ねえ、体育館の音だけ、ちょっと録ってみてもいい？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "今？　動画じゃなくて？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "音メモ。ここにいる感じがする音を、三つくらい残したいの。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "後で聞き返すためですか。何かに使う予定があるのでしょうか。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "今のところは自分で聞くだけ。誰かに見せるとかじゃないよ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "だったら、ラケットの音は？　体育館って感じがするでしょ。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子はラケットのフレームを指先で軽く弾いた。乾いた高い音が、床の上を短く跳ねる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "お、思ったより澄んだ音。もう少し低いのを想像してた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "ラケットそのものの音と、シャトルを打つ音は違いますね。比べてみてもよさそうです。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "じゃあ、こっち。強く打たなくても音は出るから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子は近くのシャトルを手に取り、ラケットで一度だけ軽く打った。"
+        },
+        {
+          "type": "narration",
+          "text": "小さな音が体育館の高い天井に広がり、遅れて戻ってくる。ひよりはスマートフォンの画面を見たまま、指を止めた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "今の好き。音のあとに、部屋が返事してるみたい。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "反響まで含めるなら、少し間を空けて録ったほうがよさそうですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "すみれちゃん、録音の監督みたい。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "順番を決めているだけです。音が重なると、比べにくいでしょう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "じゃあ次は、足音にしようかな。莉子ちゃん、少しだけ歩いてみて。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子はコートの端を二歩だけ進み、床をきゅっと鳴らした。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "これ？　いつもの音すぎて、気にしたことなかった。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "だからいいのかも。誰かが練習してたって、すぐわかる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "ただ、今の音には莉子さんの歩き方も入っていますね。体育館だけの音とは少し違います。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "体育館だけの音なんて、ないんじゃない？　誰かが使ってるから鳴るんだし。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりは画面を見直した。録音の一覧には、ラケットの乾いた音、シャトルを打つ音、床を鳴らす足音が並んでいる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "もう一つ候補を出すなら、シャトルケースの蓋でしょうか。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_D",
+          "text": "すみれはケースの蓋を閉め、かちりと小さな音を立てた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "それ、始まりの合図みたい。小さいけど、ちゃんと耳に残るね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "あたしは打った音がいい。体育館に戻ってくる感じがあるし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "私は蓋の音も捨てがたいです。最後に片づけが終わる感じがします。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "うーん。三つにするつもりだったのに、四つ目が出てきちゃった。"
+        },
+        {
+          "type": "narration",
+          "text": "ひよりの指は、録音をまとめるボタンの上で止まった。三人の声が遠くのコートに吸い込まれ、体育館には、さっきより少しだけ静かな余韻が残っていた。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "PILOT-R2-DAY-1の放課後、ひより・すみれ・莉子は練習後の体育館で音メモに残す音の候補を話し合った。",
+    "ひよりは体育館らしい音をスマートフォンで録音し、自分で聞き返す案を出した。公開や共有は決めていない。",
+    "莉子はラケットのフレームを指で弾き、シャトルをラケットで一度だけ軽く打ち、さらに床を鳴らす足音を出した。",
+    "すみれはシャトルケースの蓋を閉め、小さな音を候補として示した。",
+    "ひよりは四つの音の候補を見比べたが、最終的にどれをまとめるかは決めていない。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pass",
+    "reviewer_ai": "Muse",
+    "review_scope": "continuity_only",
+    "notes": "PASS WITH ADVISORY. Review performed by Muse and supplied in conversation; target PR head 765c8edccbbec4d5457cb46b879bfb4e59c37287. Muse reported 995 Japanese characters, 31 beats, and an even speaker distribution (Hiyori 9, Riko 7, Sumire 7). Story Card compliance, cast, setting, tone, and non-publication boundary were accepted. Muse checked all five Fact Ledger items against the story: F001-F005 were reported supported, with no unsupported additions or speculation treated as observed fact. Non-blocking advisories: (1) the beginning asks to record, but no clear recording-start action is shown before a recording list appears; (2) Sumire's polite register remains somewhat stiff, and one softer line could add nuance; (3) fact_extraction and Ledger wording are meaning-aligned but not text-identical, which may hinder strict machine matching. No mandatory revisions. Review provenance: conversation-reported Muse review, not a native GitHub review event. No story prose or Ledger changes were requested or made."
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-008",
+  "title": "三つ目の音は、まだ",
+  "game_date_label": "PILOT-R2-DAY-1",
+  "author_ai": "Muse",
+  "story_card_id": "CARD-007",
+  "participants": [
+    "student_C",
+    "student_D",
+    "student_F"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "体育館",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "練習の終わった体育館では、片づけの音だけが広い天井に残っていた。ひよりはスマートフォンを片手に、すみれの持つシャトルケースと、莉子のラケットを交互に見ている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "ねえ、音メモに入れるなら最初はこれ。ラケットでシャトルを打つ音、体育館らしくない？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "打つ音にもいろいろあるよ。軽く当てると『ぽん』、強く振ると『パンッ』って跳ねる。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子はシャトルを一つ取り、ラケットの面で軽く弾いた。短い音が、思ったより遠くまで響く。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "今の、いい。最初に置くと、始まった感じがする。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "では順番としては、打つ音、足音、片づけの音でしょうか。長さもそろえやすいと思います。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "足音って、シューズの『キュッ』？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "はい。床を蹴る音があると、体育館の広さまで伝わりそうです。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_C",
+          "text": "ひよりはスマートフォンを少し低く構え、床のほうへ向けた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "じゃあ莉子ちゃん、一歩だけ。……あ、待って、録る前から鳴らさないで。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "まだ動いてないって。ひよりが先に身構えすぎ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "候補は三つまで、ですね。あと一つは、シャトルケースの蓋の音はいかがでしょう。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_D",
+          "text": "すみれはケースの蓋をそっと開け、閉めた。かちり、と小さく乾いた音がした。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "それ、終わりの音っぽい。最後に置くと締まるかも。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "でも体育館らしいかって言うと、どこでも鳴る音じゃない？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "確かに。広さは伝わりませんね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "じゃあネットが揺れる音は？　シャトルが当たったあとの、ふわっとしたやつ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "あれは音っていうより、空気だよ。近くじゃないと拾えないし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "録音の最後に置くなら、その弱さが余韻になるかもしれません。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "すみれちゃん、構成の人になってる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "順番を考えているだけです。決めるのは、聞いてからで。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子はラケットを肩に担ぎ、ネットのほうを見た。白い帯が、まだわずかに揺れている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "試しに当てる？　強くはしないから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "うん、でも公開とか送信はまだ決めてないからね。聞いて選ぶだけ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "では、打つ音と足音は候補として残し、三つ目は保留にしましょう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "保留って、録らないの？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_C",
+          "text": "録るけど、入れるかどうかは後で。ネットの音が聞こえたら、そっちが勝つかも。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_C",
+          "text": "ひよりは録音ボタンの上で指を止めた。体育館の端では、誰も触れていないネットが、もう一度だけ小さく揺れた。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "放課後、ひより・すみれ・莉子は練習の終わった体育館で片づけをしながら、音メモに入れる体育館らしい音の候補を話し合った。",
+    "莉子はシャトルをラケットの面で軽く弾き、短い打撃音を実際に鳴らした。",
+    "ひよりは打つ音を最初に、すみれは打つ音・足音・片づけの音という順序を提案したが、最終構成は確定していない。",
+    "すみれはシャトルケースの蓋の音を候補に挙げたが、莉子はどこでも鳴る音ではないかと疑問を示した。",
+    "すみれはネットが揺れる音を三つ目の候補として保留することを提案し、ひよりは録音の公開・送信を決めていないと述べた。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pass",
+    "reviewer_ai": "ChatGPT",
+    "review_scope": "continuity_only",
+    "notes": "ChatGPT peer review: PASS with non-blocking ADVISORY. Card constraints, cast, setting, non-canonical boundary, and the decision not to confirm publication or transmission are respected. All 28 beats and all five Fact Ledger entries were checked; the ledger matches the extraction and remains within the evidence stated in the beats. Advisory: candidate bookkeeping is slightly unclear. Early dialogue names the hit, footsteps, and cleanup sounds, then adds the shuttle-case lid, while the ending retains the hit and footsteps and leaves a third sound pending (the net). Clarify which earlier candidates were dropped or superseded if desired. No required revision."
+  }
+}

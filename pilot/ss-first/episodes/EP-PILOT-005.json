@@ -1,0 +1,185 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-005",
+  "title": "線を足す前に",
+  "game_date_label": "PILOT-DAY-3",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-005",
+  "participants": [
+    "student_B",
+    "student_E",
+    "student_F"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "美術室",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "放課後の美術室には、窓から薄い光が差していた。机の上で、ましろのスケッチブックが開いている。クッキーをくわえた莉子の横顔と、水たまりに映る校舎。昨日、渡り廊下で三人が見ていたページだった。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "まだここ描いてたんだ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "うん。昨日の水たまり、風が通ったところをどう描こうかなって。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろは鉛筆の先で、水面の輪郭から少し離れた余白を示した。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "校舎の形は残して、映り方だけを崩すんですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "そうしたいな。全部ぼやけると、何が映っていたのかわからなくなっちゃうから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "あたしの顔は、ぼやけなくていいからね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "水面に映った顔まで正確に描くのは、なかなか難しそうです。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "そこは頑張ってよ、描いてる人。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろは笑って、莉子の横顔のそばに鉛筆を置いた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "クッキーは、小さくしたほうがいい？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "前にも言ったけど、ちょっとだけ。あんなに大きくなくていい。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "「ちょっとだけ」は、寸法にすると難しい注文ですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "数字で言うほどじゃないってば。"
+        },
+        {
+          "type": "narration",
+          "text": "ましろはすぐには鉛筆を動かさず、ページを少し傾けた。クッキーの輪郭は、横顔の中で思ったより目立っている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "小さくすると、莉子ちゃんが食べてるところじゃなくて、ただ口を開けてるみたいになるかも。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "それは困る。食べてたのは本当だし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "大きさではなく、輪郭を少し薄くする方法もあります。目立ち方は変わりますから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_B",
+          "text": "澪はページの端を押さえ、鉛筆の線を見比べた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "あ、それなら水面の線とも合うかも。強い線と、薄い線。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "顔まで薄くしないでよ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "そこはちゃんと残すよ。莉子ちゃんの顔だもん。"
+        },
+        {
+          "type": "narration",
+          "text": "莉子は返事の代わりに、ページの隅を指で軽く押さえた。紙が机の上で、かすかに鳴る。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "じゃあ、どんなふうになるか見てから決める。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "うん。まだ描き直せるところだし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "決める前に、いったん線を置いてみるのも手ですね。消せる鉛筆ですから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろは鉛筆を持ち直したが、すぐには紙に触れなかった。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "もう少し見てからにする。今の線も、嫌いじゃないから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "それなら、急がなくていいよ。"
+        },
+        {
+          "type": "narration",
+          "text": "澪は小さく頷き、ページの余白へ視線を移した。水面の輪郭も、クッキーの線も、まだ途中のまま並んでいる。鉛筆はましろの指のあいだで、描き足される場所を待っていた。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [
+    "EP-PILOT-003"
+  ],
+  "fact_extraction": [
+    "PILOT-DAY-3の放課後、澪・ましろ・莉子は美術室で、EP-PILOT-003に登場したスケッチブックの同じページを見た。",
+    "そのページには、クッキーをくわえた莉子の横顔と、水たまりに映る校舎の下描きが残っていた。",
+    "莉子は以前の発言に続けて、クッキーを少し小さくする希望を伝えた。",
+    "澪はクッキーの大きさではなく輪郭を薄くする案を示し、ましろは水面の線との対比に使えると応じた。",
+    "ましろはすぐに描き足さず、現在の線も残したまま、もう少し見てから決めることにした。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pass",
+    "reviewer_ai": "Muse",
+    "review_scope": "continuity_only",
+    "notes": "Muse peer review reported by the user in conversation: PASS with non-blocking ADVISORY. Continuity, voice, and ledger alignment were assessed as good. Advisory: the line about accurately drawing a face reflected in the water may momentarily read as though Riko's face is in the puddle; optional wording clarification. No required revision. This is a conversation-reported review, not a GitHub-native review event."
+  }
+}

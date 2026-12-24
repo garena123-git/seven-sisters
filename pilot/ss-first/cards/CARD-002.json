@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-002",
+  "game_date_label": "PILOT-DAY-1",
+  "time_window": "放課後",
+  "participants": [
+    "student_A",
+    "student_C",
+    "student_G"
+  ],
+  "location": "校内図書室の窓際",
+  "activity": "風景写真を使ったしおりの候補を選ぶ",
+  "opening_state": "三人はすでに図書室の窓際の席に集まり、机の上に数枚の写真と透明なしおりシートを広げている。",
+  "tone": [
+    "軽やか",
+    "観察的",
+    "親しみのある小さな笑い"
+  ],
+  "constraints": [
+    "会話を中心にする",
+    "写真の見え方の違いを話題にする",
+    "三人の反応速度と発言量を変える",
+    "結末で選択をひとつだけ保留にする"
+  ],
+  "avoid": [
+    "待ち合わせや移動の段取りから始めない",
+    "誰かの写真を勝手にSNS公開しない",
+    "恋愛関係や重要な意思決定を確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "library",
+    "photography",
+    "bookmark_craft",
+    "trio"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}

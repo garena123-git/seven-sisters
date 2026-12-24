@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-001",
+  "episode_id": "EP-PILOT-001",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "夕食後、寮ラウンジで4人が焼き菓子を分けた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "observed_event",
+      "text": "澪とすみれはフィナンシェを半分こした。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "すみれは次回、自分が焼き菓子を用意すると発言した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "observed_event",
+      "text": "ましろはクッキーを食べる莉子の横顔をスケッチした。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "observed_event",
+      "text": "最後のクッキーは、誰のものにもならないまま皿に残っていた。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "F003は日時・相互合意がないためaccepted commitmentではない。F005は最終beatに描かれた未取得のクッキーであり、誰かの提案・約束ではない。"
+}

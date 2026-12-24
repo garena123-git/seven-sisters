@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-009",
+  "episode_id": "EP-PILOT-009",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "放課後、乃々花・澪・透子は図書室の窓際で読書中、風が吹くたびに二度続く小さな音を聞いた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "dialogue_fact",
+      "text": "乃々花は窓の外の枝、澪は換気口の羽根が音の原因かもしれないと推測した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "observed_event",
+      "text": "透子は音の直前にブラインドのコードの影が室内側で揺れることに気づき、観察の方向を変えた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "observed_event",
+      "text": "三人は風でブラインドのコード先端の取っ手が窓枠に二度当たる様子を確認し、音の原因を見つけた。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "dialogue_fact",
+      "text": "澪は備品に触れず、音が続くようなら職員へ伝える案を示したが、三人が実際に報告したとは確定していない。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "各事実はS01の対応beatで確認できる。設備への接触・修理、職員への実際の報告は確定していない。"
+}

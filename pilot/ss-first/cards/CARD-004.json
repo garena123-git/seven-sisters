@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1",
+  "card_id": "CARD-004",
+  "game_date_label": "PILOT-DAY-2",
+  "time_window": "放課後",
+  "participants": [
+    "student_A",
+    "student_D",
+    "student_G"
+  ],
+  "location": "二年生の教室",
+  "activity": "黒板の隅に残った小さなチョーク画を消すか残すか話す",
+  "opening_state": "三人は放課後の教室に残っており、黒板の隅には雨雲と小さな傘のチョーク画が描かれている。黒板消しは教卓の上に置かれている。",
+  "tone": [
+    "穏やかな日常",
+    "小さな意見の違い",
+    "控えめなユーモア"
+  ],
+  "constraints": [
+    "三人の会話と反応を中心に描く",
+    "乃々花は自然に場をつなぐが、全員の世話役に固定しない",
+    "すみれは整理や公平さを意識するが、規則を押しつけない",
+    "透子は短い発言でも場面の方向を変える観察を一度は示す",
+    "結論を急がず、最後に小さな余韻を残す"
+  ],
+  "avoid": [
+    "待ち合わせや移動の段取りから始めない",
+    "描いた人物や制作経緯を根拠なく特定しない",
+    "重大な約束・恋愛関係・正史上の出来事を確定しない"
+  ],
+  "continuity_refs": [],
+  "variety_tags": [
+    "classroom",
+    "chalkboard",
+    "small_disagreement",
+    "trio",
+    "quiet_humor"
+  ],
+  "status": "ready",
+  "canonical_status": "experimental_noncanonical"
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1",
+  "ledger_id": "LEDGER-008",
+  "episode_id": "EP-PILOT-008",
+  "canonical_status": "experimental_noncanonical",
+  "facts": [
+    {
+      "fact_id": "F001",
+      "type": "observed_event",
+      "text": "放課後、ひより・すみれ・莉子は練習の終わった体育館で片づけをしながら、音メモに入れる体育館らしい音の候補を話し合った。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F002",
+      "type": "observed_event",
+      "text": "莉子はシャトルをラケットの面で軽く弾き、短い打撃音を実際に鳴らした。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F003",
+      "type": "dialogue_fact",
+      "text": "ひよりは打つ音を最初に、すみれは打つ音・足音・片づけの音という順序を提案したが、最終構成は確定していない。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F004",
+      "type": "dialogue_fact",
+      "text": "すみれはシャトルケースの蓋の音を候補に挙げたが、莉子はどこでも鳴る音ではないかと疑問を示した。",
+      "source_scene": "S01"
+    },
+    {
+      "fact_id": "F005",
+      "type": "dialogue_fact",
+      "text": "すみれはネットが揺れる音を三つ目の候補として保留することを提案し、ひよりは録音の公開・送信を決めていないと述べた。",
+      "source_scene": "S01"
+    }
+  ],
+  "notes": "F003とF004は場面内の提案と疑問であり、音メモの最終構成を確定するものではない。F005のネットの音は保留であり、録音の公開・送信も確定していない。"
+}

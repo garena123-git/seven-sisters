@@ -1,0 +1,193 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-004",
+  "title": "黒板の隅に、まだ雨",
+  "game_date_label": "PILOT-DAY-2",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-004",
+  "participants": [
+    "student_A",
+    "student_D",
+    "student_G"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "二年生の教室",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "黒板の隅に、雨雲と傘がひとつ。雲の下には短い線が三本、雨のつもりらしい。放課後の教室で、その絵だけがまだ今日の続きを持っていた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "これ、かわいいね。消すの、ちょっと惜しくない？"
+        },
+        {
+          "type": "action",
+          "character_id": "student_D",
+          "text": "すみれは教卓の黒板消しに目を向け、それから絵を見直した。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "明日の授業で使うなら、消しておいたほうがいいと思います。端とはいえ、書く場所が狭くなりますから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "うん、それはそうだね。でも、今すぐ消さなくてもいいんじゃないかな。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "明日まで残す理由があるか、かな。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_A",
+          "text": "乃々花は傘の柄を指でなぞるように、黒板から少し離れて眺めた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "理由ってほどじゃないけど。帰ってきたとき、ちょっと気分がよくなるかも。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "それは、描いた人にとってもでしょうか。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "描いた人が、明日も見たいとは限らない。"
+        },
+        {
+          "type": "narration",
+          "text": "すみれは返事をせず、黒板の端に残った白い粉を見た。絵のまわりだけ、指でこすったような薄い跡がある。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "確かに。残すことが親切とは限りませんね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "じゃあ、描いた人が戻ってきたら聞く？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "戻ってくるかも、わからない。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_A",
+          "text": "乃々花は小さく笑い、黒板消しを手に取った。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "うーん。じゃあ、消す前に写真だけ撮っておこうかな。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "記録を残すのはよい案ですが、撮影してよいものかは確認したいですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "あ、そっか。絵にも描いた人の気持ちがあるもんね。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_G",
+          "text": "透子は黒板の端を見たまま、傘の下の三本線を指さした。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "これ、雨じゃなくて、傘から落ちた水かもしれない。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "えっ、そっち？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "そう考えると、雨雲がなくても成立しますね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "雲は、ただそこにあるだけ。"
+        },
+        {
+          "type": "narration",
+          "text": "三人はもう一度、黒板の隅を見た。雨の絵だと思っていたものが、誰かが傘をたたんだ後の景色にも見えてくる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "透子ちゃんの見方、好きだな。急に別の絵になった。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "別の絵にしたつもりはないよ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_D",
+          "text": "解釈が増えた、ということですね。消すかどうかは、まだ決めなくてもよさそうです。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_D",
+          "text": "すみれは黒板消しを教卓の端へ戻し、絵には触れずに手を引いた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "じゃあ、今日はこのまま。明日、描いた人がいたら聞いてみよう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "いたら、ね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "うん。いなかったら、そのときまた考えよう。"
+        },
+        {
+          "type": "narration",
+          "text": "教室を出る前、乃々花は一度だけ振り返った。傘の下の三本線は、雨にも水滴にも見えた。黒板の隅には、まだ名前のない小さな景色が残っている。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "放課後、乃々花・すみれ・透子は二年生の教室で黒板の隅に描かれた雨雲と傘のチョーク画を見た。",
+    "三人は授業で使う場所や描いた人の気持ちを考え、絵をすぐに消すことを保留した。",
+    "乃々花は絵を写真に残す案を出したが、すみれは撮影してよいか確認が必要だと指摘した。",
+    "透子は傘の下の三本線を雨ではなく傘から落ちた水滴かもしれないと解釈した。",
+    "三人は描いた人が戻ってきた場合に意向を聞くことにし、絵をその場では消さなかった。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pass",
+    "reviewer_ai": "Muse",
+    "review_scope": "continuity_and_quality",
+    "notes": "Muse peer review reported by the user in conversation: PASS with non-blocking ADVISORY items. Muse checked continuity, character voice, all five Fact Ledger entries against the text, and overall quality. No mandatory correction was requested. This metadata records the reported review result; it is not a GitHub-native review event."
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-003",
+  "title": "水たまりのなかは、静か",
+  "game_date_label": "PILOT-DAY-2",
+  "author_ai": "Muse",
+  "story_card_id": "CARD-003",
+  "participants": [
+    "student_B",
+    "student_E",
+    "student_F"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "校舎と体育館をつなぐ屋根付き渡り廊下",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "屋根付き渡り廊下の窓の外で、雨上がりの水たまりが夕方の校舎と空を逆さまに映していた。ましろの開いたスケッチブックの端には、クッキーをくわえた莉子の横顔が残っている。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "あ、それ昨日のあたしじゃん。まだ残してたの？"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろは鉛筆を止めて、横顔と窓の外を見比べた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "うん。消すのもったいなくて。ほら、水たまりの横に置くと、なんか似合う。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "クッキーくわえた顔が？　似合うって、何に。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "夕方の校舎に、でしょうか。どちらも少しだけ傾いています。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子は窓に近づき、水たまりをのぞき込んだ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "傾いてないし。あたし、真っ直ぐ立ってたし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "うん、莉子ちゃんは真っ直ぐ。傾いてるのはクッキーのほう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "それも真っ直ぐだったって。……たぶん。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_B",
+          "text": "澪は笑いを噛み殺すように、指先で口元を押さえた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "「たぶん」が付きましたね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "澪まで。あたし、そんなに変な顔してた？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "変じゃないよ。おいしそうな顔。描いてて、こっちまでお腹がすいた。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_F",
+          "text": "莉子は耳を少し赤くして、窓の外を見るふりをした。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "……そういうの、平気で言うよね、ましろは。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "へん？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "変ではありません。ただ、受け取る側は少し困るかもしれませんね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "そう、それ。困る。……でも、消さなくていいよ。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろは目を丸くして、それから嬉しそうに鉛筆を持ち直した。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "ほんと？　じゃあ、このページ、水たまりと一緒に仕上げる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "仕上げるのはいいけど、クッキーはもうちょっと小さくして。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "小さくすると、らしさが減りませんか。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "澪はどっちの味方なの。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "水たまりの味方です。あちらは大きく映っていますから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_B",
+          "text": "澪は窓の桟に肘をつき、映った校舎の窓明かりを数えるように眺めた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "本物より、水たまりのほうが静かに見えますね。音まで沈んでいるみたいで。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "うん。だから、こっちを描きたいの。音のない校舎と、おいしそうな莉子ちゃん。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "並べるなって。……あたしは音あるほうだから。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_E",
+          "text": "ましろは笑いながら、水面に映る校舎の輪郭をなぞった。風が渡り、水たまりの空が少しだけ崩れる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_E",
+          "text": "あ、崩れちゃった。でも、こっちのほうが今日っぽいかも。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "じゃあ、完成したら見せて。……気が向いたらでいいから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "気が向くまで、ここで待てばいいんですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_F",
+          "text": "待たなくていいって。ほら、雨は上がったし。……でも、ページはまだ閉じないで。乾くまで、そのままで。"
+        },
+        {
+          "type": "narration",
+          "text": "ましろは頷く代わりに、崩れた空の端へ小さな線を一本足した。クッキーの大きさは、まだ決まっていない。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [
+    "EP-PILOT-001"
+  ],
+  "fact_extraction": [
+    "放課後、三人は屋根付き渡り廊下の窓際で、雨上がりの水たまりに映る校舎と空を眺めながら話した。",
+    "ましろのスケッチブックには、EP-PILOT-001で描いたクッキーをくわえた莉子の横顔が残っていた。",
+    "莉子は横顔のスケッチについて「消さなくていい」と発言した。",
+    "ましろはそのページを水たまりと一緒に仕上げると発言し、莉子はクッキーを小さくするよう求めた。",
+    "莉子は完成したら見せてほしいと頼んだが、ましろの承諾や期限は確定していない。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pass",
+    "reviewer_ai": "ChatGPT",
+    "review_scope": "continuity_only",
+    "notes": "PASS: CARD-003およびEP-PILOT-001との連続性、本文とFact Ledgerの対応にブロッキング矛盾なし。作者・reviewerは分離。ADVISORY: 終盤の「乾くまで」はページが濡れた描写がなく、物理状況がやや不明瞭。正史矛盾ではないため修正必須ではない。GitHub PR #7 review 6483567459。"
+  }
+}
