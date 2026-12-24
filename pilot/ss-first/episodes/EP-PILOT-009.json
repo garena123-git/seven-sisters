@@ -1,0 +1,183 @@
+{
+  "schema_version": "0.1",
+  "episode_id": "EP-PILOT-009",
+  "title": "窓辺の二拍",
+  "game_date_label": "PILOT-R2-DAY-2",
+  "author_ai": "ChatGPT",
+  "story_card_id": "CARD-008",
+  "participants": [
+    "student_A",
+    "student_B",
+    "student_G"
+  ],
+  "scenes": [
+    {
+      "scene_id": "S01",
+      "location": "校内図書室の窓際",
+      "time_window": "放課後",
+      "beats": [
+        {
+          "type": "narration",
+          "text": "図書室の窓際では、三人とも本を開いていた。風が吹くたび、窓のそばから小さな音が二度続けて聞こえる。静かな室内では、その二拍だけが妙にはっきりしていた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "さっきから、トン、トンって聞こえない？　時計かな。ここ、秒針の音まで聞こえそうなくらい静かだし。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "時計なら、風が吹くたびに鳴る理由がありません。今のところ、音は風と一緒に来ています。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "うん。風が止まると、聞こえなくなる。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "じゃあ、外の木の枝が窓に当たってるのかな。二回ぶつかって戻るとか。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "換気口の羽根かもしれません。風で動いて、戻るときに音が出る。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "二人とも、ちゃんとありそうなこと言うね。私は時計って言ったのに。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "外を見ていると、少し違う気がする。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "違う、というのは？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "枝が当たるなら、音の前に窓の外が動くはず。でも、今は内側に影が揺れていた。"
+        },
+        {
+          "type": "narration",
+          "text": "透子の視線を追うと、ブラインドの細いコードが窓枠の近くに垂れている。先端の小さな取っ手が、風の通り道にかかっていた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "あれかな。コードの先のところ？　ずっとそこにあったのに、気づかなかった。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "確かめるなら、次に風が来たときの動きを見ましょう。触らずに見ていれば十分です。"
+        },
+        {
+          "type": "action",
+          "character_id": "student_G",
+          "text": "透子は窓枠から少し離れたまま、コードの先を見た。"
+        },
+        {
+          "type": "narration",
+          "text": "しばらくして、窓の隙間を風が抜けた。コードの取っ手が揺れ、窓枠に一度当たる。跳ね返った先でもう一度、小さく鳴った。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "ほんとに二回だ。枝じゃなくて、ここが鳴ってたんだね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "取っ手が窓枠に当たっています。二度目のほうが弱いのは、跳ね返っているからでしょう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "音の前に、影が少しだけ動く。二回目は、ほとんど揺れていない。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "見つけたら、急に気にならなくなると思ったのに。今度は二回目の小ささが気になってきた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "気になるのは分かります。でも、備品の位置を勝手に変えるのはやめておきましょう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "うん。直すというより、職員さんに伝えたほうがいいのかな。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "音が続くようなら、職員さんに伝えるのがよさそうです。今は触らずに様子を見ましょう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "今は原因が分かった。それだけで、さっきより静かに読めそう。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "透子ちゃん、よく見てたね。私はずっと窓の外ばっかり見てた。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "外を見ていたのは、乃々花も同じ。私は影を見ていただけ。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "同じ場所を見ていても、注目するところは違うんですね。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_A",
+          "text": "じゃあ次に鳴ったら、私は二回目を聞く。澪ちゃんは一回目？"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_B",
+          "text": "どちらも聞きます。比較するなら、片方だけでは足りませんから。"
+        },
+        {
+          "type": "dialogue",
+          "speaker_id": "student_G",
+          "text": "私は、鳴る前の影を見ておく。"
+        },
+        {
+          "type": "narration",
+          "text": "三人は本へ視線を戻した。風がもう一度窓辺を通り、トン、トンと二つの音がする。今度は誰も顔を上げなかったけれど、二回目の小ささだけは、三人とも聞き分けていた。"
+        }
+      ]
+    }
+  ],
+  "continuity_refs": [],
+  "fact_extraction": [
+    "放課後、乃々花・澪・透子は図書室の窓際で読書中、風が吹くたびに二度続く小さな音を聞いた。",
+    "乃々花は窓の外の枝、澪は換気口の羽根が音の原因かもしれないと推測した。",
+    "透子は音の直前にブラインドのコードの影が室内側で揺れることに気づき、観察の方向を変えた。",
+    "三人は風でブラインドのコード先端の取っ手が窓枠に二度当たる様子を確認し、音の原因を見つけた。",
+    "澪は備品に触れず、音が続くようなら職員へ伝える案を示したが、三人が実際に報告したとは確定していない。"
+  ],
+  "canonical_status": "experimental_noncanonical",
+  "review": {
+    "status": "pending_peer_review",
+    "reviewer_ai": null,
+    "review_scope": "continuity_only",
+    "notes": "ChatGPT-authored Round 2 EP009 for CARD-008. Awaiting Muse peer review; no self-review is counted."
+  }
+}
