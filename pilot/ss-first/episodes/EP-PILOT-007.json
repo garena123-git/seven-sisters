@@ -180,9 +180,9 @@
   ],
   "canonical_status": "experimental_noncanonical",
   "review": {
-    "status": "pending_peer_review",
-    "reviewer_ai": null,
+    "status": "pass",
+    "reviewer_ai": "Muse",
     "review_scope": "continuity_only",
-    "notes": "ChatGPT-authored Round 2 version A of the CARD-007 A/B comparison. Awaiting actual Muse peer review; no self-review is counted."
+    "notes": "PASS WITH ADVISORY. Review performed by Muse and supplied in conversation; target PR head 765c8edccbbec4d5457cb46b879bfb4e59c37287. Muse reported 995 Japanese characters, 31 beats, and an even speaker distribution (Hiyori 9, Riko 7, Sumire 7). Story Card compliance, cast, setting, tone, and non-publication boundary were accepted. Muse checked all five Fact Ledger items against the story: F001-F005 were reported supported, with no unsupported additions or speculation treated as observed fact. Non-blocking advisories: (1) the beginning asks to record, but no clear recording-start action is shown before a recording list appears; (2) Sumire's polite register remains somewhat stiff, and one softer line could add nuance; (3) fact_extraction and Ledger wording are meaning-aligned but not text-identical, which may hinder strict machine matching. No mandatory revisions. Review provenance: conversation-reported Muse review, not a native GitHub review event. No story prose or Ledger changes were requested or made."
   }
 }
